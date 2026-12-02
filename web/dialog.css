@@ -133,6 +133,8 @@
 @media (prefers-reduced-motion: reduce) {
   .dlg-back, .dlg, .dlg-back.hx .dlg { transition: none; }
 }
+/* 24.11: кнопка «Анімації» выключена — то же, что prefers-reduced-motion выше */
+html.no-anim .dlg-back, html.no-anim .dlg, html.no-anim .dlg-back.hx .dlg { transition: none; }
 
 /* выбор папки внутри окна */
 .fp-path { display: flex; gap: 8px; margin: 4px 0 10px; }

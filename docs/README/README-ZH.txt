@@ -71,6 +71,7 @@ UNITE 与官方 FROSTY 1.0.6.x
   在 Frosty Mod Manager 中把“Heat Soundtrack”放在 UNITE 下面（“List”模式，默认；
   “Priority”模式下放在上面）。UNITE 保持开启。
   没有 UNITE 时，HarGabt 的版本更好：歌曲会加在游戏曲目旁边，而不是替换它们。
+  已在游戏中测试：Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5。
 
 仅限离线
   模组仅用于单人游戏。进入 Online 之前，请先不带模组启动游戏。

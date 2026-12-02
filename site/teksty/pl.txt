@@ -59,7 +59,7 @@ ss = Program nie jest podpisany płatnym certyfikatem, więc SmartScreen ostrzeg
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Co nowego
-log 1.0.1 = Działa z oficjalnym Frosty 1.0.6.x i UNITE (tryb Zgodne z UNITE), intro przy starcie, ⚙ Ustawienia, filtr, Zaznacz + Działania z zaznaczonymi, Animacje wł. / wył., Usuń całkowicie, jaśniejsze błędy, yt-dlp 2026.11.23.
+log 1.0.1 = Działa z oficjalnym Frosty 1.0.6.x i UNITE (tryb Zgodne z UNITE), intro przy starcie, ⚙ Ustawienia, filtr, Zaznacz + Działania z zaznaczonymi, Animacje wł. / wył., Usuń całkowicie, jaśniejsze błędy, yt-dlp 2026.11.23. Sprawdzone w grze: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
 log 1.0 = Pierwsze wydanie: twoje piosenki jako nowe utwory w pięciu miejscach, start wyścigu z dropem na GO, wyjazd z garażu, głośność każdej piosenki, Bez narratora, YouTube / YT Music i Spotify, profile, 14 języków.
 
 # --- bottom ---

@@ -59,7 +59,7 @@ ss = The program is not signed with a paid certificate, so SmartScreen warns abo
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = What's new
-log 1.0.1 = Works with the official Frosty 1.0.6.x and UNITE ("UNITE compatible" mode), intro on start, ⚙ Settings, filter, Select + Actions with selected, Animations on / off, Delete completely, clearer errors, yt-dlp 2026.11.23.
+log 1.0.1 = Works with the official Frosty 1.0.6.x and UNITE ("UNITE compatible" mode), intro on start, ⚙ Settings, filter, Select + Actions with selected, Animations on / off, Delete completely, clearer errors, yt-dlp 2026.11.23. Tested in game: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
 log 1.0 = First release: your songs as new tracks in five places, race start on GO, garage exit, volume of each song, Mute narrator, YouTube / YT Music and Spotify, profiles, 14 languages.
 
 # --- bottom ---

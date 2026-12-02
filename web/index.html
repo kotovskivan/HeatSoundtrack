@@ -29,6 +29,10 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; background: #0b0a12; color: var(--paper); font-family: var(--font); overflow: hidden; }
 body { font-variation-settings: "wdth" 85, "wght" 500; }
+/* 29.11 Ваня: «запретить выделять, как на сайтах, — оставить только где реально надо»: двойной клик / протяжка мышью не синит надписи и плитки.
+   Выделять можно: поля ввода (поиск, ссылки, числа, имена) и пути / команды в окнах (<code>: папка игры, ключ, Music, пример файла) */
+html { -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable], .dlg-text code { -webkit-user-select: text; user-select: text; }
 
 /* ---------- фон: слои как в меню гаража (картинки берутся из игры игрока при первом запуске) ---------- */
 .bg, .bg > div { position: fixed; inset: 0; pointer-events: none; }
@@ -47,6 +51,7 @@ body { font-variation-settings: "wdth" 85, "wght" 500; }
 @keyframes drift { from { transform: scale(1.06) translateX(0); } to { transform: scale(1.1) translateX(-30px); } }
 @keyframes grain { 0% { background-position: 0 0; } 33% { background-position: -230px 120px; } 66% { background-position: 170px -90px; } }
 @media (prefers-reduced-motion: reduce) { .bg .photo, .bg .noise { animation: none; } }
+html.no-anim .bg .photo, html.no-anim .bg .noise { animation: none; }   /* 24.11 кнопка «Анімації» выключена — как reduced-motion */
 
 .ghost { position: fixed; top: 4vh; left: -2vw; font-size: 21vh; line-height: .82; font-weight: 700; font-variation-settings: "wdth" 75, "wght" 700;
   color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.10); text-transform: uppercase; white-space: nowrap; display: none; pointer-events: none; user-select: none; }
@@ -65,6 +70,52 @@ body { font-variation-settings: "wdth" 85, "wght" 500; }
   transform: rotate(-7deg); transform-origin: left center; text-shadow: 0 0 4px rgba(255,0,128,.9), 0 0 16px rgba(255,0,128,.55), 0 0 34px rgba(255,0,128,.3); }
 .title { margin-top: 10px; font-size: 15px; line-height: 1.2; white-space: nowrap; text-transform: uppercase; letter-spacing: .3em; font-variation-settings: "wdth" 100, "wght" 700; font-style: italic; color: rgba(241,248,252,.82); }
 .title em { font-style: italic; color: var(--acid); }
+/* 24.11 интро при запуске (Ваня: «интро тоже, но только для Heat»; как Unbound 1.0.6, но свое лого и цвета Heat — knowledge/stil-heat.md):
+   HEAT входит «колонками со сдвигом» (переход заставки игры: 3 колонки, боковые — дуотон циан → синий → фиолет, ступеньками по 1/30 с) + мягкие плиты,
+   Soundtrack — розовая подпись пишется слева направо и разгорается неоном. Размеры — в em от лого в колонке (96 / 56 px): HEAT = 1em.
+   Края букв — 2 px с альфой, без размытия (Ваня 17.11); глитч один раз (не чаще 2 вспышек в секунду) */
+.splash { position: fixed; inset: 0; z-index: 3000; background: #000; display: grid; place-items: center; overflow: hidden; transition: opacity .38s ease; }
+.splash.out { opacity: 0; pointer-events: none; } .splash.gone { display: none; }
+.splash::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 44% 38% at 50% 54%, rgba(255,0,128,.12), transparent 72%), radial-gradient(ellipse 70% 60% at 18% 92%, rgba(43,83,167,.2), transparent 70%),
+    radial-gradient(ellipse 62% 56% at 86% 8%, rgba(63,1,127,.34), transparent 70%); }
+.splash.play::before { animation: sp-glow 1.5s ease-out .4s both; }
+.sp-logo { position: relative; font-size: min(15vw, 27vh); width: max-content; left: -.353em; top: -.012em; visibility: hidden; }   /* left / top — центр по пикселям букв (без свечения): замер стенда 1440 / 1000 / 1425 — поля слева = справа, сверху = снизу (29.11: top .058 → −.012 — Soundtrack ниже на .14em, центр композиции тот же ±1 px) */
+.splash.play .sp-logo { visibility: visible; animation: sp-zoom 2.1s cubic-bezier(.2,.7,.2,1) both; }
+.sp-logo b { position: relative; display: block; line-height: .9; font-weight: 700; font-stretch: 75%; font-variation-settings: "wdth" 75, "wght" 700; font-style: italic; color: var(--paper);
+  text-shadow: 2px 0 0 rgba(255,0,128,.4), -2px 0 0 rgba(0,255,255,.35); }
+.sp-col { position: absolute; left: 0; top: 0; padding-right: .14em; opacity: 0; color: var(--paper); text-shadow: none; filter: drop-shadow(2px 0 0 rgba(255,0,128,.45)) drop-shadow(-2px 0 0 rgba(0,255,255,.4)); }
+.sp-col.k1, .sp-col.k3 { background: linear-gradient(to top right, #03eff7 0%, #2b53a7 52%, #3f017f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sp-col.k1 { clip-path: inset(-20% 64% -20% -10%); } .sp-col.k2 { clip-path: inset(-20% 33% -20% 36%); } .sp-col.k3 { clip-path: inset(-20% -10% -20% 67%); }
+.sp-pl { position: absolute; left: -.3em; right: -.5em; top: 0; height: .95em; pointer-events: none; opacity: 0;
+  background: linear-gradient(rgba(244,246,251,.38), rgba(244,246,251,.38)) 6% 14% / 44% .06em no-repeat, linear-gradient(rgba(33,230,243,.5), rgba(33,230,243,.5)) 74% 30% / 36% .1em no-repeat,
+    linear-gradient(rgba(59,95,208,.7), rgba(59,95,208,.7)) 22% 60% / 50% .05em no-repeat, linear-gradient(rgba(106,61,240,.65), rgba(106,61,240,.65)) 92% 76% / 30% .08em no-repeat,
+    linear-gradient(rgba(255,0,128,.45), rgba(255,0,128,.45)) 40% 92% / 58% .025em no-repeat; }
+/* 29.11 Ваня: «да, чуть ниже» — Soundtrack лежал поперек букв HEAT; опущена на .14em лого (top .458 → .698 своих em, у .sp-s свой размер .583em): HEAT читается целиком,
+   подпись цепляет низ букв (кадры до / после — outputs/nfs-heat/pravki-pesochnicy-2/intro-do, intro-posle) */
+.sp-s { position: absolute; left: .354em; top: .698em; font-family: "Mr Dafoe", cursive; font-style: normal; font-size: .583em; line-height: 1; white-space: nowrap; color: var(--acid);
+  transform: rotate(-7deg); transform-origin: left center; clip-path: inset(-80% 114% -80% -14%);
+  text-shadow: 0 0 .07em rgba(255,0,128,.9), 0 0 .29em rgba(255,0,128,.55), 0 0 .61em rgba(255,0,128,.3); }
+.splash.play .sp-logo b { animation: sp-b .5s step-end both; }
+.splash.play .sp-col.k1 { animation: sp-k1 .5s step-end both; } .splash.play .sp-col.k2 { animation: sp-k2 .5s step-end both; } .splash.play .sp-col.k3 { animation: sp-k3 .5s step-end both; }
+.splash.play .sp-pl { animation: sp-pl .5s step-end both; }
+.splash.play .sp-s { animation: sp-write .7s cubic-bezier(.45,.05,.55,.95) .5s both, sp-neon .95s linear .5s both; }
+.sp-skip { position: absolute; right: 44px; bottom: 36px; display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; color: var(--paper); font: inherit; font-size: 14px; font-style: italic;
+  letter-spacing: .16em; text-transform: uppercase; cursor: pointer; opacity: 0; transition: opacity .3s .35s; font-variation-settings: "wdth" 100, "wght" 700; }
+.splash.play .sp-skip { opacity: .85; } .sp-skip:hover { opacity: 1; color: var(--acid); }
+.sp-skip kbd { font: inherit; font-size: 11px; letter-spacing: .08em; padding: 3px 7px 2px; border: 1px solid currentColor; }
+@keyframes sp-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
+@keyframes sp-glow { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sp-b { 0% { color: transparent; text-shadow: none; } 100% { color: var(--paper); } }
+@keyframes sp-k1 { 0% { opacity: 0; } 20% { opacity: 1; transform: translateY(-.3em); } 40% { transform: translateY(-.15em); } 60% { transform: translateY(-.05em); } 80% { transform: none; } 100% { opacity: 0; } }
+@keyframes sp-k2 { 0% { opacity: 0; } 20% { opacity: 1; transform: translateY(.16em); } 40% { transform: translateY(.07em); } 60% { transform: translateY(-.03em); } 80% { transform: none; } 100% { opacity: 0; } }
+@keyframes sp-k3 { 0% { opacity: 0; } 20% { opacity: 1; transform: translateY(.42em); } 40% { transform: translateY(.2em); } 60% { transform: translateY(.07em); } 80% { transform: none; } 100% { opacity: 0; } }
+@keyframes sp-pl { 0% { opacity: 0; } 20% { opacity: 1; transform: translateX(-.12em); } 40% { transform: translateX(.07em) scaleY(1.3); } 60% { opacity: .7; transform: translateX(-.03em); } 80%, 100% { opacity: 0; } }
+@keyframes sp-write { from { clip-path: inset(-80% 114% -80% -14%); } to { clip-path: inset(-80% -16% -80% -14%); } }   /* 114 % — хвост «S» левее коробки не виден до начала */
+@keyframes sp-neon { 0% { color: #8a0047; text-shadow: none; } 62% { color: #d1006a; text-shadow: 0 0 .07em rgba(255,0,128,.5), 0 0 .29em rgba(255,0,128,.2); }
+  74% { color: var(--acid); text-shadow: 0 0 .07em rgba(255,0,128,.9), 0 0 .29em rgba(255,0,128,.55), 0 0 .61em rgba(255,0,128,.3); }
+  82% { color: #e0006f; text-shadow: 0 0 .07em rgba(255,0,128,.6), 0 0 .29em rgba(255,0,128,.3); }
+  100% { color: var(--acid); text-shadow: 0 0 .07em rgba(255,0,128,.9), 0 0 .29em rgba(255,0,128,.55), 0 0 .61em rgba(255,0,128,.3); } }
 
 .menu { margin-top: 26px; width: 262px; list-style: none; }
 .menu li { position: relative; cursor: pointer; margin: 0 0 4px; background: rgba(13,13,13,.72); transition: background .12s; }
@@ -85,9 +136,12 @@ body { font-variation-settings: "wdth" 85, "wght" 500; }
 .menu .chk svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3.4; visibility: hidden; }
 .menu .chk.on { background: #1fd65f; border-color: #1fd65f; box-shadow: 0 0 8px rgba(31,214,95,.55); }
 .menu .chk.on svg { visibility: visible; }
-.menu li[data-f="mute"] .item > span:first-child { padding-right: 12px; }
+.menu li[data-f="mute"] .item > span:first-child, .menu li[data-f="unite"] .item > span:first-child { padding-right: 12px; }
 /* 18.11 Ваня: «правильно описать, что делает эта кнопка — внизу под кнопкой текстом»: «Без диктора» — не раздел (не бывает .on), подпись видна всегда */
 .menu li[data-f="mute"] .sub { display: block; color: rgba(241,248,252,.55); }
+/* 02.12 «Сумісно з UNITE» — тоже переключатель с подписью всегда; своих песен больше, чем мест, — подпись желтая (как предупреждение громкости) */
+.menu li[data-f="unite"] .sub { display: block; color: rgba(241,248,252,.55); }
+.menu li[data-f="unite"] .sub.warn { color: #ffd23c; }
 
 /* слева: сколько играет в каждом из 5 мест (треки игры + свои песни), полоска цвета места */
 .stats { margin-top: 24px; width: 250px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
@@ -154,6 +208,8 @@ body { font-variation-settings: "wdth" 85, "wght" 500; }
 /* 17.11: свернуть раздел — клик по заголовку. Ночью (Ваня выбрал на dizajn/pravka-svorachivanie): стрелка нарисована (SVG), без рамки, первой;
    › свернут, ˅ развернут. Заголовок места — черная плашка-ярлык [▌› значок ИМЯ ▇N▇ | +], рамка 0.1px цветом места (= 1 пиксель экрана) */
 .sep[data-fold] { cursor: pointer; user-select: none; }
+/* 29.11 (песочница-2 Unbound п.10): поиск / фильтр ничего не нашли — строка «нічого не знайдено» + «Скинути пошук і фільтр» (было: только «МОЇ ПІСНІ 0») */
+.nores { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 18px 4px; color: var(--mute); font-size: 14px; letter-spacing: .04em; }
 .sep .fold { flex: none; display: inline-flex; width: 12px; font-size: 0; color: var(--cc); opacity: .8; }
 .sep .fold svg { display: block; width: 12px; height: 12px; transform: rotate(90deg); transition: transform .15s; }
 .sep.folded .fold svg { transform: none; }
@@ -202,8 +258,8 @@ button.frosty { padding: 0; margin: 0; line-height: inherit; }
 .hub b span { color: #ff5a1f; }
 
 /* ---------- правая часть ---------- */
-.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100vh; padding: 44px 34px 0 10px; }
-.tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100vh; padding: 52px 34px 0 10px; }   /* 24.11 (как Unbound 1.0.6): 44 → 52 — шапка («Налаштування») не впритык к кнопкам */
+.tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 0 12px 0 6px; }   /* 24.11 отступы: левый край = плитки (сетка 6 px), правый = панель */
 .search { flex: 0 1 360px; position: relative; }
 .search input { width: 100%; background: rgba(0,0,0,.55); border: 1px solid var(--line); color: var(--paper); font: inherit; font-size: 16px; padding: 10px 14px; outline: none; letter-spacing: .04em; }
 .search input:focus { border-color: var(--acid); }
@@ -227,7 +283,7 @@ button.frosty { padding: 0; margin: 0; line-height: inherit; }
 .help ul, .help ol { margin: 4px 0; padding-left: 20px; }
 .help b { color: var(--paper); }
 
-.grid { flex: 1; min-height: 0; overflow-y: auto; margin-top: 14px; padding: 6px 12px 120px 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 18px; align-content: start; }
+.grid { flex: 1; min-height: 0; overflow-y: auto; margin-top: 12px; padding: 6px 12px 120px 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 18px; align-content: start; }
 /* 17.11 Ваня: «крайне слабо видно бегунок» — было rgba(255,255,255,.18), на светлых полосах фона пропадал: розовый акцент на темной дорожке */
 .grid::-webkit-scrollbar { width: 8px; } .grid::-webkit-scrollbar-track { background: rgba(0,0,0,.45); }
 .grid::-webkit-scrollbar-thumb { background: var(--acid); } .grid::-webkit-scrollbar-thumb:hover { background: #ff4da6; }
@@ -337,6 +393,79 @@ button.frosty { padding: 0; margin: 0; line-height: inherit; }
 .grid.list .card.add .plus { font-size: 30px; }
 .grid.list .card.add.ytadd .plus { font-size: 22px; padding: 0; }
 .grid.list .card.add b { font-size: 18px; }
+/* 24.11 (как Unbound 1.0.6, Ваня: «да все переносить»): панель — поиск / порядок / исполнители / фильтр / вид; второй строкой — «Вибрати» и вкл / вимк всі;
+   в режиме выбора — «Дії з вибраними ▾». Вид — свой Heat: прямые углы, курсив, активное — маджента, счетчик — желтый, галочка — зеленая (как «Без диктора»).
+   Имена классов сверены с index.html / dialog.css / dialog.js (в Unbound совпали .part / .bg / .ck — тут их нет) */
+.panel { margin: 12px 12px 0 6px; padding: 12px; border: 1px solid var(--line); background: rgba(0,0,0,.55); display: flex; flex-direction: column; gap: 10px; }
+.panel .search input, .panel select, .panel .fbtn, .panel .btn, .panel .vt button { height: 36px; box-sizing: border-box; }
+.panel .btn { display: inline-flex; align-items: center; padding: 0 14px; }
+.prow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.panel .vbar { margin-top: 0; }
+.panel .search { flex: 1 1 240px; max-width: 420px; }
+.panel .search input { font-size: 14px; padding: 7px 12px; }
+.flt { position: relative; }
+.fbtn { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,0,0,.55); border: 1px solid var(--line); color: var(--paper); font: inherit; font-size: 12px; letter-spacing: .06em; padding: 7px 10px; cursor: pointer; }
+.fbtn:hover, .flt.open .fbtn, .flt.act .fbtn { border-color: var(--acid); }
+.fbtn i { font-style: italic; } .fbtn i:not(:empty) { background: var(--sun); color: #000; padding: 1px 6px 0; font-size: 11px; font-variation-settings: "wdth" 100, "wght" 700; }
+.fbtn svg { width: 11px; height: 11px; }
+.fbtn:disabled { opacity: .45; cursor: default; border-color: var(--line); }
+.fpop { display: none; position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; width: max-content; max-width: min(640px, calc(100vw - 40px)); background: #110d1c; border: 1px solid var(--line);
+  box-shadow: 0 14px 34px rgba(0,0,0,.7); padding: 14px 16px; }
+.flt.open .fpop { display: grid; gap: 12px; }
+.fg > b { display: block; font-size: 11px; letter-spacing: .14em; color: var(--mute); text-transform: uppercase; margin-bottom: 6px; font-weight: normal; font-style: italic; font-variation-settings: "wdth" 100, "wght" 700; }
+.fo { display: flex; gap: 6px; flex-wrap: wrap; }
+.fchip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); background: rgba(0,0,0,.4); color: var(--paper); font: inherit; font-size: 12px; letter-spacing: .06em; cursor: pointer; }
+.fchip:hover { border-color: var(--paper); } .fchip.on { border-color: var(--acid); }
+.fchip svg { width: auto; height: 14px; fill: currentColor; } .fchip.on svg { color: var(--cc, var(--acid)); }
+/* галочка = чекбокс (память «Галочка»): пустой квадрат / зеленый с галочкой, как «Без диктора» и «Захист»; .sk — не .ck (это галочка «Захист» в панели песни) */
+.sk { width: 16px; height: 16px; border: 2px solid currentColor; display: inline-grid; place-items: center; flex: none; box-sizing: border-box; }
+.on > .sk, .sk.on { background: #1fd65f; border-color: #1fd65f; }
+.on > .sk::after, .sk.on::after { content: ""; width: 8px; height: 4px; border: solid #fff; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+#selBtn { display: inline-flex; align-items: center; gap: 9px; } #selDone { gap: 6px; }
+.prow.bulk { display: none; gap: 8px; }
+.panel.selmode .prow.bulk { display: flex; } .panel.selmode #prowN { display: none; }
+.prow.bulk .btn { padding: 0 12px; }
+.seln { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--sun); margin: 0 4px; font-weight: normal; font-style: italic; font-variation-settings: "wdth" 100, "wght" 700; white-space: nowrap; }
+/* «Дії з вибраними ▾»: действие слева, что делает — справа; наведено — светлая плашка с розовой полосой слева (как кнопки окон Heat) */
+.acts .fpop { left: 0; right: auto; min-width: min(460px, calc(100vw - 16px)); }
+/* 29.11 (песочница-2 Unbound п.1): при 150 % «Дії з вибраними» уходило под низ окна, при 200 % «Фільтр» — за левый край.
+   fitPop (скрипт) сдвигает выпадашку в окно и ограничивает высоту — остальное листается колесом внутри */
+.flt .fpop { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.acts.open .fpop { gap: 2px; }
+.apl { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 4px 4px 12px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.apl > i { font-style: italic; font-size: 11px; letter-spacing: .14em; color: var(--mute); text-transform: uppercase; white-space: nowrap; font-variation-settings: "wdth" 100, "wght" 700; }
+.bcx { display: flex; gap: 4px; flex-wrap: wrap; }
+.bcx .cx { flex: none; height: 30px; padding: 0 10px; }
+.cx.mix { opacity: 1; }   /* «у части выбранных» — яркий контур без заливки (у всех — залита, ни у кого — тусклая); не .part — это куски песни в панели */
+.cx.dis { opacity: .12; cursor: default; pointer-events: none; }   /* Heat: выбраны только треки игры из других мест — сюда их не поставить */
+.arow { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; width: 100%; text-align: left; padding: 9px 12px; background: transparent; border: 1px solid transparent;
+  color: var(--paper); font: inherit; font-size: 13px; font-style: italic; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; font-variation-settings: "wdth" 100, "wght" 700; }
+.arow small { font-size: 12px; font-style: normal; color: var(--mute); letter-spacing: .03em; text-transform: none; font-variation-settings: "wdth" 100, "wght" 500; }
+.arow:hover:not(:disabled) { background: var(--paper); color: var(--ink); box-shadow: inset 4px 0 0 var(--acid); } .arow:hover:not(:disabled) small { color: #444; }
+.arow.del:hover:not(:disabled) { background: #ff3b3b; color: #fff; box-shadow: none; } .arow.del:hover:not(:disabled) small { color: #fff; }
+.arow:disabled { opacity: .4; cursor: default; }
+.asep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
+/* плитка в режиме выбора: квадрат-галочка вместо карандаша; ▶ / YouTube спрятаны — клик по плитке только выбирает; выбранная — светлая рамка (выбранное в Heat — светлое) */
+.card .sk { display: none; }
+.grid.selmode .card .art > .sk { display: grid; position: absolute; z-index: 4; right: 8px; top: 8px; width: 30px; height: 30px; border-width: 2px; color: var(--paper); background: rgba(0,0,0,.6); }
+.grid.selmode .card .ed, .grid.selmode .card .pv, .grid.selmode .card .yt { display: none; }
+.grid.selmode .card.sel { outline: 3px solid var(--paper); outline-offset: -3px; }
+.grid.selmode .card.sel .art > .sk { background: #1fd65f; border-color: #1fd65f; }
+.grid.selmode .card.sel .art > .sk::after { content: ""; width: 13px; height: 6px; border: solid #fff; border-width: 0 0 3px 3px; transform: translateY(-2px) rotate(-45deg); }
+.grid.small.selmode .card .art > .sk { width: 22px; height: 22px; right: 4px; top: 4px; }
+.grid.list.selmode .card .art > .sk { width: 26px; height: 26px; right: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); }   /* список: по центру обложки (в Unbound вылезала за край) */
+.grid.small.selmode .card.sel .art > .sk::after, .grid.list.selmode .card.sel .art > .sk::after { width: 9px; height: 4px; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+/* окно «Гучність і переходи» (как Unbound 1.0.6): строка = что (крупно) + что делает (мелко) + поле рядом; в полях — значение выбранных или серое «різні» */
+.bm-h { color: #9d9aa6; }
+.bm { display: grid; grid-template-columns: minmax(0, 460px) 150px; gap: 18px 32px; align-items: center; margin-top: 16px; max-width: 680px; }
+.bm-l { display: flex; flex-direction: column; gap: 4px; }
+.bm-l b { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; font-weight: normal; font-style: italic; font-variation-settings: "wdth" 100, "wght" 700; color: var(--paper); }
+.bm-l small { font-size: 13px; color: #9d9aa6; line-height: 1.35; }
+.bm-c input[inputmode] { width: 110px; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.18); color: var(--paper); font: inherit; font-size: 17px; padding: 8px 12px; outline: none; }
+.bm-c input[inputmode]:focus { border-color: var(--mine); } .bm-c input.bad { border-color: #ff3b3b; }
+.bm-c input::placeholder { color: var(--mute); font-size: 14px; }
+.bm .ck input:indeterminate + i::after { content: ""; width: 8px; height: 2px; background: var(--paper); border: 0; transform: none; }
+.bm .ck span { color: var(--mute); text-transform: none; letter-spacing: .02em; }
 /* свои песни мышкой — новый порядок */
 .card.mine[draggable="true"] { cursor: grab; }
 .card.dragging { opacity: .35; }
@@ -345,7 +474,7 @@ button.frosty { padding: 0; margin: 0; line-height: inherit; }
 .grid.list .card.dropbefore { box-shadow: 0 -4px 0 var(--acid); }
 .grid.list .card.dropafter { box-shadow: 0 4px 0 var(--acid); }
 
-.lang { position: fixed; z-index: 4; top: 14px; right: 34px; display: flex; gap: 4px; align-items: center; }
+.lang { position: fixed; z-index: 4; top: 14px; right: 46px; display: flex; gap: 4px; align-items: center; }   /* 24.11: 34 → 46 — правый край = панель и плитки */
 .lang span, .lang button { font: inherit; font-size: 11px; letter-spacing: .12em; padding: 3px 7px; border: 1px solid var(--line); color: var(--mute); cursor: pointer; background: rgba(0,0,0,.5); font-variation-settings: "wdth" 100, "wght" 700; text-transform: uppercase; }
 .lang span:hover, .lang button:hover { color: var(--paper); }
 .lang span.on { background: var(--acid); color: var(--ink); border-color: var(--acid); }
@@ -365,6 +494,19 @@ button.frosty { padding: 0; margin: 0; line-height: inherit; }
 /* первые окна (соглашение → игра → Mod Manager → папки): язык можно сменить прямо там — переключатель поверх затемнения (R1-05), остальное в шапке — нет */
 body.booting .lang { z-index: 1001; }
 body.booting .lang > :not(#lang) { visibility: hidden; }
+/* 24.11 выпадашка «⚙ Налаштування» (как Unbound 1.0.6): мова, анімації, інтро, папки, браузер | як це працює, подяки */
+.lang .smenu { position: relative; margin-left: 10px; }
+.lang .smenu > .smb { margin-left: 0; display: inline-flex; align-items: center; gap: 7px; }
+.lang .smb b { font-weight: normal; } .lang .smb svg { width: 12px; height: 12px; fill: currentColor; } .lang .smb svg:last-child { width: 10px; height: 10px; fill: none; }
+.lang .smenu.open > .smb { background: var(--acid); color: var(--ink); border-color: var(--acid); }
+.lang .smpop { display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 10; min-width: 260px; background: #110d1c; border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(0,0,0,.65);
+  padding: 8px; flex-direction: column; gap: 4px; }
+.lang .smenu.open .smpop { display: flex; }
+.lang .smpop > button { margin: 0; text-align: left; padding: 8px 12px; font-size: 12px; width: 100%; }
+.lang .smpop > button:hover { color: var(--ink); background: var(--paper); border-color: var(--paper); box-shadow: inset 4px 0 0 var(--acid); }
+.lang .smrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 0 4px 12px; }
+.lang .smrow i { font-style: italic; font-size: 12px; letter-spacing: .12em; color: var(--mute); text-transform: uppercase; font-variation-settings: "wdth" 100, "wght" 700; }
+.lang .smpop hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
 .lang .li { display: flex; gap: 12px; align-items: baseline; padding: 7px 16px; font-size: 15px; color: var(--paper); cursor: pointer; white-space: nowrap;
   font-variation-settings: "wdth" 100, "wght" 500; }
 .lang .li b { width: 22px; flex: none; font-size: 11px; letter-spacing: .1em; color: var(--mute); font-weight: normal; font-variation-settings: "wdth" 100, "wght" 700; }
@@ -512,6 +654,7 @@ body.wv-drag, body.wv-drag * { cursor: grabbing !important; }
 .part.v.flash, .wave.flash { animation: vsFlash 1.6s ease-out; }
 @keyframes vsFlash { 0%, 45% { box-shadow: 0 0 0 2px var(--c-garage), 0 0 26px rgba(159,76,255,.55); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .part.v.flash, .wave.flash { animation: none; box-shadow: 0 0 0 2px var(--c-garage); } }
+html.no-anim .part.v.flash, html.no-anim .wave.flash { animation: none; box-shadow: 0 0 0 2px var(--c-garage); }
 /* 19.11 «Старт гонки» (Ваня: «проделай все»; тест в игре v2 — попал): бирюзовый флажок дропа на волне, перед ним — 4 кадра заставки и отсчет
    (длины как src/Audio.cs Cuts), пунктир GO! — за 1,2 с до дропа; ручка нарастания (вправо — дольше, вниз — тише). Цвет — «Гонка» (циан).
    Видно, только если песня в гонке и стоит «Починати гонку з цієї пісні» */
@@ -544,6 +687,7 @@ body.wv-drag, body.wv-drag * { cursor: grabbing !important; }
 .part.r.flash, .wave.gflash { animation: goFlash 1.6s ease-out; }
 @keyframes goFlash { 0%, 45% { box-shadow: 0 0 0 2px var(--c-raceDay), 0 0 26px rgba(0,255,255,.45); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .part.r.flash, .wave.gflash { animation: none; box-shadow: 0 0 0 2px var(--c-raceDay); } }
+html.no-anim .part.r.flash, html.no-anim .wave.gflash { animation: none; box-shadow: 0 0 0 2px var(--c-raceDay); }
 .rp-row { display: flex; gap: 12px; padding: 16px 34px 22px; border-top: 1px solid var(--line); }
 .rp-row .go { margin-left: auto; }
 
@@ -551,10 +695,16 @@ body.wv-drag, body.wv-drag * { cursor: grabbing !important; }
 </style>
 </head>
 <body>
+<!-- 24.11 интро при запуске (Ваня: «интро тоже, но только для Heat»; как Unbound 1.0.6, лого и цвета — свои): черный экран с первой секунды (до ответа программы),
+     boot() решает: играть (splash.play) или сразу убрать; ~2 с, «Space · Пропустити» в углу, клик / Space / Esc — пропуск (29.11: не любая клавиша); выкл — «Налаштування» -->
+<div class="splash" id="splash"><div class="sp-logo" translate="no"><div class="sp-pl" aria-hidden="true"></div><b>HEAT<span class="sp-col k1" aria-hidden="true">HEAT</span><span class="sp-col k2" aria-hidden="true">HEAT</span><span class="sp-col k3" aria-hidden="true">HEAT</span></b><i class="sp-s">Soundtrack</i></div><button class="sp-skip" id="spSkip"><kbd>Space</kbd><span></span></button></div>
 <div class="bg" id="bg"><div class="photo"></div><div class="leak"></div><div class="shade"></div><div class="logo"></div><div class="halftone"></div><div class="grunge"></div><div class="dots"></div><div class="noise"></div><div class="vig"></div></div>
 <div class="ghost"><span>Soundtrack</span><span>Soundtrack</span></div>
 
-<div class="lang" id="langBar"><span id="lang" style="display:contents"></span><button id="foldersBtn" data-i18n="folders"></button><button id="browserBtn" data-i18n="menuBrowser" style="margin-left:4px"></button><button id="aboutBtn" data-i18n="about" style="margin-left:4px"></button><button id="helpBtn" data-i18n="helpBtn" style="margin-left:4px"></button></div><!-- helpBtn — 18.11 Ваня: «як це працює лучше выше, не в меню с добавить музыку» -->
+<div class="lang" id="langBar"><span id="lang" style="display:contents"></span><div class="smenu" id="smenu"><button class="smb" id="smBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M6.6 1h2.8l.4 2 1.5.9 1.9-.7 1.4 2.4-1.5 1.3v1.8l1.5 1.3-1.4 2.4-1.9-.7-1.5.9-.4 2H6.6l-.4-2-1.5-.9-1.9.7-1.4-2.4 1.5-1.3V7.1L1.4 5.8l1.4-2.4 1.9.7 1.5-.9zM8 5.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z"/></svg><b data-i18n="setT"></b><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div class="smpop" id="smPop"><div class="smrow" id="smLang"><i data-i18n="setLang"></i></div><button id="animBtn" data-i18n-title="animTip"></button><button id="splashBtn" data-i18n-title="splashTip"></button><button id="foldersBtn" data-i18n="folders"></button><button id="browserBtn" data-i18n="menuBrowser"></button><hr><button id="helpBtn" data-i18n="helpBtn"></button><button id="aboutBtn" data-i18n="about"></button></div></div></div>
+<!-- 24.11 (как Unbound 1.0.6; там Ваня: «поубираем все что касается настроек в удобное место») — язык, анимации, интро, папки, браузер (+ справка, подяки) одной выпадашкой
+     «Налаштування» (helpBtn — с 18.11 вверху, теперь в ней). Язык при первых окнах (body.booting) — в строке, как был (R1-05); на главном экране show() переносит #lang
+     в выпадашку, boot() — обратно. Формы баг-репорта у Heat нет — снаружи ничего не остается -->
 
 <div class="app">
   <aside class="side">
@@ -566,6 +716,7 @@ body.wv-drag, body.wv-drag * { cursor: grabbing !important; }
       <li data-f="on"><span class="item"><span data-i18n="on"></span><span class="cnt" id="c-on"></span></span><div class="sub" data-i18n="onSub"></div></li>
       <li data-f="off"><span class="item"><span data-i18n="off"></span><span class="cnt" id="c-off"></span></span><div class="sub" data-i18n="offSub"></div></li>
       <li data-f="mute"><span class="item"><span data-i18n="mute"></span><span class="chk" id="c-mute" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span></span><div class="sub" data-i18n="muteSub"></div></li>
+      <li data-f="unite"><span class="item"><span data-i18n="unite"></span><span class="chk" id="c-unite" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span></span><div class="sub" id="uniteSub"></div></li>
       <li data-f="build"><span class="item" data-i18n="build"></span><span class="new">MOD</span><div class="sub" data-i18n="buildSub"></div></li>
     </ul>
     <div class="stats" id="stats"></div>
@@ -613,10 +764,7 @@ body.wv-drag, body.wv-drag * { cursor: grabbing !important; }
 
   <main class="main">
     <div class="tools">
-      <div class="search"><input id="q" data-i18n-ph="search" autocomplete="off"></div>
-      <button class="btn" id="allOn" data-i18n="enableAll"></button>
-      <button class="btn" id="allOff" data-i18n="disableAll"></button>
-      <!-- «Як це працює» (helpBtn) — с 18.11 в верхней строке (#langBar), рядом с «Подяки» -->
+      <!-- поиск и «Увімкнути / Вимкнути всі» — с 24.11 в панели ниже; «Як це працює» (helpBtn) — в «Налаштування» (шапка) -->
       <!-- 18.11 Ваня: «добавить музыку выше — мешает списку» — были 3 карточки в начале сетки, теперь кнопки здесь (подписи — в подсказке) -->
       <div class="addrow"><!-- 18.11 Ваня: «не залазит в меню» — 3 кнопки музыки всегда своей строкой, не в строке с поиском -->
       <button class="btn addb" id="addCard" data-i18n-title="addSongSub"><i>+</i><span data-i18n="addSong"></span></button>
@@ -626,9 +774,33 @@ body.wv-drag, body.wv-drag * { cursor: grabbing !important; }
       <!-- кнопки «Зібрати мод» вверху больше нет (Ваня 12.11: не нужна, мешает) — сборка из пункта меню слева -->
     </div>
     <!-- подсказки (legend, legendPv) — в окне «Як це працює», кнопка helpBtn -->
-    <div class="vbar">
-      <select id="sortSel" data-i18n-title="sortT"></select><select id="artSel" data-i18n-title="artT"></select><select id="whereSel" data-i18n-title="whereSelT"></select>
+    <!-- 24.11 (как Unbound 1.0.6, Ваня: «да все переносить»): поиск, порядок, исполнители, фильтр, вид — одной панелью; второй строкой — «Вибрати» и вкл / вимк всі.
+         В режиме выбора вторая строка — «Дії з вибраними ▾»: места, вкл / вимк скрізь, «Гучність і переходи…», видалити (свои). HIGH / LOW у Heat нет -->
+    <div class="panel" id="panel">
+      <div class="prow vbar">
+        <div class="search"><input id="q" data-i18n-ph="search" autocomplete="off"></div>
+        <select id="sortSel" data-i18n-title="sortT"></select><select id="artSel" data-i18n-title="artT"></select>
+        <div class="flt" id="flt"><button class="fbtn" id="fltBtn" data-i18n-title="fltTip"><span data-i18n="fltT"></span><i id="fltN"></i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div class="fpop" id="fltPop"></div></div>
       <span class="vt"><button id="vTiles" data-i18n-title="viewTiles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg></button><button id="vSmall" data-i18n-title="viewSmall"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h4v4H1zM6 1h4v4H6zM11 1h4v4h-4zM1 6h4v4H1zM6 6h4v4H6zM11 6h4v4h-4zM1 11h4v4H1zM6 11h4v4H6zM11 11h4v4h-4z"/></svg></button><button id="vList" data-i18n-title="viewList"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h3v3H1zM6 2h9v3H6zM1 7h3v3H1zM6 7h9v3H6zM1 12h3v3H1zM6 12h9v3H6z"/></svg></button></span>
+      </div>
+      <div class="prow" id="prowN">
+        <button class="btn" id="selBtn" data-i18n-title="selTip"><span class="sk"></span><span data-i18n="selMode"></span></button>
+        <button class="btn" id="allOn" data-i18n="enableAll"></button>
+        <button class="btn" id="allOff" data-i18n="disableAll"></button>
+      </div>
+      <div class="prow bulk" id="prowS">
+        <button class="btn sm" id="selDone" data-i18n-title="selTip">✕ <span data-i18n="selDone"></span></button>
+        <b class="seln" id="selN"></b>
+        <button class="btn sm" id="selAll" data-i18n="selAll"></button><button class="btn sm" id="selNone" data-i18n="selNone"></button>
+        <div class="flt acts" id="acts"><button class="fbtn" id="actBtn"><span data-i18n="bActs"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div class="fpop" id="actPop">
+          <div class="apl"><i data-i18n="fltWhere"></i><span class="bcx" id="bWhere"></span></div>
+          <button class="arow" id="bOn"><span data-i18n="bOnAll"></span><small data-i18n="dAll"></small></button>
+          <button class="arow" id="bOff"><span data-i18n="bOffAll"></span><small data-i18n="dAll"></small></button>
+          <hr class="asep">
+          <button class="arow" id="bMine"><span data-i18n="bMineBtn"></span><small id="dMine1"></small></button>
+          <button class="arow del" id="bDel"><span data-i18n="bDel"></span><small id="dMine2"></small></button>
+        </div></div>
+      </div>
     </div>
     <div class="grid" id="grid"></div>
   </main>
@@ -735,9 +907,13 @@ async function api(path, body, raw) {
   if (!r.ok) throw { key: "crash", arg: "HTTP " + r.status };
   return j;
 }
+// 29.11 (песочница-2 Unbound п.10): ошибка ссылки (канал, недоступное видео, длиннее 20 мин, не та ссылка, нет интернета) — не баг программы:
+// простое окно «Закрити» без «Показати лог». Неизвестное (ytFail, crash и др.) — как было, showError
+const LINK_ERR = new Set(["ytChannel", "ytLink", "ytGone", "yt403", "ytNet", "tooLong", "spLink", "spKind", "spGone", "spNet"]);
+const linkError = (e, title) => e && LINK_ERR.has(e.key) ? askYesNo({ title: title || t("ytFailT"), html: `<p>${esc(errText(e))}</p>`, yes: t("close"), no: null }) : showError(e);
 const errText = e => t("err_" + (e && e.key || "crash"), { a: e && e.arg || "" }) + (e && e.arg && !/\{a\}/.test(I18N.en["err_" + e.key] || "") && e.key === "crash" ? " (" + e.arg + ")" : "");
 async function showError(e) {
-  const v = await askYesNo({ title: t("failT"), html: `<p>${esc(errText(e))}</p>`, yes: t("close"), no: t("openLog") });   // формы баг-репорта у Heat пока нет — без bugHint
+  const v = await askYesNo({ title: t("failT"), html: `<p>${esc(errText(e))}</p>`, yes: t("close"), no: t("openLog"), esc: true });   // формы баг-репорта у Heat пока нет — без bugHint
   if (!v) api("/api/open", { what: "log" }).catch(() => {});
 }
 function note(html) { const n = $("note"); n.innerHTML = html; n.classList.add("show"); clearTimeout(note.t); note.t = setTimeout(() => n.classList.remove("show"), 5000); }
@@ -756,7 +932,10 @@ const KEY_LINK = '<a href="https://www.nexusmods.com/needforspeedheat/mods/74">N
 
 // ---------- старт: язык → соглашение → игра → Mod Manager → подготовка ----------
 async function boot() {
-  try { S = await api("/api/state"); } catch (e) { await showError(e); return; }
+  try { S = await api("/api/state"); } catch (e) { $("splash").classList.add("gone"); await showError(e); return; }
+  animOff = !!(S.view && S.view.anim === "off"); applyAnim();   // до первых окон (язык, соглашение) — выключил, значит и там без анимаций
+  splashOff = !!(S.view && S.view.splash === "off"); applySplash();
+  if (!boot.once) { boot.once = true; await playSplash(S.lang); }   // 24.11 интро — только при запуске (boot зовут и после смены папок); «Анімації: вимк.» его не глушит — свой переключатель
   $("ver").textContent = S.version ? "v" + S.version : "";   // версия возле заголовка (Ваня 15.11), одна — из src/App.cs
   muteMark();
   if (I18N[S.lang]) setLang(S.lang);
@@ -764,7 +943,8 @@ async function boot() {
            // заголовок, подсказка и строка «переводы сделаны ИИ» — на том языке, на котором стоит выбор (мышь / стрелки)
     const win = "en", codes = [win, ...LANGS.map(([c]) => c).filter(c => c !== win)];
     const L = (c, k) => (I18N[c] && I18N[c][k]) || I18N.en[k];
-    const v = await askYesNo({ title: L(win, "langT"), cls: "dlg-lang", html: `<p data-lp>${L(win, "langPick")}</p>`,
+    // 29.11 (находка 8 песочницы Unbound): keyDelay — Enter / Space первые 0,8 с окна (и пока их жмут подряд) не принимаем: Enter ×6 «быстрее» проскакивал язык и соглашение
+    const v = await askYesNo({ title: L(win, "langT"), cls: "dlg-lang", keyDelay: 800, html: `<p data-lp>${L(win, "langPick")}</p>`,
       buttons: codes.map((c, i) => ({ label: i ? LANG_NAMES[c] : LANG_NAMES[c] + " — " + L(c, "langGo"), val: c })),
       onOpen: box => {
         const back = box.closest(".dlg-back"), note = document.createElement("p");
@@ -785,8 +965,9 @@ async function boot() {
   }
   if (S.view) { if (S.view.sort) vs.sort = S.view.sort; if (S.view.view) vs.view = S.view.view; if (S.view.fold) fold = new Set(String(S.view.fold).split(",").filter(Boolean)); }   // вид и сортировка — из settings.json (P2-07)
   document.body.classList.add("booting");   // язык в шапке — поверх первых окон (R1-05); show() убирает
+  $("langBar").insertBefore($("lang"), $("smenu")); $("smenu").classList.remove("open");   // 24.11: язык — снова в строке (на главном экране он в «Налаштування»)
   if (!S.agreed) {
-    if (!await ask(() => ({ title: t("agreeT"), html: t("agreeHtml"), yes: t("agreeYes"), no: t("agreeNo") }))) return quit();
+    if (!await ask(() => ({ title: t("agreeT"), html: t("agreeHtml"), yes: t("agreeYes"), no: t("agreeNo"), keyDelay: 800 }))) return quit();
     await api("/api/agree", {});
   }
   while (!S.game) {
@@ -797,6 +978,10 @@ async function boot() {
     if (!S.fmm) {
       const v = await ask(() => ({ title: t("fmmT"), html: t("fmmHtml", { keyLink: KEY_LINK }) + `<p><small>${t("fmmFile")}</small></p>`, yes: t("pickFolder"), no: t("download") }));
       if (v) await pick("fmm"); else openUrl("https://github.com/HarGabt/FrostyToolsuite/releases");
+    } else if (S.keyBad) {   // 24.11 (из песочницы Unbound 1.0.6): файл ключа есть, но битый (короче 16 Б) — было «Frosty не налаштований», а Frosty настроен
+      const v = await ask(() => ({ title: t("keyBadT"), html: t("keyBadHtml", { keyLink: KEY_LINK, a: esc(S.keyBad) }), yes: t("retry"), no: t("download") }));
+      if (!v) openUrl("https://www.nexusmods.com/needforspeedheat/mods/74");
+      S = await api("/api/search", {});
     } else {
       const v = await ask(() => ({ title: t("keyT"), html: t("keyHtml", { keyLink: KEY_LINK }), yes: t("retry"), no: t("openFmm") }));
       if (!v) await api("/api/open", { what: "fmm" }).catch(showError);   // R1-03: не запустился — сказать
@@ -804,14 +989,37 @@ async function boot() {
     }
   }
   if (!S.pathsOk) { if (!await confirmPaths()) return; }
-  if (S.stale) { const ok = await runJob("/api/prepare", S.ready ? "prepT" : "prepT", !S.ready); if (!ok && !S.ready) return; S = await api("/api/state"); }
+  // 24.11 (из песочницы Unbound 1.0.6): первая подготовка не вышла — раньше пустой главный экран без треков («будто работает»); теперь окно: еще раз / папки / выйти
+  while (S.stale) {
+    runJob.err = null;
+    const ok = await runJob("/api/prepare", "prepT", !S.ready);
+    S = await api("/api/state");
+    if (ok || S.ready) break;
+    // 29.11 (песочница-2 Unbound п.4): ключ правильной длины, но не тот (16 Б мусора, битая закачка, ключ другой игры) — было «Неочікувана помилка (CryptographicException…)»
+    // по-английски; теперь «Ключ не підходить» + путь + ссылка на ключ: Ще раз / Сторінка завантаження / Вийти
+    if (runJob.err && runJob.err.key === "keyWrong") {
+      let v;
+      while ((v = await ask(() => ({ title: t("keyWrongT"), html: t("keyWrongHtml", { keyLink: KEY_LINK, a: esc(runJob.err.arg || "") }),
+        buttons: [{ label: t("retry"), val: "retry" }, { label: t("download"), val: "dl" }, { label: t("exit"), val: false }] }))) === "dl")
+        openUrl("https://www.nexusmods.com/needforspeedheat/mods/74");
+      if (!v) return quit();
+      continue;
+    }
+    const v = await ask(() => ({ title: t("prepFailT"), html: t("prepFailHtml", { keyLink: KEY_LINK }), buttons: [{ label: t("retry"), val: "retry" }, { label: t("folders"), val: "paths" }, { label: t("exit"), val: false }] }));
+    if (!v) return quit();
+    if (v === "paths") {   // какую папку менять — как в «Папки»; потом boot сначала (там же проверка ключа и подготовка)
+      const g = await ask(() => ({ title: t("changeT"), html: t("changeHtml"), yes: t("changeGame"), no: t("changeFmm") }));
+      await pick(g ? "game" : "fmm");
+      return boot();
+    }
+  }
   show();
   if (!S.musicTold) { await musicInfo(); api("/api/music/told", {}).catch(() => {}); }
   booted = true; syncMusic();
 }
 // окно «Пісні з папки»: как класть песни в Music (после первой подготовки и по кнопке «?»)
 async function musicInfo() {
-  if (await askYesNo({ title: t("musicT"), html: t("musicHtml", { mine: t("secMine"), add: t("addSong") }), yes: t("musicOk"), no: t("musicOpen"), tall: true }) === false)
+  if (await askYesNo({ title: t("musicT"), html: t("musicHtml", { mine: t("secMine"), add: t("addSong") }), yes: t("musicOk"), no: t("musicOpen"), tall: true, esc: true }) === false)
     api("/api/open", { what: "music" }).catch(() => {});
 }
 // окно, которое переводится на лету: f() строит {title, html, yes, no} через t(); язык сменили на первых экранах — dialog.js зовет f() снова (R1-05)
@@ -905,6 +1113,7 @@ async function runJob(path, titleKey, first) {
       // ошибка задания приходит броском из api() ({key: job.error}), а не в j — свои случаи разбираем здесь (13.11: «Стоп» показывал err_stopped)
       hideBusy();
       if (e && e.key === "stopped") { note(t("buildStopped")); return false; }
+      if (e && e.key === "keyWrong" && path === "/api/prepare") { runJob.err = e; return false; }   // 29.11: ключ не подходит — свое окно (boot)
       if (e && e.key === "vcMissing") return (await vcMissing()) ? runJob(path, titleKey, first) : false;
       await showError(e); return false;
     }
@@ -915,6 +1124,7 @@ async function runJob(path, titleKey, first) {
   hideBusy();
   if (j && j.error === "stopped") { note(t("buildStopped")); return false; }
   if (j && j.error === "vcMissing") return (await vcMissing()) ? runJob(path, titleKey, first) : false;
+  if (j && j.error === "keyWrong" && path === "/api/prepare") { runJob.err = { key: j.error, arg: j.errorArg }; return false; }   // 29.11 (песочница-2 Unbound п.4)
   if (j && j.error) { await showError({ key: j.error, arg: j.errorArg }); return false; }
   runJob.result = j && j.result;
   return true;
@@ -930,6 +1140,7 @@ async function vcMissing() {
 // ---------- главное окно ----------
 function show() {
   document.body.classList.remove("booting");
+  $("smLang").appendChild($("lang"));   // 24.11: на главном экране язык — в выпадашке «Налаштування»
   const bg = $("bg").style, root = document.documentElement.style;
   for (const [k, v] of Object.entries(S.bg || {})) { bg.setProperty("--" + k, `url("${v}")`); root.setProperty("--" + k, `url("${v}")`); }
   tracks = S.tracks; songs = S.songs;
@@ -939,7 +1150,36 @@ function show() {
 // ---------- вид, сортировка, фильтры (Ваня 12.11); запоминает программа (settings.json, P2-07) — localStorage окна каждый запуск новый ----------
 const vs = { sort: "order", art: "", where: "", view: "tiles" };
 // помним вид и сортировку; фильтры (исполнитель, «где играет») — нет: после перезапуска все песни видны
-const saveVs = () => api("/api/view", { sort: vs.sort, view: vs.view, fold: [...fold].join(",") }).catch(() => {});
+const saveVs = () => api("/api/view", { sort: vs.sort, view: vs.view, fold: [...fold].join(","), anim: animOff ? "off" : "on", splash: splashOff ? "off" : "on" }).catch(() => {});
+// 24.11 интро при запуске (как Unbound 1.0.6; Ваня: «интро тоже, но только для Heat»): ~2 с, клик / Space / Esc — пропустить (29.11: не любая клавиша); «Налаштування» → «Інтро при запуску» (view.splash = "off")
+let splashOff = false;
+const applySplash = () => { const b = $("splashBtn"); b.textContent = t(splashOff ? "splashOff" : "splashOn"); b.classList.toggle("off", splashOff); };
+function playSplash(lang) {
+  const el = $("splash");
+  if (splashOff) { el.classList.add("gone"); return Promise.resolve(); }
+  const L = I18N[lang] ? lang : "en";
+  el.querySelector(".sp-skip span").textContent = (I18N[L] && I18N[L].spSkip) || I18N.en.spSkip;
+  return new Promise(res => {
+    let done = false;
+    // 29.11 Ваня (находка 8 песочницы Unbound, защита сверху): интро пропускает Space (как на нем написано) и Esc; Enter и прочие клавиши во время интро только глотаются —
+    // ничего не делают и в программу не уходят (было: Enter ×6 «быстрее» — первый пропускал интро, остальные выбирали язык и принимали соглашение)
+    const key = e => { e.preventDefault(); e.stopPropagation(); if ((e.key === " " || e.key === "Escape") && !e.repeat) end(); };
+    const end = () => { if (done) return; done = true; removeEventListener("keydown", key, true); el.classList.add("out"); setTimeout(() => el.classList.add("gone"), 400); res(); };
+    // 29.11 (песочница-2 Unbound п.2): двойной / тройной клик, чтобы пропустить, — второй клик выключал трек под мышью: после клика по интро щит 0,7 с
+    // (продлевается, пока кликают). Пропустили клавишей / доиграло само — мышь в первом окне работает сразу
+    el.classList.add("play"); addEventListener("keydown", key, true); el.onclick = () => { if (!done) eatClicks(700); end(); };
+    setTimeout(end, 2100);
+  });
+}
+// 24.11 (как Unbound 21.11 — MtheAX в Steam: глитч «дуже швидко починають дратувати зір»; Ваня: «все переноси») — кнопка «Анімації: увімк. / вимк.» в шапке.
+// Выкл = как prefers-reduced-motion: окна, разделы и редактор без анимаций, фон стоит (dialog.js HX.off + html.no-anim). Помнит программа (settings.json, view.anim).
+let animOff = false;
+function applyAnim() {
+  window.HX.off = animOff; document.documentElement.classList.toggle("no-anim", animOff);
+  const b = $("animBtn"); b.textContent = t(animOff ? "animOff" : "animOn"); b.classList.toggle("off", animOff);
+}
+$("animBtn").onclick = () => { animOff = !animOff; applyAnim(); saveVs(); };
+$("splashBtn").onclick = () => { splashOff = !splashOff; applySplash(); saveVs(); };
 // 17.11 Ваня: «сворачивать списки, 200+ песен листать долго» — клик по заголовку раздела; свернутый раздел карточки не рисует
 let fold = new Set();
 const foldAttr = k => `${fold.has(k) ? " folded" : ""}" data-fold="${k}" title="${esc(t("foldTip"))}`;   // вставка в class="…": закрывает class и добавляет data-fold, title
@@ -955,8 +1195,7 @@ function fillBars() {
   if (vs.art && !cnt.has(vs.art)) vs.art = "";
   const arts = [...cnt.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name));
   $("artSel").innerHTML = opt("", t("artAll"), vs.art) + arts.map(([k, c]) => opt(k, c.name + " · " + c.n, vs.art)).join("");
-  if (vs.where && !CTX.includes(vs.where)) vs.where = "";
-  $("whereSel").innerHTML = [["", t("whereAll")], ...CTX.map(c => [c, ctxName(c)])].map(([v, s]) => opt(v, s, vs.where)).join("");
+  fillFlt();   // 24.11: вместо «Де грає ▾» — фильтр с галочками (как Unbound 1.0.6)
   $("vTiles").classList.toggle("on", vs.view !== "list" && vs.view !== "small"); $("vSmall").classList.toggle("on", vs.view === "small"); $("vList").classList.toggle("on", vs.view === "list");
   $("grid").classList.toggle("list", vs.view === "list"); $("grid").classList.toggle("small", vs.view === "small");
 }
@@ -968,7 +1207,7 @@ function visible() {
   return all.filter(x => {
     if (!m(x)) return false;
     if (vs.art && !splitArt(x.artist).some(a => a.toLowerCase() === vs.art)) return false;
-    if (vs.where && (x.mine ? !x[vs.where] : x.ctx !== vs.where)) return false;   // своя — играет там; трек игры — живет там (вкл или выкл)
+    if (!fltPass(x)) return false;   // 24.11 фильтр с галочками (было «Де грає ▾»: своя — играет там; трек игры — живет там, вкл или выкл)
     if (filter === "mine") return x.mine;
     if (filter === "on") return anyOn(x);
     if (filter === "off") return !anyOn(x);
@@ -1001,8 +1240,8 @@ function card(x, copy) {   // copy — копия своей песни в ра�
   const key = x.mine ? "s:" + x.id : "t:" + x.slot;
   const art = x.cover ? `<img src="${esc(x.cover)}" loading="lazy" alt="">` : x.mine ? `<div class="noart"${dataLang()}>${esc(x.title)}</div>`
     : `<div class="noart gen"${dataLang()}><span>${esc(ini(x.artist || x.title))}</span>${NOTE_SVG}</div>`;
-  return `<div class="${cardClass(x)}" data-k="${esc(key)}"${x.mine && !copy && orderOk && numbered(x) ? ' draggable="true"' : ""}>
-    <div class="art" data-off="${esc(t("offStamp"))}">${art}
+  return `<div class="${cardClass(x)}${sel.has(key) ? " sel" : ""}" data-k="${esc(key)}"${x.mine && !copy && orderOk && numbered(x) ? ' draggable="true"' : ""}>
+    <div class="art" data-off="${esc(t("offStamp"))}">${art}<span class="sk" aria-hidden="true"></span>
       ${x.mine ? `<span class="mine-tag">${t("yours")}</span><button class="pv ${playing === x.id ? "on" : ""}" data-pv="1" title="${esc(t("listenTip"))}">${playing === x.id ? "❚❚" : "▶"}</button><div class="pbar"><i id="pb-${esc(x.id)}"></i></div><button class="ed" data-ed="1" title="${esc(vsNeed(x) ? t("vsNeedTip") : goNeed(x) ? t("goNeedTip") : t("editTip"))}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>` : (x.preview ? `<button class="pv ${playing === x.slot ? "on" : ""}" data-pv="1" title="${esc(t("pvTip"))}">${playing === x.slot ? "❚❚" : "▶"}</button><div class="pbar"><i id="pb-${esc(x.slot)}"></i></div>` : "") + `<button class="yt" data-yt="1" title="${esc(t("ytTip"))}">YouTube ↗</button>`}</div>
     <div class="meta"${dataLang()}><div class="t" title="${esc(x.title)}">${esc(x.title)}</div><div class="a" title="${esc(x.artist)}">${esc(x.artist)}</div></div>
     <div class="sw">${x.mine ? CTX.map(c => cxChip(c, !!x[c], false, ` data-c="${c}"`)).join("") : cxChip(x.ctx, !!x.on, true, ` data-c="${esc(x.ctx)}"`)}</div>
@@ -1014,22 +1253,26 @@ function render() {
   const cmp = { artist: (a, b) => (a.artist || "").localeCompare(b.artist || "") || (a.title || "").localeCompare(b.title || ""),
     title: (a, b) => (a.title || "").localeCompare(b.title || ""), new: (a, b) => (b.added || 0) - (a.added || 0) }[vs.sort];
   if (cmp) { mineV.sort(cmp); if (vs.sort !== "new") gameV.sort(cmp); }
-  orderOk = vs.sort === "order" && !vs.art && !vs.where && !$("q").value.trim() && (filter === "all" || filter === "mine");
+  orderOk = !selMode && vs.sort === "order" && !vs.art && !fltN() && !$("q").value.trim() && (filter === "all" || filter === "mine");
   const withAdd = filter === "all" || filter === "mine";
   const sep = (cls, key, n) => `<div class="sep ${cls}${foldAttr(cls)}"><b>${FCH}${t(key)}</b><i>${n}</i></div>`;   // cls = mine / game — он же ключ свертки; стрелка — внутри синей плашки
   let h = "";
   if (withAdd || mineV.length) h += sep("mine", "secMine", mineV.length).replace("</div>", `<button class="mbtn" id="musicHelp" title="${esc(t("musicT"))}">?</button><button class="mbtn" id="musicBtn">${t("musicBtn")}</button></div>`)
     + (fold.has("mine") ? "" : mineV.map(x => card(x)).join(""));   // «Додати / YT / Spotify» — с 18.11 кнопками в панели сверху (.tools), не карточками здесь
-  if (withAdd && songs.length && !vs.where) for (const c of CTX) { const g = mineV.filter(x => x[c]); h += mineHead(c, g.length) + (fold.has("m:" + c) ? "" : g.map(x => card(x, true)).join("")); }
+  if (withAdd && songs.length && !fltN()) for (const c of CTX) { const g = mineV.filter(x => x[c]); h += mineHead(c, g.length) + (fold.has("m:" + c) ? "" : g.map(x => card(x, true)).join("")); }
   if (gameV.length && filter !== "mine") {
     h += sep("game", "secGame", gameV.length);
     if (!fold.has("game")) for (const c of CTX) { const g = gameV.filter(x => x.ctx === c); if (g.length) h += ctxHead(c) + (fold.has("g:" + c) ? "" : g.map(x => card(x)).join("")); }
   }
+  const q = $("q").value.trim(), canReset = !!(q || fltN() || vs.art);   // 29.11 (песочница-2 Unbound п.10): поиск / фильтр ничего не нашли
+  if (!v.length && canReset) h += `<div class="nores"><span>${esc(t("noRes"))}</span><button class="btn sm" id="noResBtn">${esc(t("noResReset"))}</button></div>`;
   $("grid").innerHTML = h;
+  if ($("noResBtn")) $("noResBtn").onclick = () => { $("q").value = ""; Object.values(flt).forEach(z => z.clear()); vs.art = ""; $("artSel").value = ""; render(); };
   if ($("musicBtn")) $("musicBtn").onclick = () => api("/api/open", { what: "music" }).catch(showError);
   if ($("musicHelp")) $("musicHelp").onclick = musicInfo;
   document.querySelectorAll("[data-madd]").forEach(b => b.onclick = () => pickFor(b.dataset.madd));
   document.querySelectorAll("[data-vsw]").forEach(b => b.onclick = () => vsWalk(b.dataset.gow ? "go" : "vs"));
+  selUi();
 }
 // 18.11: кнопки в панели сверху (были карточки в сетке); Enter у кнопки — это и так click
 $("addCard").onclick = () => openSong(null); $("ytCard").onclick = () => ytAsk(); $("spCard").onclick = () => spAsk();
@@ -1061,7 +1304,9 @@ function renderProfiles() {
   const list = (S && S.presets) || [], one = list.length <= 1;
   $("profList").innerHTML = list.map(p => `<div class="pf ${p.id === S.active ? "on" : ""}" data-id="${esc(p.id)}"><span class="nm"${dataLang()} title="${esc(p.name)}">${esc(p.name)}</span>`
     + (p.id === S.active ? `<button data-ren title="${esc(t("renameT"))}">✎</button>` + (one ? "" : `<button data-del title="${esc(t("del"))}">✕</button>`) : "") + `</div>`).join("");
-  const a = $("profList").querySelector(".pf.on"); if (a) a.scrollIntoView({ block: "nearest" });
+  // 24.11 (песочница 1.0.5): листаем только сам список профилей — scrollIntoView листал и левую колонку: окно ниже ~890 px стартовало без логотипа
+  const L = $("profList"), a = L.querySelector(".pf.on");
+  if (a) { const r = a.getBoundingClientRect(), b = L.getBoundingClientRect(); if (r.top < b.top) L.scrollTop += r.top - b.top; else if (r.bottom > b.bottom) L.scrollTop += r.bottom - b.bottom; }
 }
 async function askName(title, value) {
   let v = value || "";
@@ -1101,6 +1346,7 @@ function stats() {
     return `<div class="c-${c}"><div class="st">${CX_ICON[c]}<span>${esc(ctxName(c))}</span><b>${k}/${tot}</b></div><div class="bar"><i style="width:${tot ? 100 * k / tot : 0}%"></i></div></div>`;
   }).join("");
   $("c-all").textContent = n; $("c-on").textContent = on; $("c-off").textContent = n - on; $("c-mine").textContent = songs.length;
+  uniteMark();   // 02.12 счетчик мест UNITE
   fitSide();
 }
 
@@ -1118,10 +1364,12 @@ let flagsQ = Promise.resolve();
 const flagsSave = (path, body) => (flagsQ = flagsQ.then(() => api(path, body)).catch(showError));
 const flagsOf = s => Object.assign({ id: s.id }, Object.fromEntries(CTX.map(k => [k, !!s[k]])));
 const saveFlagsMany = list => list.length ? flagsSave("/api/song/flagsMany", { list: list.map(flagsOf) }) : flagsQ;
-function setOn(x, c, v, batch) {   // batch — массив: своя песня копится туда, сохранит вызывающий одним запросом (saveFlagsMany)
+// 29.11 Ваня (песочница-2 Unbound п.3): массовые «Увімкнути скрізь» («Дії з вибраними») и «Увімкнути всі» — «либо фулл выкл, либо фулл вкл»: все места,
+// без «как было» (full = true). Кнопка вкл/выкл на самой плитке — как раньше, возвращает прежние места (x._last)
+function setOn(x, c, v, batch, full) {   // batch — массив: своя песня копится туда, сохранит вызывающий одним запросом (saveFlagsMany)
   if (x.mine) {
     const was = CTX.map(k => !!x[k]);
-    if (!c && v && !was.some(Boolean) && x._last) CTX.forEach((k, i) => { x[k] = x._last[i]; });
+    if (!full && !c && v && !was.some(Boolean) && x._last) CTX.forEach((k, i) => { x[k] = x._last[i]; });
     else for (const k of c ? [c] : CTX) x[k] = v;
     if (was.some(Boolean) && !CTX.some(k => x[k])) x._last = was;
     if (batch) batch.push(x); else flagsSave("/api/song/flags", flagsOf(x));
@@ -1161,6 +1409,7 @@ $("grid").addEventListener("click", e => {
   const fh = e.target.closest(".sep[data-fold]");
   if (fh && !e.target.closest("button")) { const k = fh.dataset.fold; if (fold.has(k)) fold.delete(k); else fold.add(k); saveVs(); render(); return; }
   const card = e.target.closest(".card[data-k]"); if (!card) return;
+  if (selMode) { selToggle(card.dataset.k, e.shiftKey); return; }   // 24.11 режим выбора: клик — выбрать / снять, Shift — подряд
   const x = itemByKey(card.dataset.k); if (!x) return;
   if (e.target.closest("[data-pv]")) { play(x); return; }
   if (e.target.closest("[data-ed]")) { openSong(x); return; }
@@ -1172,13 +1421,179 @@ $("grid").addEventListener("click", e => {
   if (filter === "on" || filter === "off" || x.mine) render(); else heads();   // своя: разделы мест под хабом (17.11) перестраиваются
   stats();
 });
-// «Увімкнути / вимкнути все» — то, что видно; выбрано место — у своих песен только это место
-$("allOn").onclick = () => { const b = []; visible().forEach(x => setOn(x, x.mine && vs.where ? vs.where : null, true, b)); saveFlagsMany(b); changed(); };   // свои — одним запросом (18.11)
-$("allOff").onclick = () => { const b = []; visible().forEach(x => setOn(x, x.mine && vs.where ? vs.where : null, false, b)); saveFlagsMany(b); changed(); };
+// ---------- 24.11 (как Unbound 1.0.6, Ваня: «да все переносить»): «полноценный фильтр на все» + мультивыбор и массовая настройка ----------
+// Фильтр: в группе ничего — без ограничения; несколько в группе — любое из них; группы — вместе. Живет, пока программа открыта (в settings.json не пишется).
+// Heat: «Де грає» — своя песня играет там, трек игры живет там (вкл или выкл — как было у «Де грає ▾»); HIGH / LOW у Heat нет
+const flt = { p: new Set(), st: new Set(), src: new Set() };
+const fltN = () => flt.p.size + flt.st.size + flt.src.size;
+const stateOf = x => !anyOn(x) ? "off" : allOn(x) ? "on" : "half";
+function fltPass(x) {
+  if (flt.p.size && ![...flt.p].some(c => x.mine ? !!x[c] : x.ctx === c)) return false;
+  if (flt.st.size && !flt.st.has(stateOf(x))) return false;
+  if (flt.src.size && !flt.src.has(x.mine ? "mine" : "game")) return false;
+  return true;
+}
+function fillFlt() {
+  const ch = (g, v, label, c) => `<button class="fchip${flt[g].has(v) ? " on" : ""}${c ? " c-" + c : ""}" data-fg="${g}" data-fv="${v}"><span class="sk"></span>${c ? CX_ICON[c] : ""}${esc(label)}</button>`;
+  const grp = (k, items) => `<div class="fg"><b>${esc(t(k))}</b><div class="fo">${items}</div></div>`;
+  $("fltPop").innerHTML = grp("fltWhere", CTX.map(c => ch("p", c, ctxName(c), c)).join(""))
+    + grp("fltState", ch("st", "on", t("on")) + ch("st", "half", t("fltHalf")) + ch("st", "off", t("off")))
+    + grp("fltSrc", ch("src", "mine", t("fltMine")) + ch("src", "game", t("fltGame")))
+    + `<div class="fo"><button class="btn sm" data-freset="1"${fltN() ? "" : " disabled"}>${esc(t("fltReset"))}</button></div>`;
+  $("fltN").textContent = fltN() || "";
+  $("flt").classList.toggle("act", fltN() > 0);
+}
+// 29.11 (песочница-2 Unbound п.1): выпадашка целиком в окне — по ширине сдвиг (не дальше 8 px от края), по высоте — до низа окна, дальше прокрутка внутри
+// (было в Heat: только прижать «Дії» к правому краю кнопки)
+function fitPop(p) {
+  p.style.transform = ""; p.style.maxHeight = ""; p.style.maxWidth = ""; p.style.width = "";
+  if (!p.offsetParent) return;
+  const M = 8, W = document.documentElement.clientWidth, H = innerHeight;
+  p.style.maxWidth = (W - 2 * M) + "px";
+  p.style.maxHeight = Math.max(120, H - p.getBoundingClientRect().top - M) + "px";   // сначала высота: полоса прокрутки делает меню шире
+  if (p.scrollWidth > p.clientWidth) p.style.width = Math.min(W - 2 * M, p.offsetWidth + p.scrollWidth - p.clientWidth) + "px";   // место под полосу — без прокрутки вбок
+  const r = p.getBoundingClientRect();
+  let dx = r.right > W - M ? W - M - r.right : 0;
+  if (r.left + dx < M) dx = M - r.left;
+  if (dx) p.style.transform = `translateX(${Math.round(dx)}px)`;
+}
+const fitPops = () => ["fltPop", "actPop"].forEach(id => { if ($(id).parentElement.classList.contains("open")) fitPop($(id)); });
+addEventListener("resize", fitPops);
+$("fltBtn").onclick = e => { e.stopPropagation(); $("flt").classList.toggle("open"); fitPops(); };
+$("fltPop").onclick = e => {
+  e.stopPropagation();
+  if (e.target.closest("[data-freset]")) { Object.values(flt).forEach(z => z.clear()); render(); return; }
+  const c = e.target.closest("[data-fg]"); if (!c) return;
+  const z = flt[c.dataset.fg], v = c.dataset.fv; if (z.has(v)) z.delete(v); else z.add(v);
+  render();
+};
+document.addEventListener("click", e => { if (!e.target.closest("#flt")) $("flt").classList.remove("open"); });
+// Выбор: ключи s:<id> / t:<slot>; своя песня есть и в разделах мест (копии) — подсвечиваются все копии
+let selMode = false, selLast = null; const sel = new Set();
+const keyOf = x => x.mine ? "s:" + x.id : "t:" + x.slot;
+// 29.11 Ваня: «если фильтруешь, то меняться должно только у тех, что показало» — все «Дії з вибраними» — только выбранные И видимые (поиск, исполнитель, фильтр,
+// раздел слева); скрытые фильтром остаются выбранными (сняли фильтр — снова в деле), счетчик говорит, сколько их (selHid)
+const selItems = () => { const vis = new Set(visible().map(keyOf)); return [...sel].filter(k => vis.has(k)).map(itemByKey).filter(Boolean); };
+const selHid = () => [...sel].filter(k => itemByKey(k)).length - selItems().length;
+const paintSel = () => document.querySelectorAll("#grid .card[data-k]").forEach(c => c.classList.toggle("sel", sel.has(c.dataset.k)));
+const canIn = (x, c) => x.mine || x.ctx === c;   // Heat: трек игры живет в одном месте — другие места ему не поставить
+function selUi() {
+  $("panel").classList.toggle("selmode", selMode); $("grid").classList.toggle("selmode", selMode);
+  if (!selMode) return;
+  const L = selItems(), n = L.length, mine = L.filter(x => x.mine).length;
+  const hid = selHid(); $("selN").textContent = hid ? t("selNHid", { n, k: hid }) : t("selN", { n });
+  ["bOn", "bOff"].forEach(id => $(id).disabled = !n); $("selNone").disabled = !(n + hid);   // «Зняти» снимает и скрытые
+  $("bMine").disabled = $("bDel").disabled = !mine;
+  $("dMine1").textContent = $("dMine2").textContent = t("dMine", { n: mine });
+  $("actBtn").disabled = !n;
+  if (!n) $("acts").classList.remove("open");
+  // места выбранных: у всех (кому можно) — залита, у части — яркий контур, ни у кого — тусклая; клик — поставить всем (у всех уже есть — снять)
+  $("bWhere").innerHTML = CTX.map(c => { const can = L.filter(x => canIn(x, c)), k = can.filter(x => playsIn(x, c)).length;
+    return `<span class="cx c-${c}${can.length && k === can.length ? " on" : k ? " mix" : ""}${can.length ? "" : " dis"}" data-bc="${c}" title="${esc(ctxName(c) + " · " + t("bWhereTip"))}">${CX_ICON[c]}<b>${esc(ctxName(c))}</b></span>`; }).join("");
+}
+function selSet(on) { selMode = on; if (!on) { sel.clear(); selLast = null; } $("flt").classList.remove("open"); $("acts").classList.remove("open"); render(); }
+// выпадашка «Дії з вибраними»: места — остается открытой (можно щелкнуть несколько); действие — закрыть; клик мимо / Esc — закрыть
+// узкое окно / масштаб 150–200 %: выпадашка в окне — fitPop (выше, у фильтра)
+$("actBtn").onclick = e => { e.stopPropagation(); $("acts").classList.toggle("open"); fitPops(); };
+$("actPop").addEventListener("click", e => { e.stopPropagation(); if (e.target.closest(".arow")) { $("acts").classList.remove("open"); eatClicks(); } });   // 29.11: двойной клик по пункту — второй не в плитку под меню
+document.addEventListener("click", e => { if (!e.target.closest("#acts")) $("acts").classList.remove("open"); });
+function selToggle(key, range) {
+  const keys = range && selLast ? [...new Set([...document.querySelectorAll("#grid .card[data-k]")].map(c => c.dataset.k))] : [];
+  let a = keys.indexOf(selLast), b = keys.indexOf(key);
+  if (a >= 0 && b >= 0) { if (a > b) [a, b] = [b, a]; keys.slice(a, b + 1).forEach(k => sel.add(k)); }
+  else if (sel.has(key)) sel.delete(key); else sel.add(key);
+  selLast = key; paintSel(); selUi();
+}
+$("selBtn").onclick = () => { selSet(true); eatClicks(); };   // 29.11: двойной клик «Вибрати» — второй попадал в «✕ Готово» на том же месте
+$("selDone").onclick = () => { selSet(false); eatClicks(); };
+$("selAll").onclick = () => { visible().forEach(x => sel.add(keyOf(x))); paintSel(); selUi(); };
+$("selNone").onclick = () => { sel.clear(); selLast = null; paintSel(); selUi(); };
+// свои — одним /api/song/flagsMany, треки игры — один /api/choice (saveChoice и так копит 400 мс)
+const bulk = fn => { const b = []; selItems().forEach(x => fn(x, b)); saveFlagsMany([...new Set(b)]); changed(); };
+$("bOn").onclick = () => bulk((x, b) => setOn(x, null, true, b, true));   // 29.11: все места, не «как было»
+$("bOff").onclick = () => bulk((x, b) => setOn(x, null, false, b));
+$("bWhere").onclick = e => {
+  const p = e.target.closest("[data-bc]"), L = selItems(); if (!p || !L.length) return;
+  const c = p.dataset.bc, can = L.filter(x => canIn(x, c)); if (!can.length) return;
+  const v = !can.every(x => playsIn(x, c));
+  bulk((x, b) => { if (canIn(x, c)) setOn(x, x.mine ? c : null, v, b); });
+};
+// «Гучність і переходи» (как Unbound 1.0.6; там Ваня: «нихуя не понятно что и как делать»): строка «что — что делает — поле»; в поле — значение выбранных
+// (у всех одинаковое) или серое «різні»; сохраняется только то, что поменяли. «Захист» — та же галочка, что в панели песни (у разных — черточка).
+// Heat: финиша нет — вместо него выезд из гаража (нарастание / затухание запаса, до VS_LEN / 2 с, как в панели песни)
+$("bMine").onclick = async () => {
+  const mine = selItems().filter(x => x.mine); if (!mine.length) return;
+  const same = f => { const v = mine.map(f); return v.every(x => x === v[0]) ? v[0] : null; };
+  const init = { vol: same(x => String(Math.round((x.vol ?? 1) * 100))), bFade: same(x => fmtF(x.bFade || 0)), vsFi: same(x => fmtF(x.vsFi || 0)), vsFo: same(x => fmtF(x.vsFo ?? VS_FO)) },
+    lim0 = same(x => x.lim !== false);
+  // 29.11 (песочница-2 Unbound п.6): пределы — как у сервера (Ui.cs /api/song/flagsMany): нарастание старта — не дальше вступления песни (Audio.IntroLen = introLen(drop),
+  // 10,9…20,8 с — у каждой песни свое; поле принимает до самого длинного из выбранных), выезд — до VS_LEN / 2. Больше — поле красное, окно не закрывается
+  const fiMax = Math.max(...mine.map(x => introLen(x.drop || 0))), MAX = { vol: 300, bFade: fiMax, vsFi: VS_LEN / 2, vsFo: VS_LEN / 2 };
+  let vals = null, box = null;
+  const row = (title, hint, ctl) => `<div class="bm-l"><b>${esc(title)}</b><small>${esc(hint)}</small></div><div class="bm-c">${ctl}</div>`;
+  const inp = k => `<input data-k="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(init[k] ?? "")}" placeholder="${esc(t("bmMixed"))}">`;
+  const ok = await askYesNo({ title: t("bMineBtn").replace(/…$/, ""), yes: t("save"), no: t("cancel"),
+    html: `<p class="bm-h">${esc(t("bmHead", { n: mine.length }))}</p><div class="bm">`
+      + row(t("volF") + ", %", t("bmVolHint"), inp("vol"))
+      + row(t("volLim"), t("bmLimHint"), `<label class="ck"><input type="checkbox" data-k="lim"${lim0 ? " checked" : ""}><i></i>${lim0 === null ? `<span>${esc(t("bmMixed"))}</span>` : ""}</label>`)
+      + row(t("partR") + ": " + t("fadeIn"), t("bmFiHint", { m: fmtF(fiMax) }), inp("bFade"))
+      + row(t("partV") + ": " + t("fadeIn"), t("bmVfiHint"), inp("vsFi"))
+      + row(t("partV") + ": " + t("foLabel"), t("bmVfoHint"), inp("vsFo")) + `</div>`,
+    onOpen: b => {
+      box = b;
+      const cb = b.querySelector("input[type=checkbox]"); cb.indeterminate = lim0 === null;
+      cb.addEventListener("change", () => { cb.dataset.touched = "1"; const sp = cb.parentElement.querySelector("span"); if (sp) sp.remove(); });
+      b.querySelectorAll("input[inputmode]").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); b.closest(".dlg-back").querySelector(".dlg-btn").click(); } }));
+    },
+    canClose: () => {
+      const v = {}; let bad = false;
+      box.querySelectorAll("input[inputmode]").forEach(i => {
+        i.classList.remove("bad"); const z = i.value.trim(), k = i.dataset.k;
+        if (!z || z === (init[k] ?? "")) return;   // не трогали / пусто — не менять
+        const x = numF(z);
+        if (!isFinite(x) || x > MAX[k] + 1e-9) { i.classList.add("bad"); bad = true; return; }
+        v[k] = k === "vol" ? Math.round(x) / 100 : Math.round(x * 10) / 10;
+      });
+      const cb = box.querySelector("input[type=checkbox]"); if (cb.dataset.touched) v.lim = cb.checked;
+      if (bad) return false;
+      vals = v; return true;
+    } });
+  if (!ok || !vals || !Object.keys(vals).length) return;
+  // как сервер: нарастание старта — не дальше вступления этой песни (окно = settings.json, панель песни показывает то же)
+  mine.forEach(x => { Object.assign(x, vals); if (vals.bFade != null) x.bFade = Math.round(Math.min(vals.bFade, introLen(x.drop || 0)) * 100) / 100; });
+  flagsSave("/api/song/flagsMany", { list: mine.map(x => Object.assign({ id: x.id }, vals)) });
+  note(t("savedNote"));
+};
+$("bDel").onclick = async () => {
+  const mine = selItems().filter(x => x.mine); if (!mine.length) return;
+  const names = mine.slice(0, 8).map(x => x.title).join(", ") + (mine.length > 8 ? "…" : "");
+  const inMusic = mine.some(x => x.src);   // есть песни из Music — «Видалити» / «Видалити повністю» (как в панели песни)
+  const v = await askYesNo(Object.assign({ title: t("bDelT"), html: `<p>${esc(t(inMusic ? "bDelQ2" : "bDelQ", { n: mine.length }))}</p><p><small>${esc(names)}</small></p>` + (inMusic ? t("delHow", { d: esc(t("del")), f: esc(t("delFull")) }) : "") },
+    inMusic ? { buttons: [{ label: t("del"), val: "del" }, { label: t("delFull"), val: "full" }, { label: t("cancel"), val: false }] } : { yes: t("yes"), no: t("no") }));
+  if (!v) return;
+  if (playing && mine.some(x => x.id === playing)) stopPreview();
+  for (const x of mine) {
+    try { await api("/api/song/delete", { id: x.id, full: v === "full" }); songs = songs.filter(s => s.id !== x.id); sel.delete("s:" + x.id); }
+    catch (e) { await showError(e); break; }
+  }
+  changed();
+};
+// Esc — закрыть фильтр / «Дії» / выйти из выбора; Ctrl+A — все видимые (KeyA — и на кириллической раскладке)
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && ($("flt").classList.contains("open") || $("acts").classList.contains("open"))) { $("flt").classList.remove("open"); $("acts").classList.remove("open"); e.stopPropagation(); return; }
+  if (!selMode || document.querySelector(".dlg-back") || rp.open) return;
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key === "Escape") { e.preventDefault(); selSet(false); }
+  else if ((e.ctrlKey || e.metaKey) && e.code === "KeyA") { e.preventDefault(); $("selAll").click(); }
+});
+// «Увімкнути / вимкнути все» — то, что видно; в фильтре отмечены места — у своих песен только эти места (как было с «Де грає ▾»)
+// 29.11 (песочница-2 Unbound п.3): «Увімкнути всі» без мест в фильтре — все места, не «как было» (full)
+const allSet = v => { const b = [], ps = [...flt.p]; visible().forEach(x => { if (x.mine && ps.length) ps.forEach(c => setOn(x, c, v, b)); else setOn(x, null, v, b, true); }); saveFlagsMany([...new Set(b)]); changed(); };
+$("allOn").onclick = () => allSet(true);   // свои — одним запросом (18.11)
+$("allOff").onclick = () => allSet(false);
 $("q").oninput = () => render();
 $("sortSel").onchange = () => { vs.sort = $("sortSel").value; saveVs(); render(); };
 $("artSel").onchange = () => { vs.art = $("artSel").value; saveVs(); render(); };
-$("whereSel").onchange = () => { vs.where = $("whereSel").value; saveVs(); render(); };
 $("vTiles").onclick = () => { vs.view = "tiles"; saveVs(); render(); };
 $("vList").onclick = () => { vs.view = "list"; saveVs(); render(); };
 $("vSmall").onclick = () => { vs.view = "small"; saveVs(); render(); };   // 17.11: мелкие плитки
@@ -1232,29 +1647,42 @@ async function dropAny(e) {
   else if (links.some(isLink)) ytAsk(u);
 }
 // несколько файлов: как импорт из папки Music — имена из тегов / имени файла, играет везде, обложка нарисована, файл — в Music\<номер>\
+// 24.11 (песочница 1.0.5: тот же mp3 второй раз молча ложился дублем): своя песня с тем же именем файла и той же длиной (±0,5 с)
+const dupOf = (name, dur) => songs.find(s => !s.draft && s.file && s.file.toLowerCase() === String(name).toLowerCase() && Math.abs((s.dur || 0) - dur) < 0.5);
 async function addFiles(list) {
   if (playing) stopPreview();
-  showBusy(t("musicImpT"), "");
-  let added = 0; const bad = [];
-  for (let i = 0; i < list.length; i++) {
+  // 29.11 (песочница-2 Unbound п.9): 55 файлов — 18–32 с без «Стоп»; заголовок был «Пісні з Music», а файлы — с Рабочего стола.
+  // «Стоп» / Esc — остановиться после текущего файла (добавленные остаются)
+  let stop = false;
+  showBusy(t("filesImpT"), "", list.length > 1 ? { label: t("ytStop"), fn: () => { if (!stop) { stop = true; updateBusy(t("filesStopping")); } } } : null);
+  // 29.11 (песочница-2 Unbound п.5): Music только для чтения — песня в программе есть, а в Music нет; было «Не вдалося прочитати» (файл целый). Теперь — свой текст, один раз
+  let added = 0, noWrite = null; const bad = [], dup = [], long = [], seen = new Set();
+  for (let i = 0; i < list.length && !stop; i++) {
     const f = list[i];
     updateBusy(t("musicStep", { n: i + 1, m: list.length, a: f.name }), 100 * i / list.length);
     try {
       const buf = await f.arrayBuffer(), tg = id3(buf), a = await decode(buf);
+      const dk = f.name.toLowerCase() + "|" + Math.round(a.duration);   // и один файл дважды в одном перетаскивании
+      if (dupOf(f.name, a.duration) || seen.has(dk)) { dup.push(f.name); continue; } seen.add(dk);
       let [artist, title] = parseName(f.name);
       if (tg.title) { artist = tg.artist || ""; title = tg.title; }
       const res = await api("/api/song/upload?name=" + encodeURIComponent(f.name), toPcm(a).buffer, true);
       await api("/api/song/cover?id=" + encodeURIComponent(res.id), await coverPng(null, title, artist), true);
       await api("/api/song/save", Object.assign({ id: res.id, title, artist }, ALL_ON));
-      await api("/api/music/put?id=" + encodeURIComponent(res.id) + "&name=" + encodeURIComponent(f.name), f, true);
+      try { await api("/api/music/put?id=" + encodeURIComponent(res.id) + "&name=" + encodeURIComponent(f.name), f, true); }
+      catch (er) { if (!(er && er.key === "musicNoWrite")) throw er; noWrite = er; }   // песня в программе есть — считаем добавленной, про Music скажем в конце
       added++;
-    } catch (er) { bad.push(f.name); }
+    } catch (er) { (er && er.key === "tooLong" ? long : bad).push(f.name); }
   }
   hideBusy();
   try { S = await api("/api/state"); tracks = S.tracks; songs = S.songs; render(); stats(); } catch (er) {}
   const msg = [];
   if (added) msg.push(t("musicAdded", { n: added, build: t("build") }));
   if (bad.length) msg.push(esc(t("musicFail", { a: bad.join(", ") })));
+  if (long.length) msg.push(esc(long.join(", ") + " — " + t("err_tooLong")));
+  if (dup.length) msg.push(esc(t("musicDup", { a: dup.join(", ") })));
+  if (stop && added + bad.length + long.length + dup.length < list.length) msg.push(esc(t("filesStopped", { n: list.length - (added + bad.length + long.length + dup.length) })));
+  if (noWrite) await musicNoWrite(noWrite);
   if (msg.length) note(msg.join("<br>"));
 }
 
@@ -1262,6 +1690,23 @@ const items = [...document.querySelectorAll("#menu li")];
 // «Без диктора» — не фильтр, а переключатель: справа галочка — пустой квадрат ↔ зеленый с галочкой (Ваня; смайлики и TRUE пробовали — не то);
 // сборка глушит Ану и диктора меню (Settings.muteVo)
 function muteMark() { $("c-mute").classList.toggle("on", !!(S && S.muteVo)); fitSide(); }
+// 02.12 «Сумісно з UNITE» (Ваня 24.11 — переключатель текстом, 02.12 — «научи Heat работать со старым и новым FMM»): мод под официальный Frosty 1.0.6.x,
+// под которым живет UNITE, — свои песни занимают места треков игры (Worker UNITE, до 58), формат мода v5. При FMM 1.0.6.x включен всегда (S.fmmOld), выключить нельзя.
+const UNITE_MAX = 58;   // треков игры в 5 местах (гараж 12, город 10 / 15, гонка 10 / 11) — разбор outputs/nfs-heat/unite-1.0.6
+const uniteOn = () => !!(S && (S.unite || S.fmmOld));
+function uniteMark() {
+  if (!S || !$("c-unite")) return;
+  $("c-unite").classList.toggle("on", uniteOn());
+  const n = (typeof songs !== "undefined" && songs ? songs : S.songs || []).filter(x => CTX.some(c => x[c])).length;   // свои песни, которые пойдут в мод (как stats)
+  $("uniteSub").textContent = S.fmmOld ? t("uniteSubOld", { v: S.fmmVer || "1.0.6", n, m: UNITE_MAX }) : uniteOn() ? t("uniteSubOn", { n, m: UNITE_MAX }) : t("uniteSub");
+  $("uniteSub").classList.toggle("warn", uniteOn() && n > UNITE_MAX);
+  fitSide();
+}
+async function toggleUnite() {
+  if (S && S.fmmOld) { await askYesNo({ title: t("uniteT"), html: t("uniteOldHtml", { v: esc(S.fmmVer || "1.0.6"), m: UNITE_MAX }), yes: t("close"), no: null }); return; }
+  const v = !(S && S.unite);
+  try { await api("/api/unite", { on: v }); S.unite = v; uniteMark(); } catch (e) { await showError(e); }
+}
 async function toggleMute() {
   const v = !(S && S.muteVo);
   try { await api("/api/mutevo", { on: v }); S.muteVo = v; muteMark(); } catch (e) { await showError(e); }
@@ -1269,11 +1714,15 @@ async function toggleMute() {
 function pickMenu(li) {
   if (li.dataset.f === "build") { build(); return; }
   if (li.dataset.f === "mute") { toggleMute(); return; }
+  if (li.dataset.f === "unite") { toggleUnite(); return; }
   const old = li.dataset.f !== filter && window.hxSnap ? hxSnap($("grid")) : null;   // 18.11 снимок старого раздела — до render()
   items.forEach(x => x.classList.toggle("on", x === li)); filter = li.dataset.f; render();
   if (old) hxArea($("grid"), old, "grid");   // 18.11 переход Heat: Полоса / Ступени по очереди (dialog.js), только если раздел сменился
 }
 items.forEach(li => li.onclick = () => pickMenu(li));
+// 29.11 (песочница-2 Unbound п.7): Ctrl+S / F / P / O — браузеру не отдаем нигде (в панели песни и в окнах Edge открывал «Сохранить как» / печать / поиск по странице);
+// по e.code — и на кириллической раскладке. Что они делают в программе (Ctrl+S — сборка, Ctrl+F — поиск) — ниже, только на главном экране
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && ["KeyS", "KeyF", "KeyP", "KeyO"].includes(e.code)) e.preventDefault(); }, true);
 document.addEventListener("keydown", e => {
   if (document.querySelector(".dlg-back")) return;
   if (e.key === "Escape" && rp.open) { tryCloseSong(); return; }
@@ -1281,14 +1730,30 @@ document.addEventListener("keydown", e => {
     if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.target.closest("input, textarea")) { e.preventDefault(); nudge((e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 0.01 : 0.1)); }
     return;
   }
-  if (e.ctrlKey && e.key.toLowerCase() === "f") { e.preventDefault(); $("q").focus(); return; }
-  if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); build(); return; }
+  if (e.ctrlKey && e.code === "KeyF") { e.preventDefault(); $("q").focus(); return; }   // 29.11: e.code — и на укр / рус раскладке (было e.key — там не срабатывало)
+  if (e.ctrlKey && e.code === "KeyS") { e.preventDefault(); build(); return; }
   if (document.activeElement === $("q")) return;
   const cur = items.findIndex(x => x.classList.contains("on"));
   if (e.key === "ArrowDown" && cur < 3) pickMenu(items[cur + 1]);
   if (e.key === "ArrowUp" && cur > 0) pickMenu(items[cur - 1]);
 });
 $("aboutBtn").onclick = showThanks;
+// 24.11 выпадашка «Налаштування» (как Unbound 1.0.6): клик мимо / Esc — закрыть; пункт (папки, браузер, справка, подяки) — закрыть и выполнить; анимации, интро и язык — остается открытой
+$("smBtn").onclick = e => { e.stopPropagation(); $("smenu").classList.toggle("open"); };
+$("smPop").addEventListener("click", e => { if (e.target.closest("#foldersBtn, #browserBtn, #helpBtn, #aboutBtn")) $("smenu").classList.remove("open"); });
+document.addEventListener("click", e => { if (!e.target.closest("#smenu")) $("smenu").classList.remove("open"); }, true);
+// 29.11 (песочница-2 Unbound п.2): клик мимо открытой выпадашки («Налаштування», «Фільтр», «Дії з вибраними») только закрывает ее — дальше не идет
+// (было: меню закрылось и трек под мышью выключился). С нажатия: щит съедает и сам клик (dialog.js eatClicks), и двойной / тройной.
+// Клик в окно (.dlg-back) — меню закрыть, клик пропустить. Список языков внутри «Налаштування» закрываем его же кнопкой (свой клик мимо он бы не получил)
+addEventListener("pointerdown", e => {
+  if (!e.isTrusted || e.button !== 0) return;
+  const open = ["smenu", "flt", "acts"].map($).filter(x => x.classList.contains("open")), out = open.filter(x => !x.contains(e.target));
+  if (!out.length) return;
+  out.forEach(x => { x.querySelectorAll(".lsel.open > .lcur").forEach(b => b.click()); x.classList.remove("open"); });
+  if (out.length < open.length || (e.target.closest && e.target.closest(".dlg-back"))) return;   // клик внутри другой открытой — ее
+  e.preventDefault(); e.stopPropagation(); eatClicks(400, true);
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("smenu").classList.contains("open") && !document.querySelector(".lsel.open")) { e.preventDefault(); e.stopPropagation(); $("smenu").classList.remove("open"); } }, true);
 $("foldersBtn").onclick = () => changeFolders().catch(showError);
 $("browserBtn").onclick = () => pickBrowser().catch(showError);
 // в каком браузере открывать программу (Ваня 13.11): Edge по умолчанию; Chromium — окном, Firefox и др. — вкладкой.
@@ -1334,7 +1799,10 @@ async function build() {
       // сколько треков в каждом месте после сборки (треки игры + свои; пустое место — треки игры назад) — перед строкой с путем
       const cnt = `<p>${t("builtCnt")} ` + CTX.map(c => `${esc(ctxName(c))} <b>${res[c] ?? "?"}</b>`).join(" · ") + ` · ${esc(t("secMine"))} <b>${res.songs ?? 0}</b></p>`;
       let html = t("builtHtml", { path: esc(res.path || "") }); const k = html.lastIndexOf("<p><small>");
-      html = k >= 0 ? html.slice(0, k) + cnt + html.slice(k) : html + cnt;
+      // 02.12 режим UNITE: сколько треков игры заняли свои песни и чья озвучка в езде теперь молчит
+      const VO = { jp: "日本語", it: "Italiano", pl: "Polski", fr: "Français", de: "Deutsch", es: "Español", ru: "Русский" };
+      const un = res.unite ? `<p>${t("uniteBuilt", { n: res.replaced ?? 0, vo: esc((res.voMuted || "").split(", ").filter(Boolean).map(x => VO[x] || x).join(", ") || "—") })}</p>` : "";
+      html = k >= 0 ? html.slice(0, k) + cnt + un + html.slice(k) : html + cnt + un;
       const open = await askYesNo({ title: t("builtT"), html, yes: t("openFmm"), no: t("close") });
       await askYesNo({ title: t("offT"), html: t("offHtml"), yes: t("offYes"), no: null });
       if (open) api("/api/open", { what: "fmm" }).catch(showError);   // R1-03
@@ -1367,6 +1835,7 @@ function showThanks() {
   askYesNo({ title: t("thanksT"), yes: t("close"), no: null, tall: true, cls: "dlg-thanks", onOpen: box => fitThanks(box.closest(".dlg-back")), html: `
 <div class="thanks"><div>
   <h3>${t("cMade")}</h3><p>Kitivski + Claude <small>(Claude — AI by Anthropic)</small></p>
+  <h3>${t("cSpecial")}</h3><ul><li><b>Gato Informático</b> — ${t("cGato")} · ${L("https://steamcommunity.com/profiles/76561198246510076", "Steam")}</li></ul>
   <h3>${t("cInside")}</h3><ul>
    <li><b>Frosty Toolsuite</b> — ${t("cFrosty")}. ${L("https://github.com/CadeEvs/FrostyToolsuite", "CadeEvs/FrostyToolsuite")}, ${t("cFork")}: ${L("https://github.com/HarGabt/FrostyToolsuite", "HarGabt/FrostyToolsuite")}</li>
    <li><b>EA audio encoder</b> — ${t("cEnc")}: ${L("https://lame.sourceforge.io", "LAME")}, ${L("https://github.com/Thealexbarney/LibAtrac9", "LibAtrac9")}</li>
@@ -1419,6 +1888,7 @@ function openSong(song, file) {
 }
 function closeSong() {
   stopPanel(); rp.open = false; vsW = null; $("rpDim").classList.remove("show");
+  eatClicks();   // 29.11 (песочница-2 Unbound п.2): тройной клик «Зберегти» — лишние клики не открывают песню, что лежала под кнопкой
   const p = $("rpan");
   if (!window.hxPanel || !p.classList.contains("show")) { p.classList.remove("show"); return; }
   p.style.pointerEvents = "none";   // 18.11: уходит анимацией, потом прячется — только если за это время не открыли снова
@@ -1505,6 +1975,11 @@ async function takeFile(f) {
   try {
     const buf = await f.arrayBuffer(), tg = id3(buf), a = await decode(buf);
     await afterPan();
+    // 24.11: та же песня уже есть — спросить; «Ні» — панель снова пустая (выбрать другой файл)
+    const dp = !rp.song && dupOf(f.name, a.duration);
+    if (dp && !await askYesNo({ title: t("dupT"), html: `<p>${esc(t("dupQ", { a: [dp.artist, dp.title].filter(Boolean).join(" — ") || f.name }))}</p>`, yes: t("yes"), no: t("no") })) {
+      Object.assign(rp, { audio: null, file: "", fileObj: null }); showBody(); wvMsg(""); return;
+    }
     wvMsg(t("uploading"));
     const pcm = toPcm(a);
     const res = await api("/api/song/upload?name=" + encodeURIComponent(f.name), pcm.buffer, true);
@@ -1541,6 +2016,8 @@ function id3(buf) {
 
 // PCM 16 бит стерео, чередование L R — так песню принимает программа
 function toPcm(a) {
+  // 24.11 (из песочницы Unbound 1.0.6): песня длиннее 20 мин — программа (Ui.cs /api/song/upload) отказывает, не дочитав, и окно видело «Немає зв'язку»; говорим до отправки
+  if (a.duration > 20 * 60) throw { key: "tooLong" };
   const L = a.getChannelData(0), R = a.numberOfChannels > 1 ? a.getChannelData(1) : L, n = L.length, pcm = new Int16Array(n * 2);
   for (let i = 0; i < n; i++) {
     let l = L[i], r = R[i]; l = l < -1 ? -1 : l > 1 ? 1 : l; r = r < -1 ? -1 : r > 1 ? 1 : r;
@@ -1879,14 +2356,16 @@ function nudge(d) {
   layout();
   clearTimeout(nudgeT); nudgeT = setTimeout(() => { if (rp.open) g ? goReplay("go") : vsReplay("go"); }, 500);
 }
+// секунды в полях нарастания / затухания: только число (2 / 2,5 / .5); 24.11 (из песочницы Unbound 1.0.6): parseFloat брал начало строки — «0x10», «0:07,5» молча становились 0
+const numF = v => { const s = String(v).trim().replace(",", "."); return /^(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
 // поля: старт (1:10,00 / 70 / 70,5), нарастание и затухание (секунды); Enter или ушли из поля — применить и послушать; Esc — как было
 const vsFields = [
   ["inVS", () => fmtP(vsStartNow()), v => { const s = parseT(v); if (s == null || !rp.dur) return false; setVsStart(s); keepVisible(vsStartNow()); return "go"; }],
-  ["inVFi", () => fmtF(rp.vsFi || 0), v => { const x = parseFloat(String(v).trim().replace(",", ".")); if (!isFinite(x) || x < 0) return false; rp.vsFi = r1(Math.min(VS_LEN / 2, x)); return "fi"; }],
-  ["inVFo", () => fmtF(rp.vsFo ?? VS_FO), v => { const x = parseFloat(String(v).trim().replace(",", ".")); if (!isFinite(x) || x < 0) return false; rp.vsFo = r1(Math.min(VS_LEN / 2, x)); return "fo"; }],
+  ["inVFi", () => fmtF(rp.vsFi || 0), v => { const x = numF(v); if (!isFinite(x) || x < 0) return false; rp.vsFi = r1(Math.min(VS_LEN / 2, x)); return "fi"; }],
+  ["inVFo", () => fmtF(rp.vsFo ?? VS_FO), v => { const x = numF(v); if (!isFinite(x) || x < 0) return false; rp.vsFo = r1(Math.min(VS_LEN / 2, x)); return "fo"; }],
   // 19.11 старт гонки: дроп (время) и нарастание (секунды от начала музыки вступления, не дальше дропа)
   ["inGO", () => fmtP(goNow()), v => { const x = parseT(v); if (x == null || !rp.dur) return false; setGo(x); rp.sel = "go"; keepVisible(goNow()); return "go"; }, k => goReplay(k)],
-  ["inRFi", () => fmtF(rp.bFade || 0), v => { const x = parseFloat(String(v).trim().replace(",", ".")); if (!isFinite(x) || x < 0) return false; rp.bFade = r1(Math.min(goSpan() || x, x)); return "fi"; }, k => goReplay(k)],
+  ["inRFi", () => fmtF(rp.bFade || 0), v => { const x = numF(v); if (!isFinite(x) || x < 0) return false; rp.bFade = r1(Math.min(goSpan() || x, x)); return "fi"; }, k => goReplay(k)],
 ];
 vsFields.forEach(([id, cur, set, replay = vsReplay]) => {
   const el = $(id);
@@ -1952,13 +2431,14 @@ addEventListener("mouseup", () => {
   const d = drag; drag = null; document.body.classList.remove("wv-drag"); showT(0, null);
   if (d.k === "rg" || d.k === "rf") goReplay(d.k === "rg" ? "go" : "fi"); else vsReplay(d.k);   // отпустили (или кликнули по флажку) — сразу слышно, как начнется выезд / как ударит дроп
 });
-// колесо над волной — зум к курсору; Shift + колесо / тачпад вбок — листать
+// колесо над волной — листать; Ctrl + колесо (и щипок на тачпаде — он приходит как Ctrl + колесо) — зум к курсору
+// (24.11, как Unbound 21.11 — MtheAX в Steam: «как в профессиональных программах»; было: колесо — зум, Shift — листать). preventDefault — иначе Ctrl + колесо зумит всё окно
 $("wave").addEventListener("wheel", e => {
   if (!rp.dur || !rp.peaks) return;
   e.preventDefault();
-  const [s, px] = waveSec(e);
-  if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) panBy((e.deltaX || e.deltaY) * px);
-  else zoomAt(s, e.deltaY < 0 ? 0.8 : 1.25);
+  const [s, px] = waveSec(e), k = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;   // строки / страницы → пиксели
+  if (e.ctrlKey) zoomAt(s, Math.min(2, Math.max(0.5, Math.exp(e.deltaY * k * 0.0022))));   // щелчок колеса (100) ≈ ×1,25, щипок — плавно мелкими шагами
+  else panBy((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * k * px);
   if (!drag) showT(xp(s), fmtP(s));
 }, { passive: false });
 // полоса-обзор (когда есть зум): клик — показать это место, тянуть — листать
@@ -2090,7 +2570,7 @@ async function syncMusic() {
   try {
     const r = await api("/api/music/scan", {});
     const todo = r.todo.filter(x => !musicBad.has(x.src + "|" + x.asig + "|" + x.isig));
-    let added = 0; const bad = [];
+    let added = 0; const bad = [], long = [];
     if (todo.length) {
       if (playing) stopPreview();
       showBusy(t("musicImpT"), "");
@@ -2098,7 +2578,7 @@ async function syncMusic() {
         const x = todo[i];
         updateBusy(t("musicStep", { n: i + 1, m: todo.length, a: x.name }), 100 * i / todo.length);
         try { await importMusic(x); if (x.kind === "new") added++; }
-        catch (e) { musicBad.add(x.src + "|" + x.asig + "|" + x.isig); bad.push(x.name); }
+        catch (e) { musicBad.add(x.src + "|" + x.asig + "|" + x.isig); (e && e.key === "tooLong" ? long : bad).push(x.name); }
       }
       hideBusy();
     }
@@ -2107,6 +2587,7 @@ async function syncMusic() {
     if (added) msg.push(t("musicAdded", { n: added, build: t("build") }));
     if (r.gone) msg.push(t("musicGone", { n: r.gone, build: t("build") }));
     if (bad.length) msg.push(esc(t("musicFail", { a: bad.join(", ") })));
+    if (long.length) msg.push(esc(long.join(", ") + " — " + t("err_tooLong")));
     if (msg.length) note(msg.join("<br>"));
   } catch (e) { hideBusy(); }
   syncing = false;
@@ -2230,8 +2711,9 @@ async function spAsk(pre) {
   if (pre) return ytAsk(pre, true);
   for (;;) {
     const v = await askYesNo({ title: "Spotify → YouTube Music",
-      html: `<p>${t("spChoose")}</p><ul><li>${t("spM1d")}</li><li>${t("spM2d")}</li><li>${t("spM3d")}</li><li>${t("spM4d")}</li></ul><p class="sp-cut">${t("spNote")}</p>`,
-      buttons: [{ label: t("spM1"), val: "pl" }, { label: t("spM2"), val: "song" }, { label: t("spM3") + " ↗", val: "site" }, { label: t("spCsvBtn"), val: "csv" }, { label: t("cancel"), val: false }] });
+      // 24.11 (как Unbound 21.11, MtheAX в Steam): «Одна пісня» первой, как в окне YT Music (было: плейлист первым)
+      html: `<p>${t("spChoose")}</p><ul><li>${t("spM2d")}</li><li>${t("spM1d")}</li><li>${t("spM3d")}</li><li>${t("spM4d")}</li></ul><p class="sp-cut">${t("spNote")}</p>`,
+      buttons: [{ label: t("spM2"), val: "song" }, { label: t("spM1"), val: "pl" }, { label: t("spM3") + " ↗", val: "site" }, { label: t("spCsvBtn"), val: "csv" }, { label: t("cancel"), val: false }] });
     if (!v) return;
     if (v === "site") { openUrl(EXPORTIFY); continue; }   // сайт — в браузере; выбор остается: выгрузил — «Файл .csv»
     if (v === "csv") {
@@ -2430,6 +2912,11 @@ async function ytAsk(pre, spMode) {   // pre — текст (ссылку / .txt
   const addRows = (p, countSkip) => {
     const foreign = p.rows.filter(x => spMode ? !isSp(x.url) : isSp(x.url));
     if (foreign.length) { offer(foreign.map(x => x.url).join("\n")); p = { rows: p.rows.filter(x => !foreign.includes(x)), skip: p.skip }; }
+    // 29.11 (песочница-2 Unbound п.10): «Одна пісня» Spotify было тем же окном, что «Плейлист / альбом» (ссылка на альбом давала все песни альбома) —
+    // теперь ссылку на альбом / плейлист не берем, подсказка — «Плейлист / альбом» (короткие ссылки spotify.link — как есть, по ним не видно)
+    let oneOnly = false;
+    if (spMode === "song") { const lst = p.rows.filter(x => /\/(album|playlist)\//i.test(x.url));
+      if (lst.length) { oneOnly = true; p = { rows: p.rows.filter(x => !lst.includes(x)), skip: p.skip }; } }
     if (countSkip) skip += p.skip;
     const fresh = [];
     for (const x of p.rows) { x.k = ytKey(x.url); if (seen.has(x.k)) { dup++; continue; } seen.add(x.k); x.spl = isSp(x.url); x.pl = !x.spl && isYtList(x.url); L.push(x); fresh.push(x); }
@@ -2443,6 +2930,7 @@ async function ytAsk(pre, spMode) {   // pre — текст (ссылку / .txt
       readQ = readQ.then(() => alive && !x.gone ? api("/api/yt/list", { url: x.url })
         .then(r => { if (r.playlist) { x.r = r; if (r.free >= 0) free = r.free; } else x.pl = false; }, e => { x.err = errText(e); }).then(draw) : null);
     draw();
+    if (oneOnly && box) say(t("oneSongOnly", { p: t("spM1") }));   // после draw — он переписывает строку состояния
     if (box && fresh.length) { const l = box.querySelector("[data-list]"); l.scrollTop = l.scrollHeight; }
   };
   const say = text => { const st = box.querySelector("[data-st]"); st.textContent = text; st.className = "fp-st no"; };
@@ -2470,6 +2958,7 @@ async function ytAsk(pre, spMode) {   // pre — текст (ссылку / .txt
   // одна песня / плейлист: одно поле, Enter или «Завантажити». Что вставили — то и делаем по самой ссылке (плейлист в поле «песня» — тоже ок)
   const askOne = pl => askYesNo({ title: pl ? t("ytListT") : t("ytSongT"), yes: t("ytGo"), no: t("cancel"),
     html: `<p>${pl ? t("ytPlHtml") : t("ytSongHtml")}</p><div class="fp-path"><input data-in spellcheck="false" placeholder="${pl ? "https://music.youtube.com/playlist?list=…" : "https://music.youtube.com/watch?v=…"}"></div><div class="fp-st" data-st></div>`,
+    canClose: () => { if (inp.value.trim()) return true; inp.focus(); return false; },   // 24.11 (из песочницы Unbound 1.0.6): «Завантажити» / Enter при пустом поле — не закрывать
     onOpen: (b, done) => {
       inp = b.querySelector("[data-in]");
       inp.onkeydown = e => {
@@ -2481,10 +2970,12 @@ async function ytAsk(pre, spMode) {   // pre — текст (ссылку / .txt
     } });
   const TT = spMode ? "Spotify → YouTube Music" : t("ytT");   // заголовок окна Spotify — откуда звук (без перевода)
   const ok = mode !== "list" ? await askOne(mode === "pl") : await askYesNo({ title: spMode ? TT : fromTxt ? t("ytM4") : t("ytM3"), yes: t("ytGo"), no: t("cancel"), tall: true,
-    html: (spMode ? `<p>${t("spHtml")}</p><p class="sp-cut">${t("spNote")}</p>` : `<p>${t("ytHtml")}</p>`)
+    html: (spMode ? `<p>${t(spMode === "song" ? "spHtml1" : "spHtml")}</p><p class="sp-cut">${t("spNote")}</p>` : `<p>${t("ytHtml")}</p>`)
       + `<div class="fp-path"><input data-in spellcheck="false" placeholder="${spMode === "song" ? "https://open.spotify.com/track/…" : spMode ? "https://open.spotify.com/playlist/…" : "https://music.youtube.com/watch?v=…"}"><button data-add>${t("ytAddBtn")}</button>`
       + (spMode ? `<button data-csv title="${esc(t("spCsvTip"))}">${t("spCsvBtn")}</button>` : "") + `</div>`
       + `<div data-go></div><div class="yt-list" data-list></div><div data-sp></div><div class="fp-st" data-st></div>`,
+    // 24.11 (из песочницы Unbound 1.0.6): Enter сразу после открытия (курсор еще не в поле) закрывал окно с пустым списком — пусто: не закрывать, курсор в поле
+    canClose: () => { if (L.length || inp.value.trim()) return true; inp.focus(); return false; },
     onOpen: (b, done) => {
       box = b; close = done; inp = b.querySelector("[data-in]"); lbl = b.parentElement.querySelector(".dlg-btn .lbl");
       const add = () => { const v = inp.value.trim(); if (!v) return; const p = ytParse(v); if (!p.rows.length) say(errText({ key: spMode ? "spLink" : "ytLink" })); else { addRows(p, false); inp.value = ""; } inp.focus(); };
@@ -2531,7 +3022,7 @@ async function ytAsk(pre, spMode) {   // pre — текст (ссылку / .txt
     return;
   }
   if (inp.value.trim()) addRows(ytParse(inp.value), false);   // вставили руками и сразу нажали «Завантажити»
-  if (!L.length) { if (inp.value.trim()) await showError({ key: spMode ? "spLink" : "ytLink" }); return; }
+  if (!L.length) { if (inp.value.trim()) await linkError({ key: spMode ? "spLink" : "ytLink" }, TT); return; }
   if (spBusy()) {   // Spotify: дочитать списки и найти все песни на YT Music — потом считать, что качать; «Стоп» — выйти
     let stopW = false;
     showBusy(TT, "", { label: t("ytStop"), fn: () => { stopW = true; } });
@@ -2558,7 +3049,7 @@ async function ytAsk(pre, spMode) {   // pre — текст (ссылку / .txt
     const x = todo[0];
     showBusy(TT, t("ytBusy"));
     try { await api("/api/yt", { url: x.url, artist: x.artist, title: x.title, dur: x.dur, names: x.names }); hideBusy(); }
-    catch (e) { hideBusy(); await showError(e); return; }
+    catch (e) { hideBusy(); await linkError(e, TT); return; }
     await syncMusic();
     return;
   }
@@ -2600,12 +3091,14 @@ async function ytRun(todo, title, head, free) {
   await syncMusic();
   const sum = t("ytDone", { ok, n: todo.length }) + (alt ? " " + t("ytAlt", { k: alt }) : "");
   if (bad.length) {
-    const v = await askYesNo({ title: t("ytFailT"), html: `<p>${sum}</p><ul>${bad.map(b => `<li>${esc(b)}</li>`).join("")}</ul>`, yes: t("close"), no: t("openLog"), tall: bad.length > 6 });
+    const v = await askYesNo({ title: t("ytFailT"), html: `<p>${sum}</p><ul>${bad.map(b => `<li>${esc(b)}</li>`).join("")}</ul>`, yes: t("close"), no: t("openLog"), tall: bad.length > 6, esc: true });
     if (v === false) api("/api/open", { what: "log" }).catch(() => {});
   } else if (stop || alt) note(sum);
 }
 
 // ---------- сохранить / удалить ----------
+// 29.11 (песочница-2 Unbound п.5): папка Music без права записи (только для чтения, антивирус, диск полный) — песня в программе есть, копии в Music нет: окно с путем
+const musicNoWrite = e => askYesNo({ title: t("musicNoWriteT"), html: `<p>${esc(t("err_musicNoWrite", { a: e.arg || "Music" }))}</p>`, yes: t("close"), no: null });
 $("rpOk").onclick = async () => {
   if (!rp.audio || !rp.id) return;
   stopPanel();
@@ -2620,7 +3113,9 @@ $("rpOk").onclick = async () => {
       vsStart: rp.vsStart >= 0 ? r2(rp.vsStart) : -1, vsFi: r1(rp.vsFi || 0), vsFo: r1(rp.vsFo ?? VS_FO), vsOk: !!rp.f.garage || !!(rp.song && rp.song.vsOk) }, Object.fromEntries(CTX.map(c => [c, !!rp.f[c]])),   // кусок выезда (19.11): −1 — авто; сохранили с гаражом — выезд смотрели
       // старт гонки (19.11): сохранили с гонкой — смотрели (goOk); «без вступления» — drop 0; авто-дроп сохраняется как есть
       goOnRace() ? { drop: rp.goOn && (rp.go > 0 || rp.goA != null) ? r2(goNow()) : 0, bFade: r1(rp.bFade || 0), bLevel: r2(rp.bLevel ?? 1), goOk: !(rp.goOn && !(rp.go > 0 || rp.goA != null)) } : {}));
-    if (!rp.song && rp.fileObj) await api("/api/music/put?id=" + encodeURIComponent(rp.id) + "&name=" + encodeURIComponent(rp.fileObj.name), rp.fileObj, true).catch(e => note(esc(errText(e))));
+    // 29.11 (песочница-2 Unbound п.5): ошибку копии в Music сразу перебивало «Збережено» — теперь «Збережено» только если в Music записалось
+    let mErr = null;
+    if (!rp.song && rp.fileObj) await api("/api/music/put?id=" + encodeURIComponent(rp.id) + "&name=" + encodeURIComponent(rp.fileObj.name), rp.fileObj, true).catch(e => { mErr = e; });
     S = await api("/api/state"); songs = S.songs;
     if (vsW) {   // по очереди (19.11): следующая песня гаража, где выезд еще не смотрели (k "go" — гонки без старта); все — закрыть и сказать
       const w = vsW, need = walkNeed(w.k), nx = w.ids.slice(w.ids.indexOf(rp.id) + 1).map(id => songs.find(s => s.id === id)).find(s => s && need(s));
@@ -2629,14 +3124,17 @@ $("rpOk").onclick = async () => {
       closeSong(); note(t(w.k === "go" ? "goAllDone" : "vsAllDone")); return;
     }
     closeSong(); render(); stats();
-    note(t("savedNote"));
+    if (!mErr) note(t("savedNote")); else if (mErr.key === "musicNoWrite") await musicNoWrite(mErr); else note(esc(errText(mErr)));
   } catch (e) { await showError(e); }
   $("rpOk").disabled = !rp.audio;
 };
 $("rpDel").onclick = async () => {
   const s = rp.song; if (!s) return;
-  if (!await askYesNo({ title: t("delT"), html: t("delHtml", { t: esc(s.title) }) + (s.src ? t("delMusic") : ""), yes: t("yes"), no: t("no") })) return;
-  try { await api("/api/song/delete", { id: s.id }); songs = songs.filter(x => x.id !== s.id); closeSong(); render(); stats(); } catch (e) { await showError(e); }
+  // 24.11 Ваня: «спроси: удалить или удалить полностью» — песня из папки Music: «Видалити» (файл остается, программа не подтягивает) / «Видалити повністю» (и из Music, в Корзину)
+  const v = await askYesNo(s.src ? { title: t("delT"), html: t("delHtml2", { t: esc(s.title) }) + t("delHow", { d: esc(t("del")), f: esc(t("delFull")) }), buttons: [{ label: t("del"), val: "del" }, { label: t("delFull"), val: "full" }, { label: t("cancel"), val: false }] }
+    : { title: t("delT"), html: t("delHtml", { t: esc(s.title) }), yes: t("yes"), no: t("no") });
+  if (!v) return;
+  try { await api("/api/song/delete", { id: s.id, full: v === "full" }); songs = songs.filter(x => x.id !== s.id); closeSong(); render(); stats(); } catch (e) { await showError(e); }
 };
 
 $("rpPick").onclick = e => { e.preventDefault(); $("songFile").click(); };
@@ -2682,6 +3180,8 @@ let pingFails = 0;
 setInterval(() => fetch("/api/ping").then(() => { if (pingFails >= 3) location.reload(); pingFails = 0; })
   .catch(() => { if (++pingFails === 3) showBusy(t("failT"), t("err_net")); }), 2000);
 fetch("/api/ping").catch(() => {});
+// 24.11 Ваня: закрыли окно программы с несохраненной песней — спросить (окно браузера: свой текст браузеры не позволяют)
+addEventListener("beforeunload", e => { if (rp.open && rp.snap != null && rpSnap() !== rp.snap) { e.preventDefault(); e.returnValue = ""; } });
 addEventListener("pagehide", () => navigator.sendBeacon("/api/bye", "{}"));
 // окно программы, а не браузер: без меню правого клика (в полях ввода — оставляем, там вставка) и без DevTools по F12 / Ctrl+Shift+I/J/C / Ctrl+U.
 // Код открыт (GPL v3, папка source) — это защита от случайного «колупания», не от чтения.
@@ -2690,9 +3190,9 @@ addEventListener("keydown", e => {
   const k = (e.key || "").toUpperCase();
   if (k === "F12" || (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(k)) || (e.ctrlKey && !e.shiftKey && k === "U")) { e.preventDefault(); e.stopPropagation(); }
 }, true);
-applyI18n("docTitle"); fitSide();
+applyI18n("docTitle"); applyAnim(); fitSide();
 // язык хранит программа (data\settings.json): localStorage у окна каждый раз новый — порт другой
-const relang = () => { applyI18n("docTitle"); fitSide(); relangDialogs(); if (S) { renderProfiles(); render(); stats(); } if (rp.open) { $("rpH").textContent = t(rp.song ? "panelEdit" : "panelNew"); showBody(); pillsRp(); layout(); } };
+const relang = () => { applyI18n("docTitle"); applyAnim(); applySplash(); fitSide(); relangDialogs(); if (S) { renderProfiles(); render(); stats(); } if (rp.open) { $("rpH").textContent = t(rp.song ? "panelEdit" : "panelNew"); showBody(); pillsRp(); layout(); } };
 const onLang = () => { relang(); api("/api/lang", { lang: LANG }).catch(() => {}); };
 function setLang(c) {
   if (c !== LANG) { LANG = c; try { localStorage.setItem("lang", c); } catch (e) {} relang(); }

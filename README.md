@@ -15,7 +15,7 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
 - Turn any of the game's tracks on or off, separately for every place. Profiles — switch sets of tracks in one click.
 - Builds **one mod** for Frosty Mod Manager. Game files are not changed. Interface in **14 languages**.
 - **UNITE compatible:** works with the official Frosty Mod Manager 1.0.6.x that UNITE Heat runs on — each of your songs takes the place
-  of a game track, the music lists are built on top of UNITE. Heat from Steam — Frosty 1.0.6.3; put Heat Soundtrack below UNITE.
+  of a game track, the music lists are built on top of UNITE. Heat from Steam — Frosty 1.0.6.3; put Heat Soundtrack below UNITE. Tested in game: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
 - **Offline only** — mods are for single player.
 
 **Download:** [**HeatSoundtrack.zip** (latest)](https://github.com/kotovskivan/HeatSoundtrack/releases/latest/download/HeatSoundtrack.zip) ·

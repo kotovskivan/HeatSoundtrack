@@ -59,7 +59,7 @@ ss = Das Programm ist nicht mit einem kostenpflichtigen Zertifikat signiert, des
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Was ist neu
-log 1.0.1 = Läuft mit dem offiziellen Frosty 1.0.6.x und UNITE (Modus UNITE-kompatibel), Intro beim Start, ⚙ Einstellungen, Filter, Auswählen + Aktionen für Auswahl, Animationen an / aus, Ganz löschen, verständlichere Fehler, yt-dlp 2026.11.23.
+log 1.0.1 = Läuft mit dem offiziellen Frosty 1.0.6.x und UNITE (Modus UNITE-kompatibel), Intro beim Start, ⚙ Einstellungen, Filter, Auswählen + Aktionen für Auswahl, Animationen an / aus, Ganz löschen, verständlichere Fehler, yt-dlp 2026.11.23. Im Spiel getestet: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
 log 1.0 = Erste Version: eigene Songs als neue Tracks an fünf Orten, Rennstart auf GO, Garagenausfahrt, Lautstärke pro Song, Ohne Sprecher, YouTube / YT Music und Spotify, Profile, 14 Sprachen.
 
 # --- bottom ---

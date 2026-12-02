@@ -77,6 +77,7 @@ UNITE JA VIRALLINEN FROSTY 1.0.6.x
   Laita Frosty Mod Managerissa "Heat Soundtrack" UNITEn ALLE ("List"-tila, oletus;
   "Priority"-tilassa — yläpuolelle). Pidä UNITE päällä.
   Ilman UNITEa HarGabtin versio on parempi: biisit tulevat pelin kappaleiden rinnalle eivätkä niiden tilalle.
+  Testattu pelissä: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
 
 VAIN OFFLINE
   Modit ovat yksinpeliin. Ennen kuin menet Online-tilaan, käynnistä peli ilman modeja.

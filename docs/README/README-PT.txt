@@ -76,6 +76,7 @@ UNITE E FROSTY 1.0.6.x OFICIAL
   No Frosty Mod Manager coloque "Heat Soundtrack" ABAIXO do UNITE (modo "List", o padrão;
   no modo "Priority" — acima). Deixe o UNITE ligado.
   Sem UNITE, a versão do HarGabt é melhor: as músicas são adicionadas junto das faixas do jogo, não no lugar delas.
+  Testado no jogo: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
 
 SÓ OFFLINE
   Mods são para o modo single-player. Antes de entrar Online, abra o jogo sem mods.

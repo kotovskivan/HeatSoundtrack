@@ -167,7 +167,7 @@ static class Worker
         if (!ProfilesLibrary.SelectProfile(App.Profile)) throw new Exception("profile " + App.Profile + " not selected");
         // ключ Heat составной (16 416 Б = Key1 16 + Key2 16 + Key3 16384, ключ с Nexus 74); 16 Б — один ключ на все три
         byte[] raw = File.ReadAllBytes(keyPath);
-        if (raw.Length < 16) throw new UserError("noKey", fmm);
+        if (raw.Length < 16) throw new UserError("badKey", keyPath);   // 24.11 (из песочницы Unbound 1.0.6): файл 5 Б показывал «Frosty не налаштований»
         byte[] key = raw.Take(16).ToArray();
         KeyManager.Instance.AddKey("Key1", key);
         if (raw.Length >= 32 + 0x4000) { KeyManager.Instance.AddKey("Key2", raw.Skip(16).Take(16).ToArray()); KeyManager.Instance.AddKey("Key3", raw.Skip(32).Take(0x4000).ToArray()); }
@@ -175,7 +175,10 @@ static class Worker
         TypeLibrary.Initialize();
         var fs = new FileSystemManager(game.TrimEnd('\\') + "\\");
         foreach (FileSystemSource s in ProfilesLibrary.Sources) fs.AddSource(s.Path, s.SubDirs);
-        fs.Initialize(key);
+        // 29.11 (песочница-2 Unbound п.4): ключ нужной длины, но не тот (битая закачка, ключ другой игры) — Frosty бросал CryptographicException «Padding is invalid…»,
+        // окно показывало «Неочікувана помилка» по-английски. Теперь — свое окно «Ключ не підходить» (index.html, keyWrong) с путем к файлу
+        try { fs.Initialize(key); }
+        catch (System.Security.Cryptography.CryptographicException e) { App.Log("key does not fit: " + e.Message); throw new UserError("keyWrong", keyPath); }
         var rm = new ResourceManager(fs); rm.SetLogger(lg); rm.Initialize();
         am = new AssetManager(fs, rm); am.SetLogger(lg);
         am.Initialize(false, null);
@@ -296,14 +299,21 @@ static class Worker
 
         // 2) игра
         Load();
+        object un; unite = job.TryGetValue("unite", out un) && un != null && Convert.ToBoolean(un);
+        // 02.12: в режиме UNITE основа 4 ассетов музыки — версия из мода UNITE у человека в Mods (его названия треков и добавленные песни остаются); нет — из игры
+        var uBase = unite ? UniteBase() : new Dictionary<string, EbxAsset>();
         var assets = new Dictionary<string, EbxAsset>();
-        foreach (var c in CTX) if (!assets.ContainsKey(c.Asset)) assets[c.Asset] = am.GetEbx(am.GetEbxEntry(c.Asset));
+        foreach (var c in CTX) if (!assets.ContainsKey(c.Asset)) { EbxAsset ub; assets[c.Asset] = uBase.TryGetValue(c.Asset, out ub) ? ub : am.GetEbx(am.GetEbxEntry(c.Asset)); }
         // образцы — до правок списков (трек-образец могут выключить)
         object gaPhr = ByName(assets[GARAGE], "MusicPhraseData", GA_PHR);
         var segTpl = new Dictionary<string, object>();
         foreach (var c in CTX) if (!c.Phrase) segTpl[c.Key] = Items(Phrase(assets[c.Asset], c.List)).First();
 
-        // 3) треки игры: выключенные — вон из списка (нет в choice = включен)
+        // 2b) режим UNITE (FMM 1.0.6.x): своя песня занимает волну трека игры — какие треки вытесняются (UnitePlan)
+        var displaced = new HashSet<string>(); var displacedWaves = new HashSet<string>();
+        List<string> songWaves = unite ? UnitePlan(assets, songs, choice, displaced, displacedWaves) : null;
+
+        // 3) треки игры: выключенные — вон из списка (нет в choice = включен); в UNITE — и вытесненные своими песнями
         Say("STEP logic");
         var on = new Dictionary<string, int>();
         var origItems = new Dictionary<string, List<object>>();
@@ -315,11 +325,17 @@ static class Worker
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 bool[] f; string slot = Slot(c.Key, Str(((PointerRef)list[i]).Internal, "Name"));
-                if (choice.TryGetValue(slot, out f) && f.Length > 0 && !f[0]) list.RemoveAt(i);
+                if ((choice.TryGetValue(slot, out f) && f.Length > 0 && !f[0]) || displaced.Contains(slot)
+                    || (unite && displacedWaves.Contains(WaveName(SegOf(((PointerRef)list[i]).Internal)) ?? ""))) list.RemoveAt(i);   // UNITE: любой элемент на занятую нами волну (и добавленный модом UNITE)
             }
             on[c.Key] = list.Count;
             if (before != list.Count) App.Log("ctx " + c.Key + ": game tracks " + before + " -> " + list.Count);
         }
+
+        // 3b) вступления игры — только у включенных треков игры (раньше — внутри Intros, после своих песен; порядок на результат не влияет).
+        // UNITE (02.12, тест FULL): петель выезда у игры 12, а песен гаража до 58 — недостающие петли берем из волн снятых вступлений (UniteVsFromIntros)
+        IntrosOff(assets, origItems);
+        if (unite) UniteVsFromIntros(songs, encDirs);
 
         // 4) свои песни: ассет звука + сегмент / фраза в каждый выбранный контекст
         int own = 0;
@@ -329,13 +345,17 @@ static class Worker
             Tell("bank " + (i + 1) + "/" + songs.Count + " · " + Clean(s.title), i, songs.Count, true);
             s.trackName = TrackName(s, i + 1);
             byte[] sps = File.ReadAllBytes(Path.Combine(encDirs[i], "A.sps"));
-            var wave = AddWave(s.trackName, sps);
+            var wave = unite ? ReplaceWave(songWaves[i], sps) : AddWave(s.trackName, sps);
             string title = Game(Music.Cut(Clean(s.title), Music.MaxTitle)), artist = Game(Music.Cut(Clean(s.artist), Music.MaxArtist));
             if (title == "") title = "Track " + (i + 1);
+            if (unite) { uniteSongWave[i] = wave; uniteSongName[i] = Tuple.Create(title, artist); }   // 02.12 FULL3: волна песни — для миссий / первой ночи (UniteEverywhere)
             bool[] fl = s.Flags();
             // 19.11: свой кусок выезда из гаража (V.sps) — отдельный ассет звука, как vs_<песня>_loop у игры; нет — петля выезда = вся песня (как раньше)
             string vsFile = Path.Combine(encDirs[i], "V.sps");
-            Tuple<Guid, Guid> vsWave = s.VsPiece() && File.Exists(vsFile) ? AddWave(s.trackName + "_VS_Loop", File.ReadAllBytes(vsFile)) : null;
+            Tuple<Guid, Guid> vsWave = !s.VsPiece() || !File.Exists(vsFile) ? null
+                : unite ? (vsPool.Count > 0 ? (uniteVsLast = ReplaceWave(vsPool.Dequeue(), File.ReadAllBytes(vsFile))) : uniteVsLast)   // UNITE: своя волна петли; кончились — петля прошлой песни
+                : AddWave(s.trackName + "_VS_Loop", File.ReadAllBytes(vsFile));
+            if (unite && s.VsPiece() && vsWave != null && vsWave == uniteVsLast && vsPool.Count == 0) App.Log("UNITE: " + s.trackName + " - exit loop shared (no free wave)");
             for (int k = 0; k < CTX.Length; k++)
             {
                 if (!fl[k]) continue;
@@ -359,13 +379,21 @@ static class Worker
         foreach (var c in CTX.Where(c => on[c.Key] == 0))
         {
             IList list = (IList)Get(Phrase(assets[c.Asset], c.List), "Playables");
-            list.Clear(); foreach (object x in origItems[c.Key]) list.Add(x);
+            // UNITE: вытесненные треки назад не ставим — на их волнах уже наш звук (под названием игры); не осталось ни одного — все как было (в логе)
+            var back = origItems[c.Key].Where(x => !displaced.Contains(Slot(c.Key, Str(((PointerRef)x).Internal, "Name"))) && !displacedWaves.Contains(WaveName(SegOf(((PointerRef)x).Internal)) ?? "")).ToList();
+            if (back.Count == 0) { back = origItems[c.Key]; if (unite) App.Log("ctx " + c.Key + ": WARN all game tracks displaced - restored anyway"); }
+            list.Clear(); foreach (object x in back) list.Add(x);
             on[c.Key] = list.Count;
             App.Log("ctx " + c.Key + ": empty - game tracks restored (" + list.Count + ")");
         }
+        // 02.12 FULL3 (Ваня: «чтоб музыка играла везде»): погони, миссии сюжета, первая ночь, финиш днем — только UNITE
+        if (unite) UniteEverywhere(assets, songs, songWaves);
         foreach (var kv in assets) am.ModifyEbx(kv.Key, kv.Value);
         // Ана и диктор меню — пункт меню окна «Без диктора» (Settings.muteVo → job.muteVo). 15.11 вместе с правкой меню повесило загрузку; одна глушилка в игре не проверена
-        object mv; int voLangs = job.TryGetValue("muteVo", out mv) && mv != null && Convert.ToBoolean(mv) ? MuteVo() : 0;
+        object mv; bool muteAll = job.TryGetValue("muteVo", out mv) && mv != null && Convert.ToBoolean(mv);
+        int voLangs = muteAll ? MuteVo(VO_LANGS, VO_SETS) : 0;
+        // UNITE: звук наших песен лежит в чанках фраз narrative других языков (NextChunk) — таблицы этих языков в тишину, иначе вместо фразы заиграл бы кусок песни
+        if (unite && hijUsed.Count > 0 && !muteAll) MuteVo(hijUsed.ToArray(), new[] { "narrative" });
 
         // 5) мод
         Say("STEP writeMod");
@@ -373,7 +401,10 @@ static class Worker
         ms.Title = job.ContainsKey("title") ? (string)job["title"] : "Heat Soundtrack"; ms.Author = "Kitivski + Claude"; ms.Category = "Audio"; ms.Version = App.Version;
         ms.Description = (job.ContainsKey("preset") ? "Profile: " + Clean((string)job["preset"]) + ". " : "") + (songs.Count > 0 ? "Own songs: " + string.Join(", ", songs.Select(s => Clean(s.artist) + " - " + Clean(s.title))) + ". " : "")
             + "Tracks: garage " + on["garage"] + ", city day " + on["cityDay"] + ", city night " + on["cityNight"] + ", race day " + on["raceDay"] + ", race night " + on["raceNight"]
-            + (voLangs > 0 ? ". In-drive chatter (Ana, crew, hints) and menu narrator muted, cutscenes untouched" : "") + ". Made with Heat Soundtrack (fan-made, not affiliated with EA).";
+            + (voLangs > 0 ? ". In-drive chatter (Ana, crew, hints) and menu narrator muted, cutscenes untouched" : "")
+            + (unite ? ". UNITE / Frosty Mod Manager 1.0.6.x mode: own songs replace " + songWaves.Count + " game tracks" + (uniteBaseFile != null ? ", music lists built on " + Clean(uniteBaseFile) + " - place this mod BELOW it" : "") + (hijUsed.Count > 0 && !muteAll ? "; in-drive chatter muted in: " + string.Join(", ", hijUsed) : "")
+                + (uniteWhere.Count > 0 ? "; own songs also in: " + string.Join(", ", uniteWhere) : "") : "")
+            + ". Made with Heat Soundtrack (fan-made, not affiliated with EA).";
         ms.Icon = ModIcon();
         Frosty.Core.Config.Load(Path.Combine(App.FrostyDir, "config.json"));
         Frosty.Core.App.SelectedProfile = App.Profile;
@@ -382,6 +413,9 @@ static class Worker
         if (File.Exists(tmp)) File.Delete(tmp);
         new Frosty.Core.FrostyProject().WriteToMod(tmp, ms);
         if (!File.Exists(tmp) || new FileInfo(tmp).Length < 1000) throw new Exception("mod was not written");
+        // UNITE: официальный FMM 1.0.6.x читает только формат v5 (Fbmod.cs); заодно проверка — ни одного нового ассета
+        // 02.12 FULL3: music_control (ворота погони) — в мод сырыми байтами игры с правкой 1 байта, не писателем Frosty (UnitePursuit)
+        if (unite) { string v5 = tmp + ".v5"; Fbmod.ToV5(tmp, v5, uniteRaw); File.Delete(tmp); File.Move(v5, tmp); if (uniteRaw.Count > 0) Fbmod.CheckRaw(tmp, uniteRaw); }
         Directory.CreateDirectory(Path.GetDirectoryName(outPath));
         // копия рядом (.part — Mod Manager его не видит) и подмена одним шагом: остановили посреди копирования — старый мод в Mods цел
         string part = outPath + ".part";
@@ -389,6 +423,7 @@ static class Worker
         catch (IOException e) { App.Log("copy mod: " + e.Message); try { File.Delete(part); } catch { } throw new UserError("modLocked", outPath); }
         File.Delete(tmp);
         var res = new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "songs", own } };
+        if (unite) { res["unite"] = true; res["replaced"] = songWaves.Count; res["voMuted"] = muteAll ? "" : string.Join(", ", hijUsed); res["uniteBase"] = uniteBaseFile; }
         foreach (var c in CTX) res[c.Key] = on[c.Key];
         Say("OK " + App.Json.Serialize(res));
     }
@@ -450,6 +485,251 @@ static class Worker
         return Tuple.Create(be.FileGuid, rg);
     }
 
+    // ---------- режим UNITE: официальный Frosty Mod Manager 1.0.6.x (02.12.2026, разбор — tasks/2026-11-22-heat-unite-sovmestimost.md) ----------
+    // Исполнитель Heat в 1.0.6.x (HeatBundle.cs) умеет только ЗАМЕНИТЬ (Modify) то, что уже есть, и TOC-чанки — только из Patch-TOC, где запись patch=1
+    // и каталог = каталог суперабандла (новые cas он пишет туда, номер каталога в записи не трогает). Звук песен игры лежит в Data-TOC → его 1.0.6.x не заменит.
+    // Поэтому: своя песня занимает ВОЛНУ трека игры (EBX + RES заменяем: свой чанк, размер, длина, без правила выбора), а звук кладем в чужой TOC-чанк,
+    // который 1.0.6.x пишет верно, — чанк фразы narrative другого языка (jp, it, pl…); таблицу этого языка — в тишину. Новых ассетов в моде нет (Fbmod.ToV5 проверяет).
+    // Проверено без игры: зонд на DLL самих 1.0.6.2 / 1.0.6.3 (outputs/nfs-heat/unite-1.0.6/zond). В игре — тест Вани.
+    static bool unite;
+    static readonly Queue<string> vsPool = new Queue<string>();                          // волны петель выезда вытесненных треков гаража
+    static readonly List<string> hijUsed = new List<string>();                           // языки, чьи чанки narrative заняли песни
+    static readonly string[] HIJ_LANGS = { "jp", "it", "pl", "fr", "de", "es", "ru" };   // английский — никогда (его чанки в loc/en, и он у большинства)
+
+    class UCand { public string Ctx, Slot, Wave, Vs; public bool On, City; public int Order; }
+
+    // имя ассета звука по ссылке Wave сегмента (своя карта GUID -> имя по папке музыки Roboto: playlist + raceintros)
+    static Dictionary<Guid, string> waveAll;
+    static string WaveName(object seg)
+    {
+        if (seg == null) return null;
+        var w = (PointerRef)Get(seg, "Wave");
+        if (w.Type != PointerRefType.External) return null;
+        if (waveAll == null)
+        {
+            waveAll = new Dictionary<Guid, string>();
+            foreach (EbxAssetEntry ae in am.EnumerateEbx().Where(x => x.Name.StartsWith("audio/music/roboto/playlist/") || x.Name.StartsWith("audio/music/roboto/raceintros/")).ToList())
+                try { waveAll[am.GetEbx(ae).FileGuid] = ae.Name; } catch { }
+        }
+        string n; return waveAll.TryGetValue(w.External.FileGuid, out n) ? n : null;
+    }
+
+    // какая волна трека игры достается каждой своей песне. Сначала треки, которые человек сам выключил, потом включенные (они уходят из списков — displaced).
+    // Песня города — только на волну песни города (она еще в бандле robotoprogression, как образец обычного режима); остальные — лучше своего места.
+    static List<string> UnitePlan(Dictionary<string, EbxAsset> assets, List<Song> songs, Dictionary<string, bool[]> choice, HashSet<string> displaced, HashSet<string> displacedWaves)
+    {
+        var cand = new List<UCand>();
+        foreach (var c in CTX)
+        {
+            int k = 0;
+            foreach (object it in Items(Phrase(assets[c.Asset], c.List)))
+            {
+                object seg = SegOf(it);   // 02.12: у UNITE в списке города бывает фраза гаража (P_NGHTMRE_ZHU), не сегмент
+                string wn = WaveName(seg);
+                string slot = Slot(c.Key, Str(it, "Name"));
+                bool[] f; bool on = !(choice.TryGetValue(slot, out f) && f.Length > 0 && !f[0]);
+                // та же волна еще в одном месте (UNITE копирует песни гонок / гаража в город): кандидат один; человек выключил хоть одно вхождение — считаем выключенной
+                var same = wn == null ? null : cand.FirstOrDefault(x => x.Wave == wn);
+                if (same != null) { if (!on) same.On = false; continue; }
+                if (wn == null || am.GetResEntry(wn) == null) continue;
+                bool city = am.GetEbxEntry(wn).Bundles.Any(b => am.GetBundleEntry(b).Name.ToLowerInvariant().Contains("robotoprogression"));
+                string vs = null;
+                if (c.Phrase && it.GetType().Name == "MusicPhraseData") { object fo = ((PointerRef)Get(it, "FollowOnPlayable")).Internal; vs = fo == null ? null : WaveName(FirstSegment(fo)); }
+                cand.Add(new UCand { Ctx = c.Key, Slot = slot, Wave = wn, Vs = vs, On = on, City = city, Order = k++ });
+            }
+        }
+        int cityMax = cand.Count(x => x.City), citySongs = songs.Count(s => s.cityDay || s.cityNight);
+        App.Log("UNITE: game waves " + cand.Count + " (city " + cityMax + "), own songs " + songs.Count + " (city " + citySongs + ")");
+        if (songs.Count > cand.Count) throw new UserError("uniteTooMany", songs.Count + " / " + cand.Count);
+        if (citySongs > cityMax) throw new UserError("uniteCity", citySongs + " / " + cityMax);
+        var res = new string[songs.Count]; var used = new HashSet<UCand>();
+        foreach (bool cityPass in new[] { true, false })
+            for (int i = 0; i < songs.Count; i++)
+            {
+                var s = songs[i]; bool isCity = s.cityDay || s.cityNight;
+                if (isCity != cityPass) continue;
+                bool[] fl = s.Flags(); int first = Array.IndexOf(fl, true);
+                string home = first >= 0 ? CTX[first].Key : "";
+                var pick = cand.Where(x => !used.Contains(x) && (!isCity || x.City))
+                    .OrderBy(x => x.On ? 1 : 0).ThenBy(x => fl[Array.IndexOf(Song.Ctx, x.Ctx)] ? 0 : x.Ctx == home ? 1 : 2).ThenBy(x => isCity ? 0 : x.City ? 1 : 0).ThenBy(x => x.Order).FirstOrDefault();
+                if (pick == null) throw new UserError("uniteTooMany", songs.Count + " / " + cand.Count);
+                used.Add(pick); res[i] = pick.Wave; displaced.Add(pick.Slot); displacedWaves.Add(pick.Wave);
+                App.Log("UNITE: song " + (i + 1) + " -> " + pick.Wave + " (" + pick.Slot + (pick.On ? ", was on" : ", was off") + ")");
+            }
+        // петли выезда: от вытесненных и выключенных треков гаража; кроме тех, на которые ссылается фраза в другом месте (UNITE: P_NGHTMRE_ZHU в городе ночью)
+        var vsElsewhere = new HashSet<string>();
+        foreach (var c in CTX.Where(c => !c.Phrase))
+            foreach (object it in Items(Phrase(assets[c.Asset], c.List)).Where(x => x.GetType().Name == "MusicPhraseData"))
+            { object fo = ((PointerRef)Get(it, "FollowOnPlayable")).Internal; string w = fo == null ? null : WaveName(FirstSegment(fo)); if (w != null) vsElsewhere.Add(w); }
+        foreach (var x in cand.Where(x => x.Vs != null && (used.Contains(x) || !x.On) && !vsElsewhere.Contains(x.Vs))) vsPool.Enqueue(x.Vs);
+        return res.ToList();
+    }
+
+    // элемент списка -> сегмент (фраза гаража -> ее первый сегмент)
+    static object SegOf(object it) { return it == null ? null : it.GetType().Name == "MusicPhraseData" ? FirstSegment(it) : it.GetType().Name == "MusicSegmentData" ? it : null; }
+
+    // 02.12: основа 4 ассетов музыки в режиме UNITE — из мода UNITE, который лежит у человека в Mods\NeedForSpeedHeat (FMM 1.0.6.x ставит туда моды пака).
+    // UNITE Heat 3.5 меняет в них названия 65 треков и добавляет песни в город / ночные гонки (разбор outputs/nfs-heat/unite-1.0.6/razbor/unite-heat-3.5/). Наш мод в FMM
+    // идет ниже UNITE и заменяет эти ассеты целиком — строим его поверх версии UNITE, чтобы она не пропала. Мод UNITE = в названии или имени файла «UNITE» и правит
+    // хоть один из 4 ассетов; несколько — самый свежий файл. Сам UNITE никуда не копируем. Нет / не читается — основа из игры, как раньше.
+    static Dictionary<string, EbxAsset> UniteBase()
+    {
+        var res = new Dictionary<string, EbxAsset>();
+        try
+        {
+            var want = new HashSet<string>(CTX.Select(c => c.Asset));
+            string fmm = job.ContainsKey("fmm") ? job["fmm"] as string : null, outp = job.ContainsKey("out") ? job["out"] as string : null;
+            string dir = string.IsNullOrEmpty(fmm) ? null : Find.ModsDir(fmm);
+            if (dir == null || !Directory.Exists(dir)) return res;
+            string best = null; DateTime bestT = DateTime.MinValue;
+            foreach (string p in Directory.GetFiles(dir, "*.fbmod"))
+            {
+                if (outp != null && string.Equals(Path.GetFullPath(p), Path.GetFullPath(outp), StringComparison.OrdinalIgnoreCase)) continue;
+                try
+                {
+                    using (var st = File.OpenRead(p)) using (var r = new Frosty.Core.IO.FrostyModReader(st))
+                    {
+                        if (!r.IsValid) continue;
+                        var d = r.ReadModDetails(); string title = d != null ? d.Title ?? "" : "", author = d != null ? d.Author ?? "" : "";
+                        // 02.12: свои моды (Heat Soundtrack, в т.ч. тесты «HeatSoundtrack_UNITE_TEST») — не основа, хоть в имени и есть «UNITE»
+                        if (author == "Kitivski + Claude" || title.StartsWith("Heat Soundtrack", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (title.IndexOf("UNITE", StringComparison.OrdinalIgnoreCase) < 0 && Path.GetFileName(p).IndexOf("UNITE", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                        if (!r.ReadResources().Any(x => x.Type == Frosty.Core.Mod.ModResourceType.Ebx && want.Contains(x.Name.ToLowerInvariant()))) continue;
+                        DateTime t = File.GetLastWriteTimeUtc(p);
+                        App.Log("UNITE base: candidate " + Path.GetFileName(p) + " (" + title + ")");
+                        if (best == null || t > bestT) { best = p; bestT = t; }
+                    }
+                }
+                catch (Exception e) { App.Log("UNITE base: skip " + Path.GetFileName(p) + ": " + e.Message); }
+            }
+            if (best == null) { App.Log("UNITE base: no UNITE mod in " + dir + " - music from the game"); return res; }
+            using (var st = File.OpenRead(best)) using (var r = new Frosty.Core.IO.FrostyModReader(st))
+            {
+                r.ReadModDetails();
+                foreach (var x in r.ReadResources().Where(x => x.Type == Frosty.Core.Mod.ModResourceType.Ebx && want.Contains(x.Name.ToLowerInvariant())).ToList())
+                {
+                    byte[] data; using (var cr = new CasReader(new MemoryStream(r.GetResourceData(x)), null)) data = cr.Read();
+                    EbxAsset a; using (var er = EbxReader.CreateReader(new MemoryStream(data), Frosty.Core.App.FileSystemManager, true)) a = er.ReadAsset<EbxAsset>();
+                    if (a.FileGuid != am.GetEbx(am.GetEbxEntry(x.Name.ToLowerInvariant())).FileGuid) { App.Log("UNITE base: " + x.Name + " - other file guid, skipped"); continue; }
+                    res[x.Name.ToLowerInvariant()] = a;
+                    App.Log("UNITE base: " + x.Name + " from " + Path.GetFileName(best) + " (" + a.Objects.Count() + " objects)");
+                }
+            }
+            if (res.Count > 0) uniteBaseFile = Path.GetFileName(best);
+        }
+        catch (Exception e) { App.Log("UNITE base: failed, music from the game: " + e); res.Clear(); uniteBaseFile = null; }
+        return res;
+    }
+    static string uniteBaseFile;
+
+    // своя песня в волне трека игры (UNITE): EBX — ChunkId / ChunkSize, без правила выбора; RES (SBle) — GUID чанка, размер, длина; звук — в чужой TOC-чанк (NextChunk).
+    // Id звука и ключ банка — как у волны игры (у каждой свой). Возвращает (GUID файла, GUID корня) — как AddWave.
+    static Tuple<Guid, Guid> ReplaceWave(string name, byte[] sps)
+    {
+        if (sps.Length < 16 || BE32(sps, 0) != 0x4800000c || sps[4] != 0x16) throw new Exception(name + ": not EA Layer3 v2 PCM");
+        uint rate = BE32(sps, 4) & 0x3FFFF, samples = BE32(sps, 8) & 0x3FFFFFFF;
+        if (rate != Audio.SR) throw new Exception("sample rate " + rate);
+        EbxAssetEntry we = am.GetEbxEntry(name); ResAssetEntry wr = am.GetResEntry(name);
+        if (we == null || wr == null) throw new UserError("gameChanged", "no wave " + name);
+        byte[] orig; using (Stream st = am.GetRes(wr)) using (var m = new MemoryStream()) { st.CopyTo(m); orig = m.ToArray(); }
+        SbleBank bank = SbleBank.Read(orig);
+        if (!bank.Write().SequenceEqual(orig)) throw new UserError("gameChanged", "wave round-trip " + name);
+        if (bank[SbleBank.DS_CHK].Count != 1 || bank[SbleBank.DS_SEG].Count != 1) throw new UserError("gameChanged", "wave layout " + name);
+        Guid chunk = NextChunk();
+        var gv = bank.F(SbleBank.DS_CHK, CHK_GUID).Vals;
+        Array.Copy(chunk.ToByteArray(), 0, bank.Data, (int)gv[0] - 1, 16);
+        ulong lenBits = BitConverter.ToUInt32(BitConverter.GetBytes(samples / (float)rate), 0);
+        var set = new[] { Tuple.Create(SbleBank.DS_CHK, CHK_SIZE, (ulong)sps.Length), Tuple.Create(SbleBank.DS_SEG, SEG_LEN, lenBits) };
+        foreach (var t in set) { var f = bank.F(t.Item1, t.Item2); for (int k = 0; k < f.Vals.Count; k++) f.Vals[k] = t.Item3; SbleBank.Restore(f); }
+        byte[] nb = bank.Write();
+        var back = SbleBank.Read(nb);
+        if (!back.Write().SequenceEqual(nb)) throw new Exception(name + ": wave does not read back byte for byte");
+        foreach (var t in set) if (back.F(t.Item1, t.Item2).Vals.Any(v => v != t.Item3)) throw new Exception(name + ": wave field " + t.Item2.ToString("X8") + " not written");
+        if (new Guid(back.Data.Skip((int)back.F(SbleBank.DS_CHK, CHK_GUID).Vals[0] - 1).Take(16).ToArray()) != chunk) throw new Exception(name + ": chunk guid not written");
+        am.ModifyRes(name, nb);
+        EbxAsset be = am.GetEbx(we);
+        dynamic root = be.RootObject;
+        root.DefaultSelectionBehavior = new PointerRef();   // как у своих песен обычного режима: без правила «Once, история 6»
+        var chunks = (IList)((object)root).GetType().GetProperty("Chunks").GetValue(root);
+        Type ct = chunks[0].GetType(); chunks.Clear();
+        object c0 = Activator.CreateInstance(ct);
+        ct.GetProperty("ChunkId").SetValue(c0, chunk);
+        var psz = ct.GetProperty("ChunkSize"); psz.SetValue(c0, Convert.ChangeType(sps.Length, psz.PropertyType));
+        chunks.Add(c0);
+        am.ModifyEbx(name, be);
+        am.ModifyChunk(chunk, sps);
+        Guid rg = ((dynamic)root).GetInstanceGuid().ExportedGuid;
+        App.Log("UNITE wave " + name + ": chunk -> " + chunk + ", " + (samples / (float)rate).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " s, " + sps.Length + " B");
+        return Tuple.Create(be.FileGuid, rg);
+    }
+
+    // следующий чужой TOC-чанк: фразы narrative языков HIJ_LANGS (кроме silence_100ms), чей чанк во всех Patch-TOC chunks0..2 — patch=1 и каталог суперабандла
+    static HashSet<Guid> okChunks; static int hijLang; static string[] hijOrder; static readonly Queue<Guid> hijQ = new Queue<Guid>(); static readonly HashSet<Guid> hijTaken = new HashSet<Guid>();
+    static Guid NextChunk()
+    {
+        if (okChunks == null)
+        {
+            okChunks = PatchTocChunks();
+            // язык окна человека (ja -> jp, ru, de…) — в самый конец: скорее всего, это и его озвучка в игре
+            object lg; string ui = job.TryGetValue("lang", out lg) ? lg as string : null, vo = ui == "ja" ? "jp" : ui;
+            hijOrder = HIJ_LANGS.OrderBy(x => x == vo ? 1 : 0).ToArray();
+        }
+        while (hijQ.Count == 0)
+        {
+            if (hijLang >= hijOrder.Length) throw new UserError("uniteTooMany", "-");
+            string l = hijOrder[hijLang++], pre = "audio/vo/narrative/content/" + l + "/";
+            int n = 0;
+            foreach (EbxAssetEntry e in am.EnumerateEbx().Where(x => x.Name.StartsWith(pre) && !x.Name.EndsWith("/silence_100ms")).OrderBy(x => x.Name, StringComparer.Ordinal).ToList())
+            {
+                object root; try { root = am.GetEbx(e).RootObject; } catch { continue; }
+                var pc = root.GetType().GetProperty("Chunks"); if (pc == null) continue;
+                var list = ((IEnumerable)pc.GetValue(root)).Cast<object>().ToList();
+                if (list.Count != 1) continue;
+                Guid id = (Guid)list[0].GetType().GetProperty("ChunkId").GetValue(list[0]);
+                if (!okChunks.Contains(id) || !hijTaken.Add(id)) continue;
+                hijQ.Enqueue(id); n++;
+            }
+            App.Log("UNITE: narrative " + l + " - " + n + " chunks usable");
+            if (n > 0) hijUsed.Add(l);
+        }
+        return hijQ.Dequeue();
+    }
+
+    // Patch-TOC суперабандлов chunks0..2 (формат — как TocFile в HeatBundle.cs 1.0.6.x): GUID -> годен, если КАЖДАЯ его запись patch=1 и каталог = каталог суперабандла
+    static HashSet<Guid> PatchTocChunks()
+    {
+        var fs = Frosty.Core.App.FileSystemManager;
+        var ok = new Dictionary<Guid, bool>();
+        foreach (string sb in new[] { "win32/chunks0", "win32/chunks1", "win32/chunks2" })
+        {
+            string p = Path.Combine(((string)job["game"]).TrimEnd('\\'), "Patch", "Win32", sb.Substring(6) + ".toc");
+            if (!File.Exists(p)) continue;
+            int ci = fs.GetCatalogIndex(fs.GetCatalogFromSuperBundle(sb));
+            byte[] b = File.ReadAllBytes(p);
+            const int H = 0x22C;
+            Func<int, int> be = o => (int)BE32(b, o);
+            int cgo = be(H + 16) + H, cc = be(H + 20), cdo = be(H + 24) + H;
+            var byIdx = new Dictionary<int, Guid>();
+            for (int i = 0; i < cc; i++)
+            {
+                int q = cgo + 20 * i;
+                byte[] g = new byte[16]; for (int k = 0; k < 16; k++) g[k] = b[q + 15 - k];
+                byIdx[(be(q + 16) & 0xFFFFFF) / 3] = new Guid(g);
+            }
+            for (int i = 0; i < cc; i++)
+            {
+                Guid g; if (!byIdx.TryGetValue(i, out g)) continue;
+                int q = cdo + 12 * i;
+                bool good = b[q + 1] == 1 && b[q + 2] == ci;
+                bool was; ok[g] = ok.TryGetValue(g, out was) ? was && good : good;
+            }
+        }
+        var res = new HashSet<Guid>(ok.Where(kv => kv.Value).Select(kv => kv.Key));
+        App.Log("UNITE: Patch TOC chunks usable by FMM 1.0.6.x: " + res.Count);
+        if (res.Count == 0) throw new UserError("gameChanged", "no Patch TOC chunks");
+        return res;
+    }
+
     // сегмент своей песни (город / гонка): копия сегмента-образца этого списка + своя MusicMetadata
     static object NewSegment(EbxAsset a, object tpl, string name, Tuple<Guid, Guid> wave, string title, string artist)
     {
@@ -475,10 +755,11 @@ static class Worker
         if (tplVs == null) throw new UserError("gameChanged", "no FollowOnPlayable " + GA_PHR);
         // 19.11: вся песня здесь = на выезде она начинается заново (Ваня). Тот же сегмент + RestartIfAlreadyPlaying False (тест v3) — тоже с начала.
         // Поэтому — свой кусок-петля vsWave (Song.vsStart / vsFi / vsFo, Audio.VS_LEN), как у игры; без него — как раньше.
-        var vw = vsWave ?? wave;
+        // 02.12 UNITE: петля выезда НЕ на волне песни гаража (тест 1 так и сделал — на выезде музыка сломалась, потом краш); нет своей — волна петли образца как есть
+        var vw = vsWave ?? (unite ? null : wave);
         object vsSeg = Clone(a, FirstSegment(tplVs));   // Metadata у петли игры нет — так и оставляем
         SetStr(vsSeg, "Name", "S_VS_" + trackName); SetStr(vsSeg, "__Id", "S_VS_" + trackName);
-        Set(vsSeg, "Wave", new PointerRef(new EbxImportReference { FileGuid = vw.Item1, ClassGuid = vw.Item2 }));
+        if (vw != null) Set(vsSeg, "Wave", new PointerRef(new EbxImportReference { FileGuid = vw.Item1, ClassGuid = vw.Item2 }));
         object vs = Clone(a, tplVs);
         SetStr(vs, "Name", "P_VS_" + trackName); SetStr(vs, "__Id", "P_VS_" + trackName);
         var vp = (IList)Get(vs, "Playables"); vp.Clear(); vp.Add(new PointerRef(vsSeg));
@@ -492,16 +773,22 @@ static class Worker
     // Вступление игры = кусок песни игры: в S_Race та же MusicMetadata (ключи ID_MUSIC_…), что у ее трека в PlayGenericRace — по ней и связь:
     // трек игры выключен → его вступление вон (15.11 Ваня: «на старте гонки вступление игровое… вылазят»). Нет пары — вон, если выключены все треки игры.
     // Свое: 6 ассетов звука (I1..I6 из Audio.Prepare, общие на день и ночь) + фраза-копия образца. Пустой список — вступления игры как были.
-    static void Intros(Dictionary<string, EbxAsset> assets, List<Song> songs, List<string> encDirs, Dictionary<string, bool[]> choice, Dictionary<string, List<object>> origItems)
+    static readonly Dictionary<string, List<object>> introOrig = new Dictionary<string, List<object>>();
+    static readonly List<Tuple<string, object, string[]>> introFree = new List<Tuple<string, object, string[]>>();   // UNITE: снятые вступления игры (место, фраза, 6 волн)
+    static readonly Queue<string[]> introOwnPool = new Queue<string[]>();   // UNITE: волны для своих вступлений GO
+    static readonly HashSet<object> introTaken = new HashSet<object>();      // UNITE: вступления игры, чьи волны заняли наши куски (назад в список не ставить)
+    static readonly Dictionary<string, object> uniteIntroOfFirst = new Dictionary<string, object>();
+    static Tuple<Guid, Guid> uniteVsLast;
+
+    // проход 1: вступления игры — только у включенных треков игры
+    static void IntrosOff(Dictionary<string, EbxAsset> assets, Dictionary<string, List<object>> origItems)
     {
-        var waves = new Dictionary<int, Tuple<Guid, Guid>[]>();
         foreach (var ctx in new[] { "raceDay", "raceNight" })
         {
             var c = CTX.First(x => x.Key == ctx);
             EbxAsset a = assets[c.Asset];
-            object list = Phrase(a, INTRO_LIST), tpl = Phrase(a, INTRO_TPL[ctx]);
-            IList pl = (IList)Get(list, "Playables");
-            var orig = pl.Cast<object>().ToList();
+            IList pl = (IList)Get(Phrase(a, INTRO_LIST), "Playables");
+            introOrig[ctx] = pl.Cast<object>().ToList();
             Func<object, string> meta = seg => { object m = seg == null ? null : ((PointerRef)Get(seg, "Metadata")).Internal; return m == null ? null : Str(m, "Artist") + "|" + Str(m, "Title"); };
             var gameOn = (IList)Get(Phrase(a, c.List), "Playables");
             var onNames = new HashSet<string>(gameOn.Cast<PointerRef>().Select(p => Str(p.Internal, "Name")));
@@ -512,8 +799,69 @@ static class Worker
                 string key = meta(Items(phr).LastOrDefault());
                 object track = key == null ? null : origItems[ctx].Select(p => ((PointerRef)p).Internal).FirstOrDefault(t => t != null && meta(t) == key);
                 bool keep = track != null ? onNames.Contains(Str(track, "Name")) : anyGameOn;
-                if (!keep) { App.Log("intro " + ctx + ": game " + Str(phr, "Name") + " off" + (track == null ? " (no track pair)" : "")); pl.RemoveAt(i); }
+                if (keep) continue;
+                App.Log("intro " + ctx + ": game " + Str(phr, "Name") + " off" + (track == null ? " (no track pair)" : ""));
+                pl.RemoveAt(i);
+                if (unite)
+                {
+                    var segs = Items(phr).ToList();
+                    var wn = segs.Count == 6 && segs.All(x => x.GetType().Name == "MusicSegmentData") ? segs.Select(WaveName).ToArray() : null;
+                    if (wn != null && wn.All(x => x != null)) introFree.Add(Tuple.Create(ctx, phr, wn));
+                }
             }
+        }
+    }
+
+    // UNITE: снятые вступления игры делим так: по одному на день и ночь остаются нетронутыми (если своих вступлений там не будет — вернутся, список не пустой),
+    // столько, сколько песен с меткой GO, — на свои вступления, остальные (по 6 волн) — в запас петель выезда, если петель игры не хватает песням гаража
+    // UNITE: снятые вступления игры (по 6 волн) делим так (02.12, тест FULL2 — Ваня: «на старте гонки включилась игровая, после пропуска — моя»):
+    //   1) петли выезда, если петель игры не хватает песням гаража (без них выезд падал бы на волну гаража — краш теста 1);
+    //   2) свои вступления — сначала песни с меткой GO, потом песни гонок без нее: им метка GO ставится сама (Audio.AutoGo — самое громкое место),
+    //      чтобы на старте гонки не было ни одного трека игры (у вступления игры кусок S_Race — песня игры на всю гонку);
+    //   3) свои вступлений не будет вовсе — по одному вступлению игры на день и ночь не трогаем (вернутся, список не пустой).
+    static void UniteVsFromIntros(List<Song> songs, List<string> encDirs)
+    {
+        // день и ночь — поочередно
+        var fd = introFree.Where(x => x.Item1 == "raceDay").ToList(); var fn = introFree.Where(x => x.Item1 == "raceNight").ToList();
+        var free = new List<Tuple<string, object, string[]>>();
+        for (int i = 0; i < Math.Max(fd.Count, fn.Count); i++) { if (i < fd.Count) free.Add(fd[i]); if (i < fn.Count) free.Add(fn[i]); }
+        var want = Enumerable.Range(0, songs.Count).Where(i => songs[i].raceDay || songs[i].raceNight).OrderBy(i => songs[i].Intro() ? 0 : 1).ThenBy(i => i).ToList();
+        int keep = want.Count == 0 ? Math.Min(2, free.Count) : 0;
+        int ownMin = Math.Min(want.Count, Math.Min(2, free.Count));                     // хоть одно-два своих вступления — важнее петли выезда
+        int vsNeed = songs.Where((x, i) => x.VsPiece() && File.Exists(Path.Combine(encDirs[i], "V.sps"))).Count() - vsPool.Count;
+        int vsSext = Math.Max(0, Math.Min((Math.Max(0, vsNeed) + 5) / 6, free.Count - ownMin - keep));
+        int added = 0;
+        foreach (var x in free.Take(vsSext)) { introTaken.Add(x.Item2); foreach (string w in x.Item3) vsPool.Enqueue(w); added += x.Item3.Length; }
+        var rest = free.Skip(vsSext).ToList();
+        int own = Math.Min(want.Count, rest.Count - keep), auto = 0;
+        for (int j = 0; j < own; j++)
+        {
+            introOwnPool.Enqueue(rest[j].Item3); uniteIntroOfFirst[rest[j].Item3[0]] = rest[j].Item2;
+            var s = songs[want[j]];
+            if (!s.Intro())
+            {
+                double go = Audio.AutoGo(s);
+                if (go <= 0) { App.Log("UNITE: auto GO impossible for " + Clean(s.title) + " (too short)"); continue; }
+                s.drop = go; auto++;
+                Audio.Prepare(s, piece => Say("STEP encode " + (want[j] + 1) + "/" + songs.Count + " · " + Clean(s.title) + " · " + piece));   // куски I1..I6 под новую метку
+                App.Log("UNITE: auto GO " + Clean(s.artist) + " - " + Clean(s.title) + ": " + go.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s");
+            }
+        }
+        App.Log("UNITE: game intros free " + introFree.Count + " -> exit loops " + vsSext + " (+" + added + " waves, pool " + vsPool.Count + "), own intros " + own + " (auto GO " + auto + "), kept " + keep);
+    }
+
+    static void Intros(Dictionary<string, EbxAsset> assets, List<Song> songs, List<string> encDirs, Dictionary<string, bool[]> choice, Dictionary<string, List<object>> origItems)
+    {
+        var waves = new Dictionary<int, Tuple<Guid, Guid>[]>();
+        var orig = introOrig;
+        var taken = new HashSet<object>(introTaken);
+        // проход 2: свои вступления — у песен с меткой GO
+        foreach (var ctx in new[] { "raceDay", "raceNight" })
+        {
+            var c = CTX.First(x => x.Key == ctx);
+            EbxAsset a = assets[c.Asset];
+            object tpl = Phrase(a, INTRO_TPL[ctx]);
+            IList pl = (IList)Get(Phrase(a, INTRO_LIST), "Playables");
             int own = 0;
             for (int i = 0; i < songs.Count; i++)
             {
@@ -522,19 +870,294 @@ static class Worker
                 Tuple<Guid, Guid>[] w;
                 if (!waves.TryGetValue(i, out w))
                 {
+                    string[] slot = null;
+                    if (unite)
+                    {
+                        if (introOwnPool.Count == 0) { App.Log("intro " + ctx + ": UNITE - no free game intro for " + s.trackName + ", own intro skipped"); continue; }
+                        slot = introOwnPool.Dequeue(); taken.Add(uniteIntroOfFirst[slot[0]]);
+                    }
                     w = new Tuple<Guid, Guid>[6];
-                    for (int k = 0; k < 6; k++) w[k] = AddWave(s.trackName + "_Intro_" + Audio.I_PARTS[k], File.ReadAllBytes(Path.Combine(encDirs[i], "I" + (k + 1) + ".sps")));
+                    for (int k = 0; k < 6; k++)
+                    {
+                        byte[] piece = File.ReadAllBytes(Path.Combine(encDirs[i], "I" + (k + 1) + ".sps"));
+                        w[k] = unite ? ReplaceWave(slot[k], piece) : AddWave(s.trackName + "_Intro_" + Audio.I_PARTS[k], piece);
+                    }
                     waves[i] = w;
                 }
                 string title = Game(Music.Cut(Clean(s.title), Music.MaxTitle)), artist = Game(Music.Cut(Clean(s.artist), Music.MaxArtist));
                 if (title == "") title = "Track " + (i + 1);
                 pl.Add(new PointerRef(NewIntro(a, tpl, (ctx == "raceDay" ? "DI" : "NI") + "_Intro_" + s.trackName, w, title, artist, "S_" + s.trackName)));
                 foreach (var x in w) a.AddDependency(x.Item1);
+                if (unite && !ownIntros.Any(o => o.Item1 == w)) ownIntros.Add(Tuple.Create(w, title, artist));
                 own++;
             }
-            if (pl.Count == 0) { foreach (object x in orig) pl.Add(x); App.Log("intro " + ctx + ": empty - game intros restored (" + pl.Count + ")"); }
-            App.Log("intro " + ctx + ": " + orig.Count + " game -> " + pl.Count + " (own " + own + ")");
+            if (pl.Count == 0)
+            {
+                // UNITE: вступление, чьи волны заняли наши куски, назад не ставим (иначе под названием игры заиграло бы наше)
+                foreach (object x in orig[ctx]) if (!taken.Contains(((PointerRef)x).Internal)) pl.Add(x);
+                if (pl.Count == 0) foreach (object x in orig[ctx]) pl.Add(x);
+                App.Log("intro " + ctx + ": empty - game intros restored (" + pl.Count + ")");
+            }
+            App.Log("intro " + ctx + ": " + orig[ctx].Count + " game -> " + pl.Count + " (own " + own + ")");
         }
+        if (unite) UniteStoryRaces(assets);
+    }
+
+    // UNITE (02.12): сюжетные гонки с кинематографическим стартом играют свои списки — PlayRaceIntroCinematicNarrativeLoop (петля на время ролика, …_NC_Loop)
+    // → PlayRaceCinematicNarrative (отсчет …_Countdown_NC + гонка …_Race_NC) → PlayGenericRace. Там только волны игры — ставим наши вступления:
+    // петля ролика — кусок «гонка» одной нашей песни, отсчет и гонка — куски другой (соседние фразы — разные песни: не одна волна два раза подряд).
+    static readonly List<Tuple<Tuple<Guid, Guid>[], string, string>> ownIntros = new List<Tuple<Tuple<Guid, Guid>[], string, string>>();
+    static void UniteStoryRaces(Dictionary<string, EbxAsset> assets)
+    {
+        if (ownIntros.Count == 0) { App.Log("UNITE: story races keep game music (no own intros)"); return; }
+        int n = ownIntros.Count;
+        foreach (var ctx in new[] { "raceDay", "raceNight" })
+        {
+            EbxAsset a = assets[CTX.First(x => x.Key == ctx).Asset];
+            int k = 0, segs = 0;
+            foreach (string ln in new[] { "PlayRaceCinematicNarrative", "PlayRaceIntroCinematicNarrativeLoop" })
+            {
+                object list = a.Objects.FirstOrDefault(x => x.GetType().Name == "MusicPhraseData" && Str(x, "Name") == ln);
+                if (list == null) { App.Log("UNITE story " + ctx + ": no " + ln); continue; }
+                bool loop = ln.EndsWith("Loop");
+                int j = 0;
+                foreach (object phr in Items(list).ToList())
+                {
+                    var o = ownIntros[(j + (loop ? 1 : 0)) % n]; j++;
+                    var ss = (phr.GetType().Name == "MusicPhraseData" ? Items(phr) : new[] { phr }).Where(x => x.GetType().Name == "MusicSegmentData").ToList();
+                    for (int q = 0; q < ss.Count; q++)
+                    {
+                        // отсчет — кусок «отсчет», остальное (гонка, петля ролика) — кусок «гонка» (песня от метки GO)
+                        bool count = !loop && ss.Count >= 2 && q < ss.Count - 1;
+                        var w = o.Item1[count ? 4 : 5];
+                        Set(ss[q], "Wave", new PointerRef(new EbxImportReference { FileGuid = w.Item1, ClassGuid = w.Item2 }));
+                        a.AddDependency(w.Item1);
+                        var mp = ss[q].GetType().GetProperty("Metadata");
+                        if (!count && mp != null && ((PointerRef)mp.GetValue(ss[q])).Internal != null) Set(ss[q], "Metadata", new PointerRef(NewMeta(a, ((PointerRef)mp.GetValue(ss[q])).Internal, o.Item2, o.Item3)));
+                        segs++;
+                    }
+                    k++;
+                }
+            }
+            App.Log("UNITE story " + ctx + ": " + k + " phrases, " + segs + " segments -> own intros (" + n + ")");
+        }
+    }
+
+    // ---------- 02.12 FULL3: «музыка везде» в режиме UNITE (разбор — outputs/nfs-heat/unite-1.0.6/vezde/r1..r5, сделанное — vezde/i1-programma/OTCHET.md) ----------
+    // Все четыре места — 0 чужих слотов: только Modify EBX, которые 1.0.6.x пишет (бандлы gamelogic/music и robotoprogression суперабандла mainlevel, Patch-TOC).
+    // Меню и катсцены — не трогаем (ждут Ваню). Обычный режим (форк) сюда не заходит.
+    static readonly Dictionary<int, Tuple<Guid, Guid>> uniteSongWave = new Dictionary<int, Tuple<Guid, Guid>>();       // песня -> ее волна (GUID файла, GUID корня)
+    static readonly Dictionary<int, Tuple<string, string>> uniteSongName = new Dictionary<int, Tuple<string, string>>(); // песня -> (название, артист) как в игре
+    static readonly Dictionary<string, byte[]> uniteRaw = new Dictionary<string, byte[]>();   // EBX, которые идут в мод сырыми байтами (Fbmod.ToV5), не писателем Frosty
+    static readonly List<string> uniteWhere = new List<string>();                             // для описания мода
+    const string MUSIC_CONTROL = "audio/music/music_control";
+    const string MISSION_SIL = "audio/music/musicsilencestereo0point5sstreamed";              // тишина 0,5 с — ее же играет глава 3 (бандл robotoprogression, как главы)
+    const string ELDIABLO = "audio/music/roboto/playlist/nc_machinegunkelly_eldiablo";
+    static readonly Guid RACE_PLAYOUTRO = new Guid("e45ab31b-49eb-4c9e-9a58-df4ba8999f7f");  // MusicEventData Race_PlayOutro в roboto_raceinterface (NameHash 376156376)
+
+    static void UniteEverywhere(Dictionary<string, EbxAsset> assets, List<Song> songs, List<string> songWaves)
+    {
+        // каждое место само по себе: не вышло (игра изменилась) — в логе, остальное собирается как было
+        try { UnitePursuit(); } catch (Exception e) { App.Log("UNITE pursuit: skipped - " + e); }
+        try { UniteFirstNight(assets[FREEDRIVE], songs, songWaves); } catch (Exception e) { App.Log("UNITE first night: skipped - " + e); }
+        try { UniteRaceOutro(assets[RACEDAY]); } catch (Exception e) { App.Log("UNITE race outro: skipped - " + e); }
+        try { UniteMissions(songWaves); } catch (Exception e) { App.Log("UNITE missions: skipped - " + e); }
+    }
+
+    // Погони (R1, вариант «г»): режим погони не включается — песня города (песни человека) играет сквозь погоню; ассеты погони (их правит UNITE) не трогаем.
+    // music_control, Math[51] = ifb(MusicVolumePursuits > 0, true, false) — флаг «можно режим погони» (модератор, приоритет 7, и он же глушит город через Or[87]).
+    // Правка: ConstB true (Param1 = 1) -> 0 = всегда false — то же, что ползунок «музыка в погонях» = 0. Только байтами по оригиналу EBX игры: писатель Frosty
+    // у некоторых типов переставляет поля (краш микшера 19.11), а music_control — большой blueprint. Блок 7 инструкций ищем по содержимому, меняем ровно 1 байт.
+    // Инструкция MathEntityInstruction в EBX = 16 байт: Param2, Result, Param1, Code (int32 LE) — сверено с дампом (vezde/r1-pogoni/skripty/vorota_pogoni.py).
+    static void UnitePursuit()
+    {
+        EbxAssetEntry e = am.GetEbxEntry(MUSIC_CONTROL);
+        if (e == null) { App.Log("UNITE pursuit: no " + MUSIC_CONTROL + " - pursuit music stays"); return; }
+        byte[] orig; using (Stream s = am.GetEbxStream(e)) using (var m = new MemoryStream()) { s.CopyTo(m); orig = m.ToArray(); }
+        // (Param1, Code, Param2, Result): InputF PursuitMusicVolume, ConstF 0, GreaterF, ConstB true (правим), ConstB false, Func ifb, Return
+        int[][] want = { new[] { -1409499616, 5, 0, 0 }, new[] { 0, 2, 0, 1 }, new[] { 0, 13, 1, 0 }, new[] { 1, 0, 0, 1 }, new[] { 0, 0, 0, 2 }, new[] { 193418248, 67, 0, 0 }, new[] { 1, 68, 0, 0 } };
+        Func<int, int[]> ins = o => new[] { BitConverter.ToInt32(orig, o + 8), BitConverter.ToInt32(orig, o + 12), BitConverter.ToInt32(orig, o), BitConverter.ToInt32(orig, o + 4) };
+        var hits = new List<int>();
+        for (int st = 0; st + 16 * want.Length <= orig.Length; st++)
+        {
+            if (BitConverter.ToInt32(orig, st + 8) != want[0][0]) continue;
+            bool ok = true;
+            for (int k = 0; k < want.Length && ok; k++) ok = ins(st + 16 * k).SequenceEqual(want[k]);
+            if (ok) hits.Add(st);
+        }
+        if (hits.Count != 1) { App.Log("UNITE pursuit: Math gate found " + hits.Count + " times (need 1) - game changed? pursuit music stays"); return; }
+        int off = hits[0] + 16 * 3 + 8;
+        byte[] nb = (byte[])orig.Clone();
+        Array.Copy(BitConverter.GetBytes(0), 0, nb, off, 4);
+        int diff = 0; for (int i = 0; i < nb.Length; i++) if (nb[i] != orig[i]) diff++;
+        if (diff != 1) { App.Log("UNITE pursuit: " + diff + " bytes differ (need 1) - skipped"); return; }
+        uniteRaw[MUSIC_CONTROL] = nb;
+        am.ModifyEbx(MUSIC_CONTROL, am.GetEbx(e));   // запись в моде (имя, бандл) пишет Frosty, ее данные Fbmod.ToV5 заменит байтами nb
+        uniteWhere.Add("pursuits (city songs play through)");
+        App.Log("UNITE pursuit: music_control Math gate at byte " + hits[0] + ", ConstB true -> false at byte " + off + " (1 of " + nb.Length + " bytes, raw) - pursuit no longer takes over, city songs play through");
+    }
+
+    // Первая ночь сюжета (R3 / R2): миссия chapter1_firstnight_alldrive шлет PlayFirstNight -> фраза FirstNight города: сегмент MGK «El Diablo» на своей волне
+    // …_eldiablo_firstnight (звук = обычная El Diablo), дальше NextPlayable -> Night. Сегмент -> волна песни человека: обычной El Diablo, если ее заняла его песня,
+    // иначе первая его песня города ночью. Название на плашке — его (у игры у этого сегмента названия нет). 0 слотов.
+    static void UniteFirstNight(EbxAsset fd, List<Song> songs, List<string> songWaves)
+    {
+        object phr = fd.Objects.FirstOrDefault(x => x.GetType().Name == "MusicPhraseData" && Str(x, "Name") == "FirstNight");
+        if (phr == null) { App.Log("UNITE first night: no phrase FirstNight - skipped"); return; }
+        int pick = songWaves.IndexOf(ELDIABLO); bool ed = pick >= 0 && uniteSongWave.ContainsKey(pick);
+        if (!ed) { pick = -1; for (int i = 0; i < songs.Count && pick < 0; i++) if (songs[i].cityNight && uniteSongWave.ContainsKey(i)) pick = i; }
+        if (pick < 0) { App.Log("UNITE first night: no own night song - game music (MGK El Diablo) stays"); return; }
+        var w = uniteSongWave[pick]; var nm = uniteSongName[pick];
+        int n = 0;
+        foreach (object seg in Items(phr).Where(x => x.GetType().Name == "MusicSegmentData").ToList())
+        {
+            string old = Str(seg, "Name");
+            Set(seg, "Wave", new PointerRef(new EbxImportReference { FileGuid = w.Item1, ClassGuid = w.Item2 }));
+            Set(seg, "Metadata", new PointerRef(NewMeta(fd, ((PointerRef)Get(seg, "Metadata")).Internal, nm.Item1, nm.Item2)));
+            App.Log("UNITE first night: " + old + " -> song " + (pick + 1) + " (" + nm.Item2 + " - " + nm.Item1 + (ed ? ", El Diablo wave" : ", first own night song") + "), then Night list");
+            n++;
+        }
+        if (n == 0) { App.Log("UNITE first night: FirstNight has no segments - skipped"); return; }
+        fd.AddDependency(w.Item1);
+        uniteWhere.Add("story first night");
+    }
+
+    // Финиш днем (R3, вариант A): селектор Race_PlayOutro (raceday) -> PlayRaceOutroIsDay (тема игры 92 BPM, вход + петля + выход x3).
+    // Цель -> PlayGenericRace (RestartIfAlreadyPlaying = False): песня человека из гонки играет дальше. 0 слотов. Ночью у игры на финише тишина — не трогаем.
+    static void UniteRaceOutro(EbxAsset rd)
+    {
+        object outro = rd.Objects.FirstOrDefault(x => x.GetType().Name == "MusicPhraseData" && Str(x, "Name") == "PlayRaceOutroIsDay");
+        object gen = rd.Objects.FirstOrDefault(x => x.GetType().Name == "MusicPhraseData" && Str(x, "Name") == INTRO_GEN);
+        if (outro == null || gen == null) { App.Log("UNITE race outro: no PlayRaceOutroIsDay / " + INTRO_GEN + " - skipped"); return; }
+        int n = 0;
+        foreach (object sel in rd.Objects.Where(x => x.GetType().Name == "MusicSelector").ToList())
+        {
+            var ev = (PointerRef)Get(sel, "Event");
+            if (ev.Type != PointerRefType.External || ev.External.ClassGuid != RACE_PLAYOUTRO) continue;
+            object tgt = ((PointerRef)Get(sel, "SelectorTarget")).Internal;
+            if (tgt == null || ((PointerRef)Get(tgt, "Target")).Internal != outro) continue;
+            Set(tgt, "Target", new PointerRef(gen)); n++;
+        }
+        App.Log("UNITE race outro: day finish (Race_PlayOutro) " + n + " target(s) PlayRaceOutroIsDay -> " + INTRO_GEN + " - own race song plays on" + (n == 0 ? " - NOT FOUND, game finish theme stays" : ""));
+        if (n > 0) uniteWhere.Add("day race finish");
+    }
+
+    // Миссии сюжета (R2, вариант A): 5 ассетов глав roboto_music_narrativecampaign_chapter0..4 (их EBX 1.0.6.x правит; звук волн миссий — в Data-TOC, его не заменить).
+    // Сегменты -> волны песен человека, уже поставленные режимом (волны города: они в бандле robotoprogression, как главы; песен города нет — любые его):
+    //   песня — петля в езде (PlayCount 0) и отдельный кусок без петли рядом (сцена / заезд: WayneIntro, OffroadIntro, MeetRoshni, Takedown, Upload_Intro);
+    //   тишина 0,5 с — входы (LeadIn и кусок перед петлей в той же фразе), выходы (LeadOut, кусок после петли), провалы, финал пролога;
+    //   оверлеи (переходы-«вжухи», стингеры провала, райзер пролога) — тоже тишина. Тишина игры остается тишиной. Волны / RES / чанки миссий не трогаем.
+    // Песни — по кругу через все главы: соседние петли одной миссии — разные песни (у сегментов RestartIfAlreadyPlaying = True), пока песен хватает; одна песня — везде она.
+    // Усиление фраз с песнями (+1…+6 дБ у игры) -> 0, иначе песня громче, чем в городе. Новых объектов нет. 0 слотов.
+    class RefEq : IEqualityComparer<object>
+    {
+        public new bool Equals(object x, object y) { return ReferenceEquals(x, y); }
+        public int GetHashCode(object o) { return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o); }
+    }
+    static Dictionary<Guid, string> missionWaves;
+    static string MissionWaveName(Guid fg)
+    {
+        if (missionWaves == null)
+        {
+            missionWaves = new Dictionary<Guid, string>();
+            foreach (EbxAssetEntry ae in am.EnumerateEbx().Where(x => x.Name.StartsWith("audio/music/roboto_missions/") || x.Name.StartsWith("audio/music/musicsilence") || x.Name.StartsWith("audio/music/roboto/risers/")).ToList())
+                try { missionWaves[am.GetEbx(ae).FileGuid] = ae.Name; } catch { }
+        }
+        string n; return missionWaves.TryGetValue(fg, out n) ? n : null;
+    }
+    static bool MissionSong(object seg, List<Tuple<object, List<object>, int>> ctx)
+    {
+        if (Convert.ToInt64(Get(seg, "PlayCount")) == 0) return true;   // петля в езде
+        string n = Str(seg, "Name").ToLowerInvariant();
+        foreach (string w in new[] { "leadin", "leadout", "fail", "finale", "silence" }) if (n.Contains(w)) return false;
+        if (ctx != null)
+            foreach (var c in ctx)
+            {
+                if (!Str(c.Item1, "SelectionType").Contains("Sequential")) continue;
+                for (int q = 0; q < c.Item2.Count; q++)   // в той же фразе есть петля — кусок перед ней (вход) или после (выход)
+                    if (q != c.Item3 && c.Item2[q].GetType().Name == "MusicSegmentData" && Convert.ToInt64(Get(c.Item2[q], "PlayCount")) == 0) return false;
+            }
+        return true;   // отдельный кусок (сцена / заезд)
+    }
+    static void UniteMissions(List<string> songWaves)
+    {
+        var all = uniteSongWave.Keys.OrderBy(i => i).ToList();
+        var city = all.Where(i => { var e = am.GetEbxEntry(songWaves[i]); return e != null && e.Bundles.Any(b => am.GetBundleEntry(b).Name.ToLowerInvariant().Contains("robotoprogression")); }).ToList();
+        var pool = city.Count > 0 ? city : all;
+        if (pool.Count == 0) { App.Log("UNITE missions: no own songs - mission music stays"); return; }
+        App.Log("UNITE missions: " + pool.Count + " own songs in turn (" + (city.Count > 0 ? "city waves" : "no city songs - any own waves") + ")");
+        EbxAssetEntry se = am.GetEbxEntry(MISSION_SIL);
+        if (se == null) { App.Log("UNITE missions: no " + MISSION_SIL + " - mission music stays"); return; }
+        EbxAsset sil = am.GetEbx(se);
+        Func<PointerRef> silRef = () => new PointerRef(new EbxImportReference { FileGuid = sil.FileGuid, ClassGuid = sil.RootInstanceGuid });
+        int k = 0, chDone = 0, songsAll = 0;
+        for (int ch = 0; ch <= 4; ch++)
+        {
+            string name = "audio/music/roboto_missions/roboto_music_narrativecampaign_chapter" + ch;
+            EbxAssetEntry ce = am.GetEbxEntry(name);
+            if (ce == null) { App.Log("UNITE missions: no " + name + " - skipped"); continue; }
+            EbxAsset a = am.GetEbx(ce);
+            var where = new Dictionary<object, List<Tuple<object, List<object>, int>>>(new RefEq());   // сегмент -> (фраза, ее список, место)
+            foreach (object p in a.Objects.Where(x => x.GetType().Name == "MusicPhraseData").ToList())
+            {
+                var items = Items(p).ToList();
+                for (int q = 0; q < items.Count; q++)
+                {
+                    List<Tuple<object, List<object>, int>> l;
+                    if (!where.TryGetValue(items[q], out l)) where[items[q]] = l = new List<Tuple<object, List<object>, int>>();
+                    l.Add(Tuple.Create(p, items, q));
+                }
+            }
+            int nSong = 0, nSil = 0, nOv = 0;
+            var gained = new HashSet<object>(new RefEq());
+            foreach (object seg in a.Objects.Where(x => x.GetType().Name == "MusicSegmentData").ToList())
+            {
+                var wr = (PointerRef)Get(seg, "Wave");
+                if (wr.Type != PointerRefType.External) continue;
+                string wn = MissionWaveName(wr.External.FileGuid) ?? wr.External.FileGuid.ToString();
+                if (wn.Contains("silence")) continue;   // тишина игры
+                List<Tuple<object, List<object>, int>> ctx; where.TryGetValue(seg, out ctx);
+                string sn = Str(seg, "Name"), wshort = wn.Substring(wn.LastIndexOf('/') + 1);
+                if (MissionSong(seg, ctx))
+                {
+                    int i = pool[k++ % pool.Count]; var w = uniteSongWave[i];
+                    Set(seg, "Wave", new PointerRef(new EbxImportReference { FileGuid = w.Item1, ClassGuid = w.Item2 }));
+                    a.AddDependency(w.Item1);
+                    nSong++;
+                    App.Log("UNITE missions ch" + ch + ": " + sn + " (" + wshort + ", play " + Get(seg, "PlayCount") + ") -> song " + (i + 1) + " (" + uniteSongName[i].Item2 + " - " + uniteSongName[i].Item1 + ")");
+                    if (ctx != null)
+                        foreach (var c in ctx)
+                        {
+                            var gp = c.Item1.GetType().GetProperty("Gain");
+                            if (gp == null || Convert.ToDouble(gp.GetValue(c.Item1)) <= 0 || !gained.Add(c.Item1)) continue;
+                            App.Log("UNITE missions ch" + ch + ": phrase " + Str(c.Item1, "Name") + " gain " + gp.GetValue(c.Item1) + " -> 0");
+                            gp.SetValue(c.Item1, Convert.ChangeType(0, gp.PropertyType));
+                        }
+                }
+                else
+                {
+                    Set(seg, "Wave", silRef()); nSil++;
+                    App.Log("UNITE missions ch" + ch + ": " + sn + " (" + wshort + ") -> silence 0.5 s");
+                }
+            }
+            foreach (object ov in a.Objects.Where(x => x.GetType().Name == "MusicOverlayData").ToList())
+            {
+                var vars = (IList)Get(ov, "Variations");   // элементы — struct: копию правим и кладем назад
+                for (int q = 0; q < vars.Count; q++)
+                {
+                    object v = vars[q]; var wp = v.GetType().GetProperty("Wave");
+                    if (wp == null || ((PointerRef)wp.GetValue(v)).Type != PointerRefType.External) continue;
+                    wp.SetValue(v, silRef()); vars[q] = v; nOv++;
+                }
+            }
+            if (nSil + nOv > 0) a.AddDependency(sil.FileGuid);
+            if (nSong + nSil + nOv == 0) { App.Log("UNITE missions ch" + ch + ": nothing to change"); continue; }
+            am.ModifyEbx(name, a);
+            chDone++; songsAll += nSong;
+            App.Log("UNITE missions ch" + ch + ": " + nSong + " segments -> own songs, " + nSil + " -> silence, " + nOv + " overlay waves -> silence, " + gained.Count + " phrase gains -> 0");
+        }
+        if (chDone > 0) uniteWhere.Add("story missions");
+        App.Log("UNITE missions: " + chDone + " chapters, " + songsAll + " segments on own songs");
     }
 
     // Громкость музыки на заставке старта (17.11, тест 3): заставка звучит «из колонок события» — группа микшера Event_Speakers
@@ -602,13 +1225,13 @@ static class Worker
     // стоят в процентах длины — с тишиной срабатывают сразу.
     static readonly string[] VO_LANGS = { "en", "ru", "de", "fr", "es", "it", "pl", "jp" };
     static readonly string[] VO_SETS = { "onboarding", "narrative" };
-    static int MuteVo()
+    static int MuteVo(string[] langList, string[] sets)   // 02.12: языки / наборы — параметры (UNITE глушит только narrative языков, чьи чанки заняли песни)
     {
         int langs = 0;
-        foreach (string l in VO_LANGS)
+        foreach (string l in langList)
         {
             int done = 0;
-            foreach (string set in VO_SETS)
+            foreach (string set in sets)
             {
                 string tn = "audio/vo/" + set + "/ctxtfiles/" + l + "/" + set + "_" + l, sn = "audio/vo/" + set + "/content/" + l + "/silence_100ms";
                 EbxAssetEntry te = am.GetEbxEntry(tn), se = am.GetEbxEntry(sn);
@@ -671,7 +1294,8 @@ static class Worker
         return o;
     }
 
-    static string Clean(string s) { s = (s ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim(); return s.Length > 80 ? s.Substring(0, 80) : s; }
+    // 24.11 (песочница Unbound 1.0.6): эмодзи 🔥 = суррогатная пара — Frosty NativeWriter.WriteString пишет по символу и падал на всей сборке; выкидываем (на плашке игры их и так нет — Game())
+    static string Clean(string s) { s = new string((s ?? "").Where(c => !char.IsSurrogate(c)).ToArray()).Replace('\r', ' ').Replace('\n', ' ').Trim(); return s.Length > 80 ? s.Substring(0, 80) : s; }
 
     // Текст для игры — только ASCII (как в Unbound: кириллицу шрифт игры не показывает). Кириллица → латиница (укр. транслит),
     // буквы с диакритикой → без нее (ë → e, ł → l), остальное (эмодзи, †) — выкинуть. В программе и в song.json имена — как есть.

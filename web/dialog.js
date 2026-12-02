@@ -3,6 +3,22 @@
 // Клавиши: ←/→ (Tab) — выбор, Enter — нажать, Esc — «нет».
 (function () {
 
+  // 29.11 (песочница-2 Unbound п.2, перенос в Heat): «клик-щит». Клик, который закрыл окно / меню / интро / панель песни, дальше не идет — и повторные (двойной, тройной клик) тоже:
+  // пока клики идут чаще ms, щит продлевается. Было: окно уходило, второй клик попадал в плитку под мышью и молча выключал трек / открывал чужую песню.
+  // Ест только настоящие клики мыши (isTrusted, у click — detail > 0): el.click() из кода и Enter / Space на кнопке (detail 0) проходят.
+  // gesture — щит с нажатия (pointerdown): съесть и его click, даже если кнопку держали дольше ms
+  let eatUntil = 0, eatMs = 400, eatTill = false;
+  window.eatClicks = (ms = 400, gesture = false) => { eatMs = ms; eatUntil = Math.max(eatUntil, performance.now() + ms); eatTill = gesture; };
+  const eat = e => {
+    if (!e.isTrusted || (e.type === "click" && !e.detail)) return;
+    const now = performance.now(), down = e.type === "pointerdown" || e.type === "mousedown";
+    if (now < eatUntil) { if (down) { eatUntil = now + eatMs; eatTill = true; } if (e.type === "click") eatTill = false; }
+    else if (eatTill && !down) { if (e.type === "click") eatTill = false; }
+    else { if (e.type === "pointerdown") eatTill = false; return; }
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  };
+  ["pointerdown", "mousedown", "pointerup", "mouseup", "click", "dblclick", "auxclick", "contextmenu"].forEach(t => addEventListener(t, eat, true));
+
   function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
   // 17.11 стиль трейлеров Heat (dialog.css): мягкие глитч-плиты. Цвета полупрозрачные (Ваня: «глаза режет» от резких)
@@ -41,8 +57,9 @@
   // Окна: 1 «Колонки» / 2 «Мозаика»; смена раздела: 1 «Полоса» / 2 «Ступени» — по очереди, свой счет у открытия и закрытия.
   // Куски = копии (cloneNode), обрезанные clip-path и сдвинутые; дуотон — SVG-фильтр; розово-голубой край 2 px — canvas поверх.
   // HX.force = "1" / "2" — один тип (проверки), HX.manual — кадры по HX.next(), HX.slow — замедление.
-  const HX = window.HX = { manual: false, next: null, slow: 1, n: {}, force: null };
-  const reduced = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const HX = window.HX = { manual: false, next: null, slow: 1, n: {}, force: null, off: false };
+  // off — кнопка «Анімації» в шапке выключила (24.11, как Unbound 21.11 по отзыву MtheAX): то же, что prefers-reduced-motion, плюс html.no-anim в CSS
+  const reduced = () => HX.off || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const pickTy = key => { if (HX.force) return HX.force; const n = HX.n[key] = (HX.n[key] || 0) + 1; return n % 2 ? "1" : "2"; };
   const FR = () => 1000 / 30 * HX.slow;
   let svgDone = false;
@@ -437,17 +454,34 @@
       const focus = i => { cur = (i + els.length) % els.length; els.forEach((e, k) => e.classList.toggle("focus", k === cur)); els[cur].focus({ preventScroll: true }); };
       const done = v => {
         document.removeEventListener("keydown", key, true); window.removeEventListener("resize", repaint);
-        closeWin(back); resolve(v);
+        closeWin(back);
+        window.eatClicks();   // 29.11: второй клик двойного по кнопке окна — не в то, что под окном (и не в кнопку следующего окна)
+        resolve(v);
+      };
+      // 29.11 (песочница-1 Unbound 1.0.6, находка 8 — Ваня: «критическая ошибка»): Enter ×6 при первом запуске проскакивал язык и соглашение.
+      // Зажатую клавишу (e.repeat) окно не принимает никогда; o.keyDelay (мс) — Enter / Space не принимать первые keyDelay после появления окна,
+      // и пока их жмут чаще keyDelay (каждое лишнее нажатие продлевает); мышь — сразу
+      const t0 = performance.now(); let kLast = 0;
+      const keyTooSoon = e => {
+        if (e.repeat) return true;
+        if (!o.keyDelay) return false;
+        const now = performance.now();
+        if (now - Math.max(t0, kLast) < o.keyDelay) { kLast = now; return true; }
+        return false;
       };
       const key = e => {
         if (e.target && e.target.tagName === "INPUT" && e.key !== "Escape") return;   // поле ввода внутри окна — клавиши его
         // переключатель языка поверх первых окон (R1-05): Esc закрывает список языков, Enter открывает его — не «Вийти» / не кнопка окна
         if (document.querySelector(".lsel.open") || (e.target && e.target.closest && e.target.closest(".lang"))) return;
         if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Tab") { e.preventDefault(); focus(cur + (e.key === "ArrowLeft" || e.shiftKey ? -1 : 1)); }
-        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); done(btns[cur].val); }
-        else if (e.key === "Escape" && btns.length > 1) { e.preventDefault(); done(false); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!keyTooSoon(e)) press(btns[cur].val); }
+        // 24.11 (из песочницы Unbound 1.0.6): Esc закрывает и окна с одной кнопкой (справка, «Дякуємо», «OK») — как ее нажатие;
+        // o.esc — что вернуть на Esc, если «нет» окна что-то делает (ошибка: «Відкрити лог» — Esc его не открывает)
+        else if (e.key === "Escape") { e.preventDefault(); done(o.esc !== undefined ? o.esc : btns.length > 1 ? false : btns[0].val); }
       };
-      els.forEach((e, i) => { e.addEventListener("mouseenter", () => focus(i)); e.addEventListener("click", () => done(btns[i].val)); });
+      // o.canClose(v) — окно со своим полем: false — не закрывать (24.11: Enter в окне ссылок до курсора в поле закрывал его с пустым списком)
+      const press = v => { if (v && o.canClose && !o.canClose(v)) return; done(v); };
+      els.forEach((e, i) => { e.addEventListener("mouseenter", () => focus(i)); e.addEventListener("click", () => press(btns[i].val)); });
       document.addEventListener("keydown", key, true);
       const cv = back.querySelector(".dlg-fx"), repaint = () => paintFx(cv);
       window.addEventListener("resize", repaint);

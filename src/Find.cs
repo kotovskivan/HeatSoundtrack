@@ -15,6 +15,16 @@ static class Find
 
     public static bool IsGame(string d) { return !string.IsNullOrEmpty(d) && File.Exists(Path.Combine(d, GameExe)) && Directory.Exists(Path.Combine(d, "Data")); }
     public static bool IsFmm(string d) { return !string.IsNullOrEmpty(d) && File.Exists(Path.Combine(d, FmmExe)); }
+    // 02.12: версия Mod Manager — форк HarGabt 1.0.7.0 (умеет добавлять песни), официальный 1.0.6.x (под ним UNITE; только замена, формат мода v5 — Worker UNITE)
+    public static string FmmVersion(string d)
+    {
+        try { return IsFmm(d) ? System.Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(d, FmmExe)).FileVersion : null; } catch { return null; }
+    }
+    public static bool FmmOld(string d)
+    {
+        Version v; string s = FmmVersion(d);
+        return s != null && Version.TryParse(s.Trim(), out v) && v < new Version(1, 0, 7);
+    }
     public static string KeyPath(string fmm) { return Path.Combine(fmm, "NFSHEAT.key"); }   // ключ Heat составной: 16 416 Б (Key1 16 + Key2 16 + Key3 16384) — Worker.Load
     public static string ModsDir(string fmm) { return Path.Combine(fmm, "Mods", App.Profile); }
     // один вид пути: без кавычек и без косой черты на конце (реестр EA отдает «...\Need for Speed Heat\» — R1-12); корень диска «C:\» как есть

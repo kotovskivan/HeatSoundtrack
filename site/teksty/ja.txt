@@ -59,7 +59,7 @@ ss = 有料の証明書で署名していないため、SmartScreen が警告を
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = 更新履歴
-log 1.0.1 = 公式 Frosty 1.0.6.x と UNITE に対応（「UNITE 互換」モード）、起動時のイントロ、⚙ 設定、フィルター、選択 + 選択した曲の操作、アニメーションのオン / オフ、完全に削除、わかりやすいエラー、yt-dlp 2026.11.23。
+log 1.0.1 = 公式 Frosty 1.0.6.x と UNITE に対応（「UNITE 互換」モード）、起動時のイントロ、⚙ 設定、フィルター、選択 + 選択した曲の操作、アニメーションのオン / オフ、完全に削除、わかりやすいエラー、yt-dlp 2026.11.23。ゲーム内でテスト済み：Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5。
 log 1.0 = 最初のリリース：自分の曲を新しいトラックとして 5 つの場所に、GO でドロップするレーススタート、ガレージから出発、曲ごとの音量、ナレーションなし、YouTube / YT Music と Spotify、プロファイル、14 言語。
 
 # --- bottom ---

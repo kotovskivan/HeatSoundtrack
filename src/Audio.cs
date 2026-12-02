@@ -69,6 +69,19 @@ static class Audio
     // шаг 0,1 с, равные — более раннее; считаем по звуку ДО громкости песни. Та же формула — в окне (web/index.html vsEnergy / vsAutoPick):
     // считаем в целых отсчетах 16 бит (окно — тоже по PCM song.wav, не по float браузера), суммы точные — окно показывает ровно то место, что возьмет сборка.
     // В окне числа — double: точно до 2^53, это окно поиска до ~87 с (VS_AUTO 30)
+    // 02.12 режим UNITE: метка GO сама, если человек ее не ставил (на старте гонки не должно быть трека игры) — начало самых громких VS_AUTO с, как авто-выезд;
+    // не раньше длины вступления (4 кадра + отсчет + I_LEAD ≈ 20,8 с — до GO звучит сама песня, а не тишина) и не позже конца минус 15 с. 0 — песня короче.
+    public static double AutoGo(Song s)
+    {
+        string wav = Path.Combine(App.SongsDir, s.id, "song.wav");
+        if (!File.Exists(wav)) return 0;
+        byte[] pcm = ReadPcm(wav);
+        double dur = pcm.Length / 4.0 / SR, lead = I_CUTS.Sum() + I_LEAD;
+        double g = Math.Max(VsAuto(pcm, VS_AUTO), lead);
+        if (g > dur - 15) g = dur - 15;
+        return g < lead || g >= dur - 1 ? 0 : Math.Round(g, 3);
+    }
+
     public static double VsAuto(byte[] pcm, double len)
     {
         const int B = SR / 10;

@@ -49,7 +49,7 @@ static class Spot
     public static Dictionary<string, object> List(string url)
     {
         string kind, id;
-        if (!Parse(url, out kind, out id)) throw new UserError("ytLink");
+        if (!Parse(url, out kind, out id)) throw new UserError("spGone");   // 24.11 песочница 1.0.6: битый id (не 22 знака) показывал «Це не посилання YouTube»
         if (kind != "track" && kind != "album" && kind != "playlist") throw new UserError("spKind");
         string page = Fetch("https://open.spotify.com/embed/" + kind + "/" + id);
         Dictionary<string, object> e = null;
@@ -111,7 +111,7 @@ static class Spot
                 App.Log("Spotify " + url + " -> " + (code > 0 ? "HTTP " + code : x.Status.ToString()));
                 if (code == 404 || code == 400) throw new UserError("spGone");                 // нет такого / приватный плейлист
                 if (attempt == 0 && (code == 0 || code == 429 || code >= 500)) { Thread.Sleep(code == 429 ? 3000 : 1000); continue; }
-                if (code == 0) throw new UserError("ytNet");
+                if (code == 0) throw new UserError("spNet");   // 24.11 (песочница Heat): страница Spotify не ответила — было ytNet «…YouTube не відповідає»
                 throw new UserError("spFail", "HTTP " + code);
             }
         }
@@ -184,6 +184,8 @@ static class Spot
             return haveSet;
         }
     }
+    // песню удалили (24.11): старый список «уже есть» не годится — иначе ту же песню Spotify 15 с нельзя скачать снова
+    internal static void HaveReset() { lock (HaveLock) haveSet = null; }
 
     // название без версии и мусора: «X - Remastered 2009» -> «X», «X (Из к/ф …)» -> «X», «X (feat. Y)» -> «X»
     static string Base(string t)

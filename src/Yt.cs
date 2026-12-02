@@ -49,6 +49,12 @@ static class Yt
         string p = new Uri(url).AbsolutePath.ToLowerInvariant();
         return p.StartsWith("/playlist") || p.StartsWith("/browse/");
     }
+    // 24.11 (песочница 1.0.6): ссылка на канал (youtube.com/@имя, /channel/, /c/, /user/) — не песня и не плейлист: раньше yt-dlp молча качал что-то с канала
+    static bool IsChannel(string url)
+    {
+        string p = new Uri(url).AbsolutePath.ToLowerInvariant();
+        return p.StartsWith("/@") || p.StartsWith("/channel/") || p.StartsWith("/c/") || p.StartsWith("/user/");
+    }
 
     // одна песня -> Music\<номер>\. Из плейлиста приходят еще исполнитель, название и длина: если ролик недоступен
     // (блок по стране / удален — YT Music в приложении сам подставляет другую версию), ищем ту же песню поиском YT Music:
@@ -58,6 +64,7 @@ static class Yt
     {
         url = (url ?? "").Trim();
         if (!IsLink(url)) throw new UserError("ytLink");
+        if (IsChannel(url)) throw new UserError("ytChannel");
         if (IsList(url)) throw new UserError("ytLink");
         string sa = names ? Field(artist) : null, st = names ? Field(title) : null;
         string exe = Exe();
@@ -134,6 +141,7 @@ static class Yt
     {
         url = (url ?? "").Trim();
         if (!IsLink(url)) throw new UserError("ytLink");
+        if (IsChannel(url)) throw new UserError("ytChannel");
         if (!IsList(url)) return new Dictionary<string, object> { { "playlist", false } };
         string exe = Exe();
         if (exe == null) throw new UserError("ytNoExe");
@@ -194,6 +202,7 @@ static class Yt
     public static Dictionary<string, object> Peek(string url)
     {
         url = (url ?? "").Trim();
+        if (IsLink(url) && IsChannel(url)) throw new UserError("ytChannel");
         if (!IsLink(url) || IsList(url)) throw new UserError("ytLink");
         string vid = VideoId(url);
         if (vid == null) throw new UserError("ytLink");
@@ -214,12 +223,19 @@ static class Yt
     internal static HashSet<string> Have()   // internal — и для Spot.Find (песня Spotify уже есть?)
     {
         var h = new HashSet<string>();
-        foreach (var s in Settings.Get().songs.Where(x => !x.draft)) h.Add(Key(s.artist, s.title));
+        var st = Settings.Get();
+        foreach (var s in st.songs.Where(x => !x.draft)) h.Add(Key(s.artist, s.title));
+        // 24.11 (отзыв 22.11): песню удалили в программе — папка Music\<N>\ осталась, путь звука в skipped. Такая папка — не «уже есть»,
+        // иначе ту же ссылку YouTube / Spotify не скачать снова («Все из списка уже есть», а песни нет). Папка, где есть живая песня, считается.
+        Func<string, string> dirOf = k => { int i = (k ?? "").IndexOf('\\'); return i > 0 ? k.Substring(0, i) : null; };
+        var live = new HashSet<string>(st.songs.Where(x => !x.draft).Select(x => dirOf(x.src)).Where(x => x != null), StringComparer.OrdinalIgnoreCase);
+        var gone = new HashSet<string>(st.skipped.Select(dirOf).Where(x => x != null && !live.Contains(x)), StringComparer.OrdinalIgnoreCase);
         try
         {
             if (Directory.Exists(App.MusicDir))
                 foreach (string d in Directory.GetDirectories(App.MusicDir))
                 {
+                    if (gone.Contains(Path.GetFileName(d))) continue;   // удаленная в программе
                     var j = App.ReadJson<Dictionary<string, object>>(Path.Combine(d, Music.InfoFile));
                     if (j == null) continue;
                     foreach (string k in new[] { "yt", "ytFrom" }) { string id = Str(j, k); if (id != null) h.Add(id); }   // ytFrom — ролик из плейлиста, вместо которого скачана замена
@@ -264,7 +280,11 @@ static class Yt
         if (audio == null)
         {
             if (outp.Contains("does not pass filter")) throw new UserError("tooLong");
-            if (outp.Contains("Video unavailable")) throw new UserError("ytGone");   // блок по стране / удален
+            // 29.11 (песочница-2 Unbound п.10): yt-dlp пишет и «This video is unavailable» (строчная v) — было «YouTube не віддав пісню: This video is unavailable» по-английски.
+            // Без учета регистра + приватное / удаленное видео; что не узнали — ytFail, его текст без хвоста yt-dlp (хвост — в логе)
+            string lo = outp.ToLowerInvariant();
+            if (new[] { "video unavailable", "video is unavailable", "video is not available", "video is no longer available", "private video", "video has been removed" }.Any(lo.Contains))
+                throw new UserError("ytGone");   // блок по стране / удален / приватное
             if (outp.Contains("HTTP Error 403")) throw new UserError("yt403");       // и со второй попытки
             if (new[] { "getaddrinfo failed", "urlopen error", "Unable to download webpage", "timed out", "Connection reset", "No route to host" }.Any(outp.Contains))
                 throw new UserError("ytNet");                                       // нет интернета / YouTube не отвечает

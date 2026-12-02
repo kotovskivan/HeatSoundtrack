@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 
 static class App
 {
-    public const string Version = "1.0";
+    public const string Version = "1.0.1";
     public const string Profile = "NeedForSpeedHeat";
     public static string Root, AppDir, WebDir, FrostyDir, EncDir, DataDir, SongsDir, UiDir, LogPath, MusicDir;
     public static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 64 };
@@ -171,6 +171,7 @@ class Settings
     public string browser;                         // в чем открывать окно: путь exe браузера, "default" — браузер по умолчанию, null — Edge (Ui.OpenWindow)
     public Dictionary<string, string> view;        // вид главного окна: sort / art / where / view (P2-07: localStorage окна каждый запуск новый — порт другой)
     public bool muteVo;                            // пункт меню «Без диктора» (Ваня 15.11): true — сборка глушит Ану и диктора меню (Worker.MuteVo); общий для всех профилей
+    public bool unite;                             // пункт меню «Совместимо с UNITE» (02.12): мод под официальный Frosty 1.0.6.x — песни заменяют треки игры (Worker UNITE); при FMM 1.0.6.x включен всегда (Find.FmmOld)
 
     static readonly object l = new object();
     static Settings cur;

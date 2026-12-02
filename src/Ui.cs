@@ -60,8 +60,7 @@ static class Ui
         }
         catch (Exception e)
         {
-            System.Windows.Forms.MessageBox.Show("Heat Soundtrack can't save files in this folder:\n" + App.Root +
-                "\n\nMove the whole \"Heat Soundtrack\" folder somewhere like Desktop or Documents and start it again.\n\n(" + e.Message + ")", "Heat Soundtrack");
+            System.Windows.Forms.MessageBox.Show(string.Format(NoWriteText(), App.Root) + "\n\n(" + e.Message + ")", "Heat Soundtrack");   // 24.11 (из песочницы Unbound 1.0.6): было только по-английски
             return 1;
         }
         // запуск прямо из архива: Проводник достает один exe (нет app\), WinRAR/7-Zip — всё во временную папку (настройки и песни потом пропадут)
@@ -126,6 +125,28 @@ static class Ui
 
     // языки окна (те же коды, что в web/i18n.js LANGS)
     static readonly string[] Langs = { "uk", "en", "de", "es", "fr", "it", "pl", "pt", "tr", "ru", "zh", "ja", "ko", "fi" };   // fi — 13.11 (Ваня)
+
+    // «не могу сохранять в этой папке» на языке Windows (24.11, из песочницы Unbound 1.0.6; окна еще нет). {0} — папка программы
+    static string NoWriteText()
+    {
+        switch (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)
+        {
+            case "ru": return "Heat Soundtrack не может сохранять файлы в этой папке:\n{0}\n\nПеренеси всю папку \"Heat Soundtrack\" в обычное место (Рабочий стол, Документы, D:\\Mods…) и запусти снова.";
+            case "uk": return "Heat Soundtrack не може зберігати файли в цій папці:\n{0}\n\nПеренеси всю папку \"Heat Soundtrack\" у звичайне місце (Робочий стіл, Документи, D:\\Mods…) і запусти знову.";
+            case "es": return "Heat Soundtrack no puede guardar archivos en esta carpeta:\n{0}\n\nMueve toda la carpeta \"Heat Soundtrack\" a un sitio normal (Escritorio, Documentos, D:\\Mods…) y ábrela de nuevo.";
+            case "fr": return "Heat Soundtrack ne peut pas enregistrer de fichiers dans ce dossier :\n{0}\n\nDéplace tout le dossier \"Heat Soundtrack\" dans un endroit normal (Bureau, Documents, D:\\Mods…) et relance-le.";
+            case "it": return "Heat Soundtrack non può salvare file in questa cartella:\n{0}\n\nSposta l'intera cartella \"Heat Soundtrack\" in un posto normale (Desktop, Documenti, D:\\Mods…) e riavvialo.";
+            case "tr": return "Heat Soundtrack bu klasöre dosya kaydedemiyor:\n{0}\n\n\"Heat Soundtrack\" klasörünün tamamını normal bir yere (Masaüstü, Belgeler, D:\\Mods…) taşı ve yeniden başlat.";
+            case "zh": return "Heat Soundtrack 无法在这个文件夹里保存文件：\n{0}\n\n请把整个 \"Heat Soundtrack\" 文件夹移到普通位置（桌面、文档、D:\\Mods…），然后重新启动。";
+            case "ja": return "Heat Soundtrack はこのフォルダーにファイルを保存できません：\n{0}\n\n\"Heat Soundtrack\" フォルダーごと普通の場所（デスクトップ、ドキュメント、D:\\Mods…）に移して、もう一度起動してください。";
+            case "ko": return "Heat Soundtrack이 이 폴더에 파일을 저장할 수 없어요:\n{0}\n\n\"Heat Soundtrack\" 폴더 전체를 일반 위치(바탕 화면, 문서, D:\\Mods…)로 옮긴 뒤 다시 실행하세요.";
+            case "pl": return "Heat Soundtrack nie może zapisywać plików w tym folderze:\n{0}\n\nPrzenieś cały folder \"Heat Soundtrack\" w zwykłe miejsce (Pulpit, Dokumenty, D:\\Mods…) i uruchom go ponownie.";
+            case "de": return "Heat Soundtrack kann in diesem Ordner keine Dateien speichern:\n{0}\n\nVerschiebe den ganzen Ordner \"Heat Soundtrack\" an einen normalen Ort (Desktop, Dokumente, D:\\Mods…) und starte ihn erneut.";
+            case "pt": return "O Heat Soundtrack não consegue salvar arquivos nesta pasta:\n{0}\n\nMova a pasta \"Heat Soundtrack\" inteira para um lugar comum (Área de Trabalho, Documentos, D:\\Mods…) e abra de novo.";
+            case "fi": return "Heat Soundtrack ei voi tallentaa tiedostoja tähän kansioon:\n{0}\n\nSiirrä koko \"Heat Soundtrack\" -kansio tavalliseen paikkaan (Työpöytä, Tiedostot, D:\\Mods…) ja käynnistä se uudelleen.";
+            default: return "Heat Soundtrack can't save files in this folder:\n{0}\n\nMove the whole \"Heat Soundtrack\" folder somewhere normal (Desktop, Documents, D:\\Mods…) and start it again.";
+        }
+    }
 
     // «распакуй zip» на языке Windows (окна еще нет — язык программы неизвестен)
     static string UnpackText()
@@ -288,6 +309,8 @@ static class Ui
     }
 
     // ---------- состояние для окна ----------
+    // размер файла ключа Frosty (-1 — нет Mod Manager / файла); ключ короче 16 Б — битый (песочница Unbound 1.0.6: файл 5 Б), Worker все равно не загрузит игру
+    static long KeyLen(string fmm) { if (fmm == null) return -1; try { var f = new FileInfo(Find.KeyPath(fmm)); return f.Exists ? f.Length : -1; } catch { return -1; } }
     static Dictionary<string, object> State()
     {
         var st = Settings.Get();
@@ -316,7 +339,8 @@ static class Ui
             if (File.Exists(Path.Combine(App.UiDir, "bg", f))) bg[Path.GetFileNameWithoutExtension(f)] = "/ui/bg/" + f;
         return new Dictionary<string, object> {
             { "version", App.Version }, { "lang", st.lang }, { "agreed", st.agreed }, { "pathsOk", st.pathsOk }, { "musicTold", st.musicTold }, { "muteVo", st.muteVo },
-            { "game", game }, { "fmm", fmm }, { "key", fmm != null && File.Exists(Find.KeyPath(fmm)) },
+            { "unite", st.unite }, { "fmmVer", Find.FmmVersion(fmm) }, { "fmmOld", Find.FmmOld(fmm) },   // 02.12: режим «Совместимо с UNITE» (FMM 1.0.6.x — всегда)
+            { "game", game }, { "fmm", fmm }, { "key", KeyLen(fmm) >= 16 }, { "keyBad", KeyLen(fmm) >= 0 && KeyLen(fmm) < 16 ? Find.KeyPath(fmm) : null },   // 24.11: ключ 5 Б — «битый», не «Frosty не настроен»
             { "ready", ready }, { "stale", stale }, { "tracks", tracks }, { "bg", bg },
             { "songs", Music.Ordered(st.songs.Where(s => !s.draft)).Select(SongView).ToList() },
             { "job", job == null ? null : job.View() }, { "lastBuild", st.lastBuild }, { "view", st.view },
@@ -446,9 +470,12 @@ static class Ui
             else file = Safe(App.WebDir, r.Path.TrimStart('/'));
             if (file != null) w.File(file, r);
         }
-        catch (UserError e) { w.Json(new Dictionary<string, object> { { "error", e.Key }, { "errorArg", e.Arg } }, 400); }
-        catch (Exception e) { App.Log("request " + r.Path + ": " + e); if (!w.Sent) w.Json(new Dictionary<string, object> { { "error", "crash" }, { "errorArg", e.Message } }, 500); }
+        // 29.11 (песочница-2 Unbound п.5): ошибка до конца тела запроса (файл песни в /api/music/put) — тело дочитываем, иначе соединение рвется (RST)
+        // и окно видит «нет связи» вместо нашей ошибки
+        catch (UserError e) { Drain(r); w.Json(new Dictionary<string, object> { { "error", e.Key }, { "errorArg", e.Arg } }, 400); }
+        catch (Exception e) { App.Log("request " + r.Path + ": " + e); Drain(r); if (!w.Sent) w.Json(new Dictionary<string, object> { { "error", "crash" }, { "errorArg", e.Message } }, 500); }
     }
+    static void Drain(Req r) { try { var b = new byte[65536]; while (r.Body != null && r.Body.Read(b, 0, b.Length) > 0) { } } catch { } }
 
     static string Safe(string root, string rel)
     {
@@ -462,6 +489,20 @@ static class Ui
         n = n.Replace((char)13, (char)32).Replace((char)10, (char)32).Trim();
         if (n.Length > 40) n = n.Substring(0, 40);
         return n == "" ? "Profile " + (Settings.Get().presets.Count + 1) : n;
+    }
+
+    // можно ли писать в папку (24.11, песочница Heat 18.11: Frosty Mod Manager в Program Files — сборка падала в конце
+    // «UnauthorizedAccessException … .fbmod.part»). Нет папки — создаем, как и сборка. Другая ошибка (занято…) — пусть скажет сама сборка
+    static bool CanWrite(string dir)
+    {
+        try
+        {
+            Directory.CreateDirectory(dir);
+            string f = Path.Combine(dir, "~write-test-" + Process.GetCurrentProcess().Id + ".tmp");
+            File.WriteAllBytes(f, new byte[0]); File.Delete(f); return true;
+        }
+        catch (UnauthorizedAccessException e) { App.Log("no write access: " + dir + " (" + e.Message + ")"); return false; }
+        catch (Exception e) { App.Log("write test " + dir + ": " + e.Message); return true; }
     }
 
     static readonly Dictionary<string, object> OK = new Dictionary<string, object> { { "ok", true } };
@@ -516,7 +557,9 @@ static class Ui
             {
                 // вид главного окна (P2-07) — в settings.json: localStorage окна каждый запуск новый (порт другой)
                 var b = r.JsonBody(); var v = new Dictionary<string, string>();
-                foreach (string k in new[] { "sort", "art", "where", "view", "fold" }) { object o; if (b.TryGetValue(k, out o) && o != null) v[k] = Music.Cut(Convert.ToString(o), 200); }   // fold — свернутые разделы окна (17.11)
+                // fold — свернутые разделы окна (17.11); anim — кнопка «Анімації» (24.11, как Unbound 21.11): "off" — без анимаций
+                // splash — интро при запуске (24.11, как Unbound 1.0.6): "off" — не показывать
+                foreach (string k in new[] { "sort", "art", "where", "view", "fold", "anim", "splash" }) { object o; if (b.TryGetValue(k, out o) && o != null) v[k] = Music.Cut(Convert.ToString(o), 200); }
                 Settings.Edit(s => s.view = v); w.Json(OK); return;
             }
             case "/api/browser":
@@ -529,6 +572,11 @@ static class Ui
                 lastPing = DateTime.Now.AddSeconds(60);   // старое окно уйдет (bye) раньше, чем новое пришлет ping — не выходить
                 OpenWindow("http://127.0.0.1:" + srv.Port + "/");
                 w.Json(OK); return;
+            }
+            case "/api/unite":   // 02.12: пункт меню «Совместимо с UNITE» (при FMM 1.0.6.x окно его не выключает — Find.FmmOld)
+            {
+                bool on = Convert.ToBoolean(r.JsonBody()["on"]);
+                Settings.Edit(s => s.unite = on); App.Log("unite mode: " + on); w.Json(OK); return;
             }
             case "/api/mutevo":   // пункт меню «Без диктора»: пусто / TRUE (Ваня 15.11)
             {
@@ -681,7 +729,7 @@ static class Ui
                 Settings.Edit(x =>
                 {
                     var s = x.songs.FirstOrDefault(y => y.id == id); if (s == null) throw new UserError("songMissing");
-                    s.title = Music.Cut((string)b["title"], Music.MaxTitle); s.artist = Music.Cut((string)b["artist"], Music.MaxArtist);
+                    s.title = Music.CutWords((string)b["title"], Music.MaxTitle); s.artist = Music.CutWords((string)b["artist"], Music.MaxArtist);   // по границе слова (24.11)
                     // GO (19.11 окно «Старт гонки»): дроп песни, с; 0 — без вступления; не позже чем за 1 с до конца (Song.Intro). Финиш (C Unbound) Heat не шлет
                     if (b.ContainsKey("drop")) { double d = Convert.ToDouble(b["drop"]); s.drop = d > 0 ? Math.Round(Math.Min(d, s.dur > 1 ? s.dur - 1.01 : d), 2) : 0; } if (b.ContainsKey("outro")) s.outro = Convert.ToDouble(b["outro"]); if (b.ContainsKey("cDur")) s.cDur = Convert.ToDouble(b["cDur"]);
                     SetCtx(s, b);
@@ -697,7 +745,7 @@ static class Ui
                     if (b.ContainsKey("vsOk")) s.vsOk = Convert.ToBoolean(b["vsOk"]);   // выезд смотрели в окне (напоминание)
                     if (b.ContainsKey("goOk")) s.goOk = Convert.ToBoolean(b["goOk"]);   // старт гонки смотрели в окне (напоминание, 19.11)
                     if (b.ContainsKey("vsFo")) s.vsFo = Math.Round(Math.Max(0, Math.Min(Audio.VS_LEN / 2, Convert.ToDouble(b["vsFo"]))), 2);
-                    if (s.title == "") s.title = Music.Cut(Path.GetFileNameWithoutExtension(s.file), Music.MaxTitle);
+                    if (s.title == "") s.title = Music.CutWords(Path.GetFileNameWithoutExtension(s.file), Music.MaxTitle);
                     s.draft = false;
                 });
                 Music.WriteInfo(Settings.Get().songs.FirstOrDefault(y => y.id == id));   // песня из Music — правки и в ее song.json
@@ -714,7 +762,22 @@ static class Ui
                 // 18.11 (Ваня: много раз «Увімкнути / Вимкнути всі» на 286 песнях → 2288 запросов разом, окна «Немає зв'язку», программа вышла,
                 // сохранилось 69 из 286): массовое — одним запросом и одной записью settings.json. Имя и вид — как в Unbound: { list: [{ id, garage, cityDay, … }] }
                 var list = ((System.Collections.ArrayList)r.JsonBody()["list"]).Cast<Dictionary<string, object>>().ToList();
-                Settings.Edit(x => { foreach (var b in list) { string id = (string)b["id"]; var s = x.songs.FirstOrDefault(y => y.id == id); if (s != null) SetCtx(s, b); } });
+                Settings.Edit(x =>
+                {
+                    foreach (var b in list)
+                    {
+                        string id = (string)b["id"]; var s = x.songs.FirstOrDefault(y => y.id == id); if (s == null) continue;
+                        SetCtx(s, b);
+                        // 24.11 мультивыбор (как Unbound 1.0.6): массовая настройка выбранных — громкость, нарастание старта гонки, выезд из гаража
+                        // (поля необязательные, те же пределы, что /api/song/save; HIGH / LOW и финиша у Heat нет)
+                        if (b.ContainsKey("vol")) s.vol = Math.Round(Math.Max(0, Math.Min(3, Convert.ToDouble(b["vol"]))), 2);
+                        if (b.ContainsKey("lim")) s.lim = Convert.ToBoolean(b["lim"]);
+                        if (b.ContainsKey("bFade")) s.bFade = Math.Round(Math.Max(0, Math.Min(Audio.IntroLen(s), Convert.ToDouble(b["bFade"]))), 2);
+                        if (b.ContainsKey("vsFi")) s.vsFi = Math.Round(Math.Max(0, Math.Min(Audio.VS_LEN / 2, Convert.ToDouble(b["vsFi"]))), 2);
+                        if (b.ContainsKey("vsFo")) s.vsFo = Math.Round(Math.Max(0, Math.Min(Audio.VS_LEN / 2, Convert.ToDouble(b["vsFo"]))), 2);
+                    }
+                });
+                foreach (var b in list) if (b.ContainsKey("vol") || b.ContainsKey("lim") || b.ContainsKey("bFade") || b.ContainsKey("vsFi") || b.ContainsKey("vsFo")) Music.WriteInfo(Settings.Get().songs.FirstOrDefault(y => y.id == (string)b["id"]));
                 w.Json(OK); return;
             }
             case "/api/music/order":
@@ -726,14 +789,21 @@ static class Ui
             }
             case "/api/song/delete":
             {
-                string id = (string)r.JsonBody()["id"];
+                // 24.11 Ваня: «спроси: удалить или удалить полностью» — full: и из папки Music (в Корзину, Music.RemoveSource)
+                var db = r.JsonBody(); string id = (string)db["id"]; bool delFull = db.ContainsKey("full") && Convert.ToBoolean(db["full"]);
+                string delSrc = null;
                 Settings.Edit(x =>
                 {
                     var s = x.songs.FirstOrDefault(y => y.id == id); if (s == null) return;
-                    x.songs.Remove(s);
-                    if (s.src != null && !x.skipped.Contains(s.src, StringComparer.OrdinalIgnoreCase)) x.skipped.Add(s.src);   // папка в Music осталась — не тянуть снова
+                    x.songs.Remove(s); delSrc = s.src;
+                    if (!delFull && s.src != null && !x.skipped.Contains(s.src, StringComparer.OrdinalIgnoreCase)) x.skipped.Add(s.src);   // папка в Music осталась — не тянуть снова
                 });
-                DropSong(id); w.Json(OK); return;
+                if (delFull && delSrc != null)
+                {
+                    string gone = Music.RemoveSource(delSrc); App.Log("song deleted fully: " + (gone ?? "nothing removed from Music — " + delSrc));
+                    if (gone == null) Settings.Edit(x => { if (!x.skipped.Contains(delSrc, StringComparer.OrdinalIgnoreCase)) x.skipped.Add(delSrc); });   // не вышло — хотя бы не тянуть снова
+                }
+                DropSong(id); Spot.HaveReset(); w.Json(OK); return;   // HaveReset — 24.11: песню Spotify можно сразу скачать снова
             }
             // ---------- папка Music ----------
             case "/api/music/scan": w.Json(MusicScan()); return;
@@ -765,17 +835,32 @@ static class Ui
                 if (song.src != null) { w.Json(OK); return; }
                 if (name == "" || !Music.AudioExt.Contains(Path.GetExtension(name).ToLowerInvariant())) name = "song" + (Music.AudioExt.Contains(Path.GetExtension(name).ToLowerInvariant()) ? Path.GetExtension(name) : ".mp3");
                 if (r.Length <= 0 || r.Length > 1024L * 1024 * 1024) throw new UserError("tooLong");
-                string dir = Music.NextDir();
-                // длинное имя файла (P2-04: путь > 260 знаков — Windows не дает записать, песня оставалась без файла) — не длиннее Music.MaxFile
-                string ext = Path.GetExtension(name), stem = Music.Cut(Path.GetFileNameWithoutExtension(name), Math.Min(Music.MaxFile, 240 - dir.Length - 1 - ext.Length)).TrimEnd('.', ' ');
-                name = (stem == "" ? "song" : stem) + ext;
-                Directory.CreateDirectory(dir);
-                string audio = Path.Combine(dir, name), cover = Path.Combine(dir, "cover.png");
-                using (var f = new FileStream(audio, FileMode.CreateNew, FileAccess.Write))
+                // 29.11 (песочница-2 Unbound п.5): Music только для чтения / антивирус / диск полный — было исключение без своего текста, окно писало «Збережено».
+                // Теперь musicNoWrite + путь Music (песня в программе остается, копии в Music нет); недописанную папку убираем
+                string dir = null, audio = null, cover = null; bool made = false;
+                try
                 {
-                    var buf = new byte[65536]; long left = r.Length;
-                    while (left > 0) { int n = r.Body.Read(buf, 0, (int)Math.Min(buf.Length, left)); if (n <= 0) break; f.Write(buf, 0, n); left -= n; }
-                    if (left > 0) { f.Close(); try { Directory.Delete(dir, true); } catch { } throw new UserError("crash", "upload cut"); }
+                    dir = Music.NextDir();
+                    // длинное имя файла (P2-04: путь > 260 знаков — Windows не дает записать, песня оставалась без файла) — не длиннее Music.MaxFile
+                    string ext = Path.GetExtension(name), stem = Music.Cut(Path.GetFileNameWithoutExtension(name), Math.Min(Music.MaxFile, 240 - dir.Length - 1 - ext.Length)).TrimEnd('.', ' ');
+                    name = (stem == "" ? "song" : stem) + ext;
+                    audio = Path.Combine(dir, name); cover = Path.Combine(dir, "cover.png");
+                    made = !Directory.Exists(dir);
+                    Directory.CreateDirectory(dir);
+                    using (var f = new FileStream(audio, FileMode.CreateNew, FileAccess.Write))
+                    {
+                        var buf = new byte[65536]; long left = r.Length;
+                        while (left > 0) { int n = r.Body.Read(buf, 0, (int)Math.Min(buf.Length, left)); if (n <= 0) break; f.Write(buf, 0, n); left -= n; }
+                        if (left > 0) { f.Close(); try { Directory.Delete(dir, true); } catch { } throw new UserError("crash", "upload cut"); }
+                    }
+                }
+                catch (UserError) { throw; }
+                catch (Exception e)
+                {
+                    if (!(e is UnauthorizedAccessException || e is IOException || e is System.Security.SecurityException)) throw;
+                    App.Log("music put " + (dir ?? App.MusicDir) + ": " + e.Message);
+                    if (made && dir != null) try { Directory.Delete(dir, true); } catch { }
+                    throw new UserError("musicNoWrite", App.MusicDir);
                 }
                 string cv = Path.Combine(App.SongsDir, id, "cover.png");
                 if (File.Exists(cv)) File.Copy(cv, cover);
@@ -838,10 +923,13 @@ static class Ui
                 var st = Settings.Get();
                 if (!Find.IsGame(st.gamePath)) throw new UserError("noGame");
                 if (!Find.IsFmm(st.fmmPath)) throw new UserError("noFmm");
+                if (!CanWrite(Find.ModsDir(st.fmmPath))) throw new UserError("modsDenied", Find.ModsDir(st.fmmPath));   // 24.11: нет права записи в Mods (Program Files)
                 var songs = Music.Ordered(st.songs.Where(s => !s.draft && s.Any()));   // в мод — только включенные; выключенные в игре и так не играют
                 w.Json(StartJob("build", new Dictionary<string, object> {
                     { "game", st.gamePath }, { "fmm", st.fmmPath }, { "fingerprint", Find.Fingerprint(st.gamePath) },
-                    { "songs", songs }, { "choice", st.choice }, { "preset", st.Active.name }, { "muteVo", st.muteVo }, { "out", Path.Combine(Find.ModsDir(st.fmmPath), "HeatSoundtrack.fbmod") } }).View());
+                    { "songs", songs }, { "choice", st.choice }, { "preset", st.Active.name }, { "muteVo", st.muteVo },
+                    { "unite", st.unite || Find.FmmOld(st.fmmPath) }, { "lang", st.lang },   // 02.12: FMM 1.0.6.x (UNITE) — только замена треков игры, мод v5; язык окна — его озвучку в чужие слоты последней
+                    { "out", Path.Combine(Find.ModsDir(st.fmmPath), "HeatSoundtrack.fbmod") } }).View());
                 return;
             }
             case "/api/open":

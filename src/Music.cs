@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 
 // Папка Music рядом с exe — библиотека песен. Одна песня — одна папка с номером: Music\1\, Music\2\… (порядок в окне = номер).
 // В папке: звук + картинка (cover/folder/front, иначе первая) + song.json (исполнитель, название, GO, финиш — пишет программа;
@@ -15,6 +16,16 @@ static class Music
     // длина имен (Ваня 13.11: «запрещай длинные — в игре их все равно не видно»). У треков самой игры максимум: название 27, исполнитель 70.
     public const int MaxTitle = 40, MaxArtist = 60, MaxFile = 60;
     public static string Cut(string s, int max) { s = (s ?? "").Trim(); max = Math.Max(0, max); return s.Length > max ? s.Substring(0, max).TrimEnd() : s; }
+    // название / исполнитель (24.11, песочница 1.0.5: длинное имя файла резалось на 40 знаках посреди слова — «…з кирилице»):
+    // длиннее max — по последнему пробелу (если он не в первой половине), без хвоста « -», « (»; без пробелов (китайский…) — как Cut
+    public static string CutWords(string s, int max)
+    {
+        s = (s ?? "").Trim(); if (s.Length <= max) return s;
+        string c = s.Substring(0, max);
+        int sp = c.LastIndexOf(' ');
+        if (!char.IsWhiteSpace(s[max]) && sp >= max / 2) c = c.Substring(0, sp);
+        return c.TrimEnd(' ', '-', '\u2013', '\u2014', ',', '(', '[', '&', '/', ':', ';');
+    }
     const int MaxFiles = 500, MaxDepth = 4;
 
     // src — путь звука относительно Music (ключ песни), name — имя файла без расширения (если нет ни song.json, ни тегов),
@@ -179,6 +190,38 @@ static class Music
             return p;
         }
         catch (Exception e) { App.Log("cover in Music " + src + ": " + e.Message); return null; }
+    }
+
+    // 24.11 Ваня: удаление «повністю» — песня уходит и из Music. Своя папка песни (один звук, без подпапок, не сам Music) — вся папка;
+    // иначе — только звук и картинка с тем же именем. В Корзину (SHFileOperation FOF_ALLOWUNDO), не насовсем. Вернет, что ушло; null — нечего / не вышло
+    public static string RemoveSource(string src)
+    {
+        try
+        {
+            string f = FileFor(src); if (f == null || !File.Exists(f) || !Has(AudioExt, f)) return null;
+            string dir = Path.GetDirectoryName(f);
+            bool own = !string.Equals(dir.TrimEnd('\\'), Root, StringComparison.OrdinalIgnoreCase) && Files(dir).Count(x => Has(AudioExt, x)) == 1 && Directory.GetDirectories(dir).Length == 0;
+            var del = new List<string>();
+            if (own) del.Add(dir);
+            else
+            {
+                del.Add(f); string bn = Path.GetFileNameWithoutExtension(f);
+                del.AddRange(Files(dir).Where(x => Has(ImgExt, x) && string.Equals(Path.GetFileNameWithoutExtension(x), bn, StringComparison.OrdinalIgnoreCase)));
+            }
+            return Recycle(del) ? string.Join(" | ", del) : null;
+        }
+        catch (Exception e) { App.Log("remove from Music " + src + ": " + e.Message); return null; }
+    }
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct ShOp { public IntPtr hwnd; public uint wFunc; public string pFrom; public string pTo; public ushort fFlags; public bool fAnyOperationsAborted; public IntPtr hNameMappings; public string lpszProgressTitle; }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHFileOperation(ref ShOp op);
+    static bool Recycle(List<string> paths)
+    {
+        // FO_DELETE = 3; FOF_SILENT 0x4 | FOF_NOCONFIRMATION 0x10 | FOF_ALLOWUNDO 0x40 (в Корзину) | FOF_NOERRORUI 0x400
+        var op = new ShOp { wFunc = 3, pFrom = string.Join("\0", paths) + "\0\0", fFlags = 0x4 | 0x10 | 0x40 | 0x400 };
+        int rc = SHFileOperation(ref op);
+        if (rc != 0) App.Log("recycle rc " + rc + ": " + string.Join(" | ", paths));
+        return rc == 0 && !op.fAnyOperationsAborted && paths.All(p => !File.Exists(p) && !Directory.Exists(p));
     }
 
     // файл для окна: только звук и картинки внутри Music
