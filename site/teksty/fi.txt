@@ -39,7 +39,7 @@ f6 = Liitä linkki biisiin, soittolistaan tai albumiin — tai monta linkkiä, t
 need_h = Tarvitset
 n1 = **Windows 10 tai 11** — Microsoft Edge on valmiina, ikkuna käyttää sitä.
 n2 = **Need for Speed Heat** — Steam tai EA app.
-n3 = **Frosty Mod Manager**, HarGabtin versio — [julkaisut](fmm). Käynnistä se kerran ja valitse peli.
+n3 = **Frosty Mod Manager**, HarGabtin versio — [julkaisut](fmm). Käynnistä se kerran ja valitse peli. Pelaatko UNITEn kanssa? Myös virallinen **1.0.6.3** käy: ohjelma kytkee UNITE-tilan itse päälle.
 n4 = Pelin salausavain — **NFS Heat Frosty Key** [Nexus Modsissa](key): laita **NFSHEAT.key** Frosty Mod Managerin kansioon.
 
 # --- näin se toimii ---
@@ -51,13 +51,14 @@ s3yt = Tai **▶ YT MUSICISTA** → liitä linkki (biisi, soittolista, albumi), 
 s3ytsub = Musiikkivideon linkki — ohjelma ottaa saman biisin YT Musicista, ilman introa ja sketsejä. Ennen soittolistaa se näyttää, montako biisiä siinä on, montako sinulla jo on, ajan ja koon; jo olemassa olevat biisit ohitetaan. .txt-lista: Nimi,Esittäjä,Linkki; (latinalaisin kirjaimin) — ohjelma näyttää esimerkkitiedoston.
 s3sub = Biisit ovat ohjelman vieressä olevassa **Music**-kansiossa, jokaisella biisillä oma numeroitu kansio: Music\1\, Music\2\… Käsinkin onnistuu: uusi numeroitu kansio, jossa on biisin tiedosto ja kuva. Kansikuva on vain ohjelmaa varten — se ei mene peliin.
 s4 = **RAKENNA MODI**. Modi ilmestyy Frosty Mod Managerin listaan.
-s5 = Frosty Mod Managerissa: rastita **Heat Soundtrack**, kytke muut musiikkimodit pois, paina **Launch**.
+s5 = Frosty Mod Managerissa: rastita **Heat Soundtrack**, kytke muut musiikkimodit pois, paina **Launch**. UNITEn kanssa: pidä se päällä ja laita **Heat Soundtrack** sen alle.
 off_h = Vain offline.
 off = Modit ovat yksinpeliin. Ennen kuin menet Online-tilaan, käynnistä peli **ilman modeja**. Online-pelaaminen modien kanssa voi johtaa EA-tilisi sulkemiseen.
 ss = Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella, siksi SmartScreen varoittaa siitä. Klikkaa **Lisätietoja** → **Suorita silti**. Koodi on avointa — [GitHubissa](github) ja zipin ”source”-kansiossa.
 
 # --- muutokset: yksi rivi jokaiselle versiolle sajt.txt:n «versions»-rivistä ---
 log_h = Muutokset
+log 1.0.1 = Toimii virallisen Frosty 1.0.6.x:n ja UNITEn kanssa (UNITE-yhteensopiva-tila), intro käynnistäessä, ⚙ Asetukset, suodatin, Valitse + Toiminnot valituille, animaatiot päälle / pois, Poista kokonaan, selkeämmät virheet, yt-dlp 2026.11.23.
 log 1.0 = Ensimmäinen julkaisu: omat biisit uusina kappaleina viidessä paikassa, kisan lähtö dropilla GO:ssa, tallista lähtö, jokaisen biisin äänenvoimakkuus, Ei kertojaa, YouTube / YT Music ja Spotify, profiilit, 14 kieltä.
 
 # --- alaosa ---

@@ -1,4 +1,4 @@
-﻿HEAT SOUNDTRACK  v1.0
+﻿HEAT SOUNDTRACK  v1.0.1
 Need for Speed Heat oyununda kendi şarkıların — oyunun parçalarının yanında, yeni parçalar olarak.
 Kitivski + Claude tarafından yapılmış ücretsiz bir hayran aracı. Electronic Arts veya Ghost Games ile bağlantılı DEĞİLDİR.
 
@@ -6,6 +6,21 @@ Kitivski + Claude tarafından yapılmış ücretsiz bir hayran aracı. Electroni
 Çeviriler yapay zekâ ile yapıldı (Claude).
 
 =====================================================================
+1.0.1'DEKİ YENİLİKLER
+  - "UNITE uyumlu" modu: UNITE Heat'in çalıştığı resmi Frosty Mod Manager 1.0.6.x ile çalışır —
+    aşağıdaki "UNITE VE RESMİ FROSTY 1.0.6.x" bölümüne bak.
+  - Açılışta intro; sağ üstte "Ayarlar": dil, animasyonlar, intro, klasörler, tarayıcı, yardım, emeği geçenler.
+  - Listenin üstünde panel: arama, sıra, sanatçı, filtre, görünüm. Birkaç şarkıyı "Seç" →
+    "Seçilenlerle işlemler": nerede çalar, her yerde aç / kapat, hepsine birden "Ses ve geçişler…", sil.
+  - "Animasyonlar: açık / kapalı". "Sil" ya da "Tamamen sil" (Geri Dönüşüm Kutusu'na).
+    Kaydedilmemiş bir şarkıyla kapatırken program sorar.
+  - Düzeltildi: şarkı adındaki emoji artık modu bozmuyor; silinen YouTube şarkısı yeniden indirilebiliyor;
+    hata yerine anlaşılır pencereler (20 dakikadan uzun şarkı, bozuk Frosty anahtarı, salt okunur klasör,
+    YouTube kanal bağlantısı, Spotify bağlantısı, internet yok).
+  - yt-dlp 2026.11.23. Gato Informático ve MtheAX'e teşekkürler.
+  1.0'dan güncelleme: 1.0.1'i yeni bir klasöre çıkar, eski klasörden "data" ve "Music" klasörlerini kopyala,
+  MOD OLUŞTUR'a bir kez daha bas.
+
 NE YAPAR
   - Oyunun parçalarını aç/kapat: garaj, gündüz şehir, gece şehir, gündüz yarışları, gece yarışları.
   - Kendi şarkılarını (mp3, flac, wav, ogg, m4a) YENİ parçalar olarak ekle ve her birinin nerede çalacağını işaretle.
@@ -48,6 +63,19 @@ NASIL KULLANILIR
      Kapak sadece program içindir — moda ve oyuna girmez (Heat'te şarkı kapakları yok).
   5. MOD OLUŞTUR. Mod, Frosty Mod Manager'ın listesinde görünür.
   6. Frosty Mod Manager'da: "Heat Soundtrack" modunu işaretle, diğer müzik modlarını kapat, Launch'a bas.
+
+UNITE VE RESMİ FROSTY 1.0.6.x
+  UNITE Heat, resmi Frosty Mod Manager 1.0.6.x üzerinde çalışır. Bu sürüm Heat'e yeni şarkı ekleyemez,
+  bu yüzden onunla program "UNITE uyumlu" modunu kendisi açar ve modu farklı oluşturur:
+  - her şarkın oyunun bir parçasının yerini alır — kaç tane kaldığını anahtarın altındaki sayaç gösterir;
+  - şarkıların sesi, diğer dillerdeki sürüş konuşmalarının yerine konur —
+    bu diller sürüşte susar (İngilizce susmaz);
+  - UNITE, Frosty'nin Mods klasöründeyse müzik listeleri onun üzerine kurulur:
+    UNITE'ın parça adları ve eklediği şarkılar kalır.
+  Steam'deki Heat: Frosty 1.0.6.3 kullan — 1.0.6.2 oyunun Steam sürümünü başlatamıyor.
+  Frosty Mod Manager'da "Heat Soundtrack"i UNITE'ın ALTINA koy ("List" modu, varsayılan;
+  "Priority" modunda — üstüne). UNITE açık kalsın.
+  UNITE olmadan HarGabt'ın sürümü daha iyi: şarkılar oyunun parçalarının yerine değil, yanına eklenir.
 
 SADECE ÇEVRİMDIŞI
   Modlar tek oyunculu oyun içindir. Online'a girmeden önce oyunu modsuz başlat.

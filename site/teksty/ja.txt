@@ -40,7 +40,7 @@ f6 = 曲・プレイリスト・アルバムのリンク、複数のリンク、
 need_h = 必要なもの
 n1 = **Windows 10 または 11** — Microsoft Edge が標準で入っていて、ウィンドウの表示に使います。
 n2 = **Need for Speed Heat** — Steam または EA app。
-n3 = **Frosty Mod Manager**（HarGabt 版） — [リリース](fmm)。一度起動して、ゲームを選んでおいてください。
+n3 = **Frosty Mod Manager**（HarGabt 版） — [リリース](fmm)。一度起動して、ゲームを選んでおいてください。UNITE で遊ぶなら公式 **1.0.6.3** でも OK：プログラムが UNITE モードを自動でオンにします。
 n4 = ゲームの暗号化キー — [Nexus Mods](key) の **NFS Heat Frosty Key**：**NFSHEAT.key** を Frosty Mod Manager のフォルダーに入れます。
 
 # --- how to use ---
@@ -52,13 +52,14 @@ s3yt = または **▶ YT Music から** → リンクを貼り付け（曲、�
 s3ytsub = MV のリンクなら、YT Music の同じ曲をイントロや寸劇なしで取得します。プレイリストの前に、曲数・すでにある曲・時間・容量を表示し、すでにある曲はスキップします。.txt リスト：タイトル,アーティスト,リンク;（ラテン文字で）— サンプルファイルはプログラム内にあります。
 s3sub = 曲はプログラムの隣の **Music** フォルダーに、1 曲ずつ番号付きフォルダーで入っています：Music\1\、Music\2\… 手動でも OK：番号付きの新しいフォルダーに曲ファイルと画像を入れるだけ。ジャケットはこのプログラム内だけのもので、ゲームには入りません。
 s4 = **MOD を作成**。MOD が Frosty Mod Manager のリストに表示されます。
-s5 = Frosty Mod Manager で **Heat Soundtrack** にチェック、ほかの音楽 MOD はオフにして **Launch**。
+s5 = Frosty Mod Manager で **Heat Soundtrack** にチェック、ほかの音楽 MOD はオフにして **Launch**。UNITE を使うときは UNITE をオンのまま、**Heat Soundtrack** をその下に置きます。
 off_h = オフライン専用。
 off = MOD はシングルプレイ用です。オンラインで遊ぶ前に、**MOD なし**でゲームを起動してください。MOD を入れたままオンラインで遊ぶと、EA アカウントが BAN される可能性があります。
 ss = 有料の証明書で署名していないため、SmartScreen が警告を出します。**詳細情報** → **実行** をクリックしてください。コードは公開しています — [GitHub](github) と zip 内の「source」フォルダーにあります。
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = 更新履歴
+log 1.0.1 = 公式 Frosty 1.0.6.x と UNITE に対応（「UNITE 互換」モード）、起動時のイントロ、⚙ 設定、フィルター、選択 + 選択した曲の操作、アニメーションのオン / オフ、完全に削除、わかりやすいエラー、yt-dlp 2026.11.23。
 log 1.0 = 最初のリリース：自分の曲を新しいトラックとして 5 つの場所に、GO でドロップするレーススタート、ガレージから出発、曲ごとの音量、ナレーションなし、YouTube / YT Music と Spotify、プロファイル、14 言語。
 
 # --- bottom ---

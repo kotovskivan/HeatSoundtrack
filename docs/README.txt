@@ -1,4 +1,4 @@
-﻿HEAT SOUNDTRACK  v1.0
+﻿HEAT SOUNDTRACK  v1.0.1
 Your own songs in Need for Speed Heat — as new tracks next to the game's ones.
 Free fan-made tool by Kitivski + Claude. NOT affiliated with Electronic Arts or Ghost Games.
 
@@ -9,6 +9,21 @@ Other languages — folder "README":
 Translations made with AI (Claude).
 
 =====================================================================
+WHAT'S NEW IN 1.0.1
+  - "UNITE compatible" mode: works with the official Frosty Mod Manager 1.0.6.x,
+    the one UNITE Heat runs on — see "UNITE AND OFFICIAL FROSTY 1.0.6.x" below.
+  - Intro on start; "Settings" at the top right: language, animations, intro, folders, browser, help, credits.
+  - A panel above the list: search, order, artist, filter, view. "Select" several songs →
+    "Actions with selected": where it plays, on / off everywhere, "Volume & fades…" for all at once, delete.
+  - "Animations: on / off". "Delete" or "Delete completely" (to the Recycle Bin).
+    The program asks before you close it with an unsaved song.
+  - Fixed: an emoji in a song title no longer breaks the build; a deleted YouTube song can be downloaded again;
+    clear windows instead of errors (a song over 20 min, a broken Frosty key, a read-only folder,
+    a YouTube channel link, a Spotify link, no internet).
+  - yt-dlp 2026.11.23. Thanks to Gato Informático and MtheAX.
+  Updating from 1.0: unpack 1.0.1 into a new folder, copy the "data" and "Music" folders
+  from the old one, press BUILD MOD once more.
+
 WHAT IT DOES
   - Turn game tracks on/off: garage, city by day, city at night, races by day, races at night.
   - Add your own songs (mp3, flac, wav, ogg, m4a) as NEW tracks and tick where each one plays.
@@ -51,6 +66,19 @@ HOW TO USE
      The cover is only for this program — it doesn't go into the mod or the game (Heat has no track covers).
   5. BUILD MOD. The mod appears in Frosty Mod Manager's list.
   6. In Frosty Mod Manager: tick "Heat Soundtrack", turn off other music mods, press Launch.
+
+UNITE AND OFFICIAL FROSTY 1.0.6.x
+  UNITE Heat runs on the official Frosty Mod Manager 1.0.6.x. That version can't add new songs to Heat,
+  so with it the program turns on "UNITE compatible" by itself and builds the mod differently:
+  - each of your songs takes the place of a game track — the counter under the switch shows how many are left;
+  - the songs' sound is stored in place of in-drive chatter lines in other languages —
+    those languages go quiet while driving (English stays);
+  - if UNITE is in Frosty's Mods folder, the music lists are built on top of it:
+    UNITE's track names and the songs it adds stay.
+  Heat from Steam: take Frosty 1.0.6.3 — 1.0.6.2 can't start the Steam version of the game.
+  In Frosty Mod Manager put "Heat Soundtrack" BELOW UNITE ("List" mode, the default;
+  in "Priority" mode — above it). Leave UNITE on.
+  Without UNITE, HarGabt's version is better: songs are added next to the game's tracks, not instead of them.
 
 OFFLINE ONLY
   Mods are for the single-player game. Before you go Online, start the game without mods.

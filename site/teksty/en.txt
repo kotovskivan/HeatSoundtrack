@@ -40,7 +40,7 @@ f6 = Paste a link to a song, a playlist or an album — or many links, or a .txt
 need_h = What you need
 n1 = **Windows 10 or 11** — Microsoft Edge is built in, the window uses it.
 n2 = **Need for Speed Heat** — Steam or EA app.
-n3 = **Frosty Mod Manager**, HarGabt's version — [releases](fmm). Start it once and pick the game.
+n3 = **Frosty Mod Manager**, HarGabt's version — [releases](fmm). Start it once and pick the game. Playing with UNITE? The official **1.0.6.3** works too: the program turns on its UNITE mode by itself.
 n4 = The game's encryption key — **NFS Heat Frosty Key** on [Nexus Mods](key): put **NFSHEAT.key** into the Frosty Mod Manager folder.
 
 # --- how to use ---
@@ -52,13 +52,14 @@ s3yt = Or **▶ FROM YT MUSIC** → paste a link (song, playlist, album), many l
 s3ytsub = A music video link — the program takes the same song from YT Music, without the intro and skits. Before a playlist it shows how many songs, how many you already have, the time and the size; songs you already have are skipped. .txt list: Title,Artist,Link; (Latin letters) — the program shows an example file.
 s3sub = Songs live in the **Music** folder next to the program, one numbered folder per song: Music\1\, Music\2\… By hand works too: a new numbered folder with the song file and a picture. The cover is only for the program — it doesn't go into the game.
 s4 = **BUILD MOD**. The mod appears in Frosty Mod Manager's list.
-s5 = In Frosty Mod Manager: tick **Heat Soundtrack**, turn off other music mods, press **Launch**.
+s5 = In Frosty Mod Manager: tick **Heat Soundtrack**, turn off other music mods, press **Launch**. With UNITE: keep it on and put **Heat Soundtrack** below it.
 off_h = Offline only.
 off = Mods are for the single-player game. Before you go Online, start the game **without mods**. Playing Online with mods can get your EA account banned.
 ss = The program is not signed with a paid certificate, so SmartScreen warns about it. Click **More info** → **Run anyway**. The code is open — on [GitHub](github) and in the “source” folder of the zip.
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = What's new
+log 1.0.1 = Works with the official Frosty 1.0.6.x and UNITE ("UNITE compatible" mode), intro on start, ⚙ Settings, filter, Select + Actions with selected, Animations on / off, Delete completely, clearer errors, yt-dlp 2026.11.23.
 log 1.0 = First release: your songs as new tracks in five places, race start on GO, garage exit, volume of each song, Mute narrator, YouTube / YT Music and Spotify, profiles, 14 languages.
 
 # --- bottom ---

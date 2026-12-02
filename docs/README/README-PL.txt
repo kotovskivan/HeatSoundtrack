@@ -1,4 +1,4 @@
-﻿HEAT SOUNDTRACK  v1.0
+﻿HEAT SOUNDTRACK  v1.0.1
 Twoje piosenki w Need for Speed Heat — jako nowe utwory obok utworów gry.
 Darmowe narzędzie fanowskie od Kitivski + Claude. NIE jest powiązane z Electronic Arts ani Ghost Games.
 
@@ -6,6 +6,21 @@ English — README.txt obok programu.
 Tłumaczenia wykonane przez AI (Claude).
 
 =====================================================================
+NOWOŚCI W 1.0.1
+  - Tryb "Zgodne z UNITE": działa z oficjalnym Frosty Mod Manager 1.0.6.x,
+    na którym działa UNITE Heat — zobacz "UNITE I OFICJALNY FROSTY 1.0.6.x" niżej.
+  - Intro przy starcie; "Ustawienia" w prawym górnym rogu: język, animacje, intro, foldery, przeglądarka, pomoc, podziękowania.
+  - Panel nad listą: szukaj, kolejność, wykonawca, filtr, widok. "Zaznacz" kilka piosenek →
+    "Działania z zaznaczonymi": gdzie gra, włącz / wyłącz wszędzie, "Głośność i przejścia…" dla wszystkich naraz, usuń.
+  - "Animacje: wł. / wył.". "Usuń" albo "Usuń całkowicie" (do Kosza).
+    Program pyta, gdy zamykasz go z niezapisaną piosenką.
+  - Naprawione: emoji w tytule piosenki już nie psuje budowania moda; usuniętą piosenkę z YouTube można pobrać ponownie;
+    jasne okna zamiast błędów (piosenka dłuższa niż 20 min, zepsuty klucz Frosty, folder tylko do odczytu,
+    link do kanału YouTube, link Spotify, brak internetu).
+  - yt-dlp 2026.11.23. Dziękujemy Gato Informático i MtheAX.
+  Aktualizacja z 1.0: rozpakuj 1.0.1 do nowego folderu, skopiuj ze starego foldery "data" i "Music",
+  naciśnij jeszcze raz ZBUDUJ MODA.
+
 CO ROBI
   - Włącza/wyłącza utwory gry: garaż, miasto w dzień, miasto w nocy, wyścigi w dzień, wyścigi w nocy.
   - Dodaje twoje piosenki (mp3, flac, wav, ogg, m4a) jako NOWE utwory — zaznaczasz, gdzie każda gra.
@@ -48,6 +63,19 @@ JAK UŻYWAĆ
      Okładka jest tylko dla programu — nie trafia do moda ani do gry (Heat nie ma okładek utworów).
   5. ZBUDUJ MODA. Mod pojawi się na liście we Frosty Mod Manager.
   6. We Frosty Mod Manager: zaznacz "Heat Soundtrack", wyłącz inne mody muzyczne, naciśnij Launch.
+
+UNITE I OFICJALNY FROSTY 1.0.6.x
+  UNITE Heat działa na oficjalnym Frosty Mod Manager 1.0.6.x. Ta wersja nie umie dodawać nowych piosenek do Heat,
+  więc z nią program sam włącza "Zgodne z UNITE" i buduje moda inaczej:
+  - każda twoja piosenka zajmuje miejsce utworu gry — ile jeszcze można, pokazuje licznik pod przełącznikiem;
+  - dźwięk piosenek leży w miejscu kwestii z jazdy w innych językach —
+    te języki milkną w trakcie jazdy (angielski nie);
+  - jeśli UNITE leży w folderze Mods Frosty, listy muzyki są budowane na nim:
+    nazwy utworów i piosenki dodane przez UNITE zostają.
+  Heat ze Steam: weź Frosty 1.0.6.3 — 1.0.6.2 nie uruchamia wersji gry ze Steam.
+  We Frosty Mod Manager ustaw "Heat Soundtrack" PONIŻEJ UNITE (tryb "List", domyślny;
+  w trybie "Priority" — powyżej). UNITE zostaw włączony.
+  Bez UNITE lepsza jest wersja HarGabt: piosenki dochodzą do utworów gry, zamiast je zastępować.
 
 TYLKO OFFLINE
   Mody są do gry dla jednego gracza. Zanim wejdziesz do gry Online, uruchom grę bez modów.

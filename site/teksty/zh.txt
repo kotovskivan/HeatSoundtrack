@@ -40,7 +40,7 @@ f6 = 粘贴单曲、播放列表或专辑链接，也可以一次多个链接或
 need_h = 需要准备
 n1 = **Windows 10 或 11** —— 系统自带 Microsoft Edge，程序窗口要用到它。
 n2 = **Need for Speed Heat** —— Steam 或 EA app。
-n3 = **Frosty Mod Manager**，HarGabt 的版本 —— [发布页](fmm)。先运行一次并选择游戏。
+n3 = **Frosty Mod Manager**，HarGabt 的版本 —— [发布页](fmm)。先运行一次并选择游戏。用 UNITE 玩？官方 **1.0.6.3** 也可以：程序会自动打开 UNITE 模式。
 n4 = 游戏的加密密钥 —— [Nexus Mods](key) 上的 **NFS Heat Frosty Key**：把 **NFSHEAT.key** 放进 Frosty Mod Manager 文件夹。
 
 # --- how to use ---
@@ -52,13 +52,14 @@ s3yt = 或者 **▶ 从 YT Music 导入** → 粘贴链接（单曲、播放列�
 s3ytsub = MV 链接会从 YT Music 取同一首歌，没有片头和小剧情。导入播放列表前会显示歌曲数、已有数量、所需时间和空间；已有的歌曲会跳过。.txt 列表：标题,艺术家,链接;（用拉丁字母）—— 程序里有示例文件。
 s3sub = 歌曲放在程序旁边的 **Music** 文件夹里，每首一个编号文件夹：Music\1\、Music\2\… 也可以手动：新建一个编号文件夹，放入歌曲文件和一张图片。封面只在本程序中显示，不会进入游戏。
 s4 = **生成模组**。模组会出现在 Frosty Mod Manager 的列表里。
-s5 = 在 Frosty Mod Manager 中勾选 **Heat Soundtrack**，关闭其他音乐模组，点击 **Launch**。
+s5 = 在 Frosty Mod Manager 中勾选 **Heat Soundtrack**，关闭其他音乐模组，点击 **Launch**。有 UNITE 时：保持开启，把 **Heat Soundtrack** 放在它下面。
 off_h = 仅限离线。
 off = 模组只用于单人游戏。玩 Online 前，请**不带模组**启动游戏。带模组玩 Online 可能导致 EA 账号被封。
 ss = 程序没有付费证书签名，所以 SmartScreen 会发出警告。点击 **更多信息** → **仍要运行**。代码是开源的 —— 在 [GitHub](github) 和 zip 中的 “source” 文件夹里。
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = 更新内容
+log 1.0.1 = 支持官方 Frosty 1.0.6.x 和 UNITE（“兼容 UNITE”模式）、启动片头、⚙ 设置、筛选、选择 + 对选中项操作、动画开 / 关、彻底删除、更清楚的错误提示、yt-dlp 2026.11.23。
 log 1.0 = 首次发布：自己的歌作为新曲目用于五个场景、GO 时起 Drop 的比赛起步、驶出车库、每首歌的音量、关闭旁白、YouTube / YT Music 和 Spotify、配置、14 种语言。
 
 # --- bottom ---

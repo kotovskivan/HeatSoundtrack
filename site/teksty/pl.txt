@@ -40,7 +40,7 @@ f6 = Wklej link do piosenki, playlisty albo albumu — albo wiele linków, albo 
 need_h = Czego potrzebujesz
 n1 = **Windows 10 lub 11** — Microsoft Edge jest wbudowany, okno z niego korzysta.
 n2 = **Need for Speed Heat** — Steam lub EA app.
-n3 = **Frosty Mod Manager** w wersji HarGabt — [wydania](fmm). Uruchom go raz i wybierz grę.
+n3 = **Frosty Mod Manager** w wersji HarGabt — [wydania](fmm). Uruchom go raz i wybierz grę. Grasz z UNITE? Pasuje też oficjalny **1.0.6.3**: program sam włączy tryb UNITE.
 n4 = Klucz szyfrowania gry — **NFS Heat Frosty Key** na [Nexus Mods](key): wrzuć **NFSHEAT.key** do folderu Frosty Mod Manager.
 
 # --- how to use ---
@@ -52,13 +52,14 @@ s3yt = Albo **▶ Z YT MUSIC** → wklej link (piosenka, playlista, album), wiel
 s3ytsub = Link do teledysku — program weźmie tę samą piosenkę z YT Music, bez intra i scenek. Przed playlistą pokaże, ile piosenek, ile już masz, ile czasu i miejsca; te, które już są, pominie. Lista .txt: Tytuł,Wykonawca,Link; (alfabetem łacińskim) — przykładowy plik jest w programie.
 s3sub = Piosenki leżą w folderze **Music** obok programu, każda w folderze z numerem: Music\1\, Music\2\… Można też ręcznie: nowy folder z numerem, w nim plik piosenki i obrazek. Okładka jest tylko dla programu — do gry nie trafia.
 s4 = **ZBUDUJ MODA**. Mod pojawi się na liście we Frosty Mod Manager.
-s5 = We Frosty Mod Manager zaznacz **Heat Soundtrack**, wyłącz inne mody muzyczne, **Launch**.
+s5 = We Frosty Mod Manager zaznacz **Heat Soundtrack**, wyłącz inne mody muzyczne, **Launch**. Z UNITE: zostaw go włączonego, a **Heat Soundtrack** ustaw poniżej.
 off_h = Tylko offline.
 off = Mody są do gry jednoosobowej. Przed grą Online uruchom grę **bez modów**. Gra Online z modami grozi banem konta EA.
 ss = Program nie jest podpisany płatnym certyfikatem, więc SmartScreen ostrzega. Kliknij **Więcej informacji** → **Uruchom mimo to**. Kod jest otwarty — na [GitHub](github) i w folderze „source” w zipie.
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Co nowego
+log 1.0.1 = Działa z oficjalnym Frosty 1.0.6.x i UNITE (tryb Zgodne z UNITE), intro przy starcie, ⚙ Ustawienia, filtr, Zaznacz + Działania z zaznaczonymi, Animacje wł. / wył., Usuń całkowicie, jaśniejsze błędy, yt-dlp 2026.11.23.
 log 1.0 = Pierwsze wydanie: twoje piosenki jako nowe utwory w pięciu miejscach, start wyścigu z dropem na GO, wyjazd z garażu, głośność każdej piosenki, Bez narratora, YouTube / YT Music i Spotify, profile, 14 języków.
 
 # --- bottom ---

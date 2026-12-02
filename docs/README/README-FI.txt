@@ -1,4 +1,4 @@
-﻿HEAT SOUNDTRACK  v1.0
+﻿HEAT SOUNDTRACK  v1.0.1
 Omat biisisi Need for Speed Heatiin — uusina kappaleina pelin omien rinnalle.
 Ilmainen fanityökalu, tekijät Kitivski + Claude. EI yhteydessä Electronic Artsiin tai Ghost Gamesiin.
 
@@ -6,6 +6,21 @@ English — README.txt ohjelman vieressä.
 Käännökset tehty tekoälyllä (Claude).
 
 =====================================================================
+UUTTA VERSIOSSA 1.0.1
+  - "UNITE-yhteensopiva"-tila: toimii virallisen Frosty Mod Manager 1.0.6.x:n kanssa,
+    jolla UNITE Heat toimii — katso "UNITE JA VIRALLINEN FROSTY 1.0.6.x" alempana.
+  - Intro käynnistäessä; "Asetukset" oikeassa yläkulmassa: kieli, animaatiot, intro, kansiot, selain, ohje, kiitokset.
+  - Paneeli listan yläpuolella: haku, järjestys, esittäjä, suodatin, näkymä. "Valitse" useita biisejä →
+    "Toiminnot valituille": missä soi, päälle / pois kaikkialla, "Äänenvoimakkuus ja häivytykset…" kaikille kerralla, poista.
+  - "Animaatiot: päällä / pois". "Poista" tai "Poista kokonaan" (roskakoriin).
+    Ohjelma kysyy, jos suljet sen tallentamattoman biisin kanssa.
+  - Korjattu: emoji biisin nimessä ei enää kaada modin rakentamista; poistetun YouTube-biisin voi ladata uudelleen;
+    selkeät ikkunat virheiden sijaan (yli 20 min biisi, rikkinäinen Frosty-avain, vain luku -kansio,
+    YouTube-kanavan linkki, Spotify-linkki, ei nettiä).
+  - yt-dlp 2026.11.23. Kiitos Gato Informático ja MtheAX.
+  Päivitys versiosta 1.0: pura 1.0.1 uuteen kansioon, kopioi vanhasta kansiot "data" ja "Music",
+  paina RAKENNA MODI vielä kerran.
+
 MITÄ SE TEKEE
   - Pelin kappaleet päälle/pois: talli, kaupunki päivällä, kaupunki yöllä, kisat päivällä, kisat yöllä.
   - Omat biisit (mp3, flac, wav, ogg, m4a) UUSINA kappaleina — rastita, missä kukin soi.
@@ -49,6 +64,19 @@ NÄIN KÄYTÄT
      Kansikuva on vain ohjelmaa varten — se ei mene modiin eikä peliin (Heatissa kappaleilla ei ole kansikuvia).
   5. RAKENNA MODI. Modi ilmestyy Frosty Mod Managerin listaan.
   6. Frosty Mod Managerissa: rastita "Heat Soundtrack", kytke muut musiikkimodit pois, paina Launch.
+
+UNITE JA VIRALLINEN FROSTY 1.0.6.x
+  UNITE Heat toimii virallisella Frosty Mod Manager 1.0.6.x:llä. Se versio ei osaa lisätä Heatiin uusia biisejä,
+  joten sen kanssa ohjelma kytkee "UNITE-yhteensopiva"-tilan itse päälle ja rakentaa modin toisin:
+  - jokainen biisisi vie yhden pelin kappaleen paikan — montako vielä mahtuu, näkyy kytkimen alla olevasta laskurista;
+  - biisien ääni on muiden kielten ajonaikaisten repliikkien paikalla —
+    ne kielet ovat ajaessa hiljaa (englanti ei);
+  - jos UNITE on Frostyn Mods-kansiossa, musiikkilistat rakennetaan sen päälle:
+    UNITEn kappaleiden nimet ja sen lisäämät biisit säilyvät.
+  Steamin Heat: käytä Frosty 1.0.6.3:a — 1.0.6.2 ei käynnistä pelin Steam-versiota.
+  Laita Frosty Mod Managerissa "Heat Soundtrack" UNITEn ALLE ("List"-tila, oletus;
+  "Priority"-tilassa — yläpuolelle). Pidä UNITE päällä.
+  Ilman UNITEa HarGabtin versio on parempi: biisit tulevat pelin kappaleiden rinnalle eivätkä niiden tilalle.
 
 VAIN OFFLINE
   Modit ovat yksinpeliin. Ennen kuin menet Online-tilaan, käynnistä peli ilman modeja.

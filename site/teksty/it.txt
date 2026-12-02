@@ -40,7 +40,7 @@ f6 = Incolla il link di una canzone, playlist o album — o tanti link, o una li
 need_h = Cosa ti serve
 n1 = **Windows 10 o 11** — Microsoft Edge è integrato, la finestra lo usa.
 n2 = **Need for Speed Heat** — Steam o EA app.
-n3 = **Frosty Mod Manager**, la versione di HarGabt — [release](fmm). Avvialo una volta e scegli il gioco.
+n3 = **Frosty Mod Manager**, la versione di HarGabt — [release](fmm). Avvialo una volta e scegli il gioco. Giochi con UNITE? Va bene anche il **1.0.6.3** ufficiale: il programma attiva da solo la sua modalità UNITE.
 n4 = La chiave di crittografia del gioco — **NFS Heat Frosty Key** su [Nexus Mods](key): metti **NFSHEAT.key** nella cartella di Frosty Mod Manager.
 
 # --- how to use ---
@@ -52,13 +52,14 @@ s3yt = Oppure **▶ DA YT MUSIC** → incolla un link (canzone, playlist, album)
 s3ytsub = Link di un videoclip — il programma prende la stessa canzone da YT Music, senza intro e scenette. Prima di una playlist mostra quante canzoni, quante ne hai già, il tempo e lo spazio; quelle che hai già vengono saltate. Lista .txt: Titolo,Artista,Link; (lettere latine) — il programma mostra un file di esempio.
 s3sub = Le canzoni stanno nella cartella **Music** accanto al programma, ognuna in una cartella numerata: Music\1\, Music\2\… Si può anche a mano: una nuova cartella numerata con il file della canzone e un'immagine. La copertina serve solo al programma: nel gioco non finisce.
 s4 = **CREA MOD**. Il mod compare nella lista di Frosty Mod Manager.
-s5 = In Frosty Mod Manager: spunta **Heat Soundtrack**, disattiva gli altri mod musicali, **Launch**.
+s5 = In Frosty Mod Manager: spunta **Heat Soundtrack**, disattiva gli altri mod musicali, **Launch**. Con UNITE: lascialo attivo e metti **Heat Soundtrack** sotto.
 off_h = Solo offline.
 off = I mod sono per il gioco in singolo. Prima di giocare Online, avvia il gioco **senza mod**. Giocare Online con i mod può costare il ban dell'account EA.
 ss = Il programma non è firmato con un certificato a pagamento, quindi SmartScreen avvisa. Clicca **Ulteriori informazioni** → **Esegui comunque**. Il codice è aperto — su [GitHub](github) e nella cartella «source» dello zip.
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Novità
+log 1.0.1 = Funziona con il Frosty 1.0.6.x ufficiale e UNITE (modalità Compatibile con UNITE), intro all'avvio, ⚙ Impostazioni, filtro, Seleziona + Azioni sulle selezionate, Animazioni on / off, Elimina del tutto, errori più chiari, yt-dlp 2026.11.23.
 log 1.0 = Prima versione: le tue canzoni come nuovi brani in cinque luoghi, partenza con il drop sul GO, uscita dal garage, volume di ogni canzone, Senza narratore, YouTube / YT Music e Spotify, profili, 14 lingue.
 
 # --- bottom ---

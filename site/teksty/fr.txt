@@ -40,7 +40,7 @@ f6 = Colle le lien d'une chanson, d'une playlist ou d'un album — ou plusieurs 
 need_h = Ce qu'il te faut
 n1 = **Windows 10 ou 11** — Microsoft Edge est intégré, la fenêtre l'utilise.
 n2 = **Need for Speed Heat** — Steam ou EA app.
-n3 = **Frosty Mod Manager**, la version de HarGabt — [versions](fmm). Lance-le une fois et choisis le jeu.
+n3 = **Frosty Mod Manager**, la version de HarGabt — [versions](fmm). Lance-le une fois et choisis le jeu. Tu joues avec UNITE ? Le **1.0.6.3** officiel marche aussi : le programme active son mode UNITE tout seul.
 n4 = La clé de chiffrement du jeu — **NFS Heat Frosty Key** sur [Nexus Mods](key) : mets **NFSHEAT.key** dans le dossier de Frosty Mod Manager.
 
 # --- how to use ---
@@ -52,13 +52,14 @@ s3yt = Ou **▶ DEPUIS YT MUSIC** → colle un lien (chanson, playlist, album), 
 s3ytsub = Lien de clip — le programme prend la même chanson sur YT Music, sans intro ni saynètes. Avant une playlist, il montre combien de chansons, combien tu en as déjà, le temps et la place ; celles que tu as déjà sont sautées. Liste .txt : Titre,Artiste,Lien; (lettres latines) — le programme montre un fichier d'exemple.
 s3sub = Les chansons sont dans le dossier **Music** à côté du programme, chacune dans un dossier numéroté : Music\1\, Music\2\… À la main aussi : un nouveau dossier numéroté avec le fichier de la chanson et une image. La pochette sert seulement au programme : elle ne va pas dans le jeu.
 s4 = **CRÉER LE MOD**. Le mod apparaît dans la liste de Frosty Mod Manager.
-s5 = Dans Frosty Mod Manager : coche **Heat Soundtrack**, désactive les autres mods de musique, **Launch**.
+s5 = Dans Frosty Mod Manager : coche **Heat Soundtrack**, désactive les autres mods de musique, **Launch**. Avec UNITE : laisse-le activé et mets **Heat Soundtrack** en dessous.
 off_h = Hors ligne uniquement.
 off = Les mods sont pour le jeu en solo. Avant de jouer en ligne, lance le jeu **sans mods**. Jouer en ligne avec des mods peut faire bannir ton compte EA.
 ss = Le programme n'est pas signé avec un certificat payant, donc SmartScreen affiche un avertissement. Clique sur **Informations complémentaires** → **Exécuter quand même**. Le code est ouvert — sur [GitHub](github) et dans le dossier « source » du zip.
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Nouveautés
+log 1.0.1 = Marche avec le Frosty 1.0.6.x officiel et UNITE (mode Compatible UNITE), intro au démarrage, ⚙ Réglages, filtre, Sélectionner + Actions sur la sélection, Animations oui / non, Supprimer tout, erreurs plus claires, yt-dlp 2026.11.23.
 log 1.0 = Première version : tes chansons comme nouveaux titres à cinq endroits, départ avec le drop sur le GO, sortie du garage, volume de chaque chanson, Sans narrateur, YouTube / YT Music et Spotify, profils, 14 langues.
 
 # --- bottom ---

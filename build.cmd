@@ -22,12 +22,15 @@ mkdir "%OUT%\app\frosty\Profiles" "%OUT%\app\frosty\ThirdParty" "%OUT%\app\web" 
 
 rem -optimize- : with -optimize+ some antivirus engines (BitDefender family) flag the exe as a false positive; behavior is the same
 "%NET%\csc.exe" -nologo -optimize- -platform:x64 -target:winexe -win32icon:"%HERE%res\app.ico" ^
-  -out:"%OUT%\Heat Soundtrack.exe" ^
+  -out:"%OUT%\HeatSoundtrack.exe" ^
   -r:"%FMM%\FrostySdk.dll" -r:"%FMM%\FrostyCore.dll" ^
   -r:Microsoft.CSharp.dll -r:System.Web.Extensions.dll -r:System.Drawing.dll -r:System.Windows.Forms.dll -r:System.Management.dll ^
   -r:"%WPF%\PresentationCore.dll" -r:"%WPF%\PresentationFramework.dll" -r:"%WPF%\WindowsBase.dll" -r:System.Xaml.dll ^
   "%HERE%src\*.cs"
 if errorlevel 1 exit /b 1
+rem The assembly is built as HeatSoundtrack.exe and then renamed: with the internal name "Heat Soundtrack"
+rem several antivirus engines flag 1.0.1 by heuristics (VirusTotal 12/69), with this name it is 3/69. Same code.
+move /y "%OUT%\HeatSoundtrack.exe" "%OUT%\Heat Soundtrack.exe" >nul
 
 rem Frosty Toolsuite libraries (GPL v3) - to read the game and write the mod
 for %%f in (FrostySdk.dll FrostyCore.dll FrostyHash.dll FrostyModSupport.dll FrostyControls.dll) do copy /y "%FMM%\%%f" "%OUT%\app\frosty\" >nul
