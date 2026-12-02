@@ -28,7 +28,14 @@ vgm = https://github.com/vgmstream/vgmstream
 unbound = https://kotovskivan.github.io/UnboundSoundtrack/
 hp = https://kotovskivan.github.io/HotPursuitSoundtrack/
 # 18.11 (Ваня): плитки под кнопками, как у Unbound — пусто = плитки нет; вставил ссылку -> opublikovat.cmd, плитка появится
-guide =
+# 02.12: Steam-гайд на языке страницы (guide_<яз>), нет своего — EN (как у Unbound); ID сверены по заголовкам в Steam
+guide = https://steamcommunity.com/sharedfiles/filedetails/?id=3843273992
+guide_uk = https://steamcommunity.com/sharedfiles/filedetails/?id=3843287093
+guide_ru = https://steamcommunity.com/sharedfiles/filedetails/?id=3843289747
+guide_es = https://steamcommunity.com/sharedfiles/filedetails/?id=3843292566
+guide_pt = https://steamcommunity.com/sharedfiles/filedetails/?id=3843295344
+guide_pl = https://steamcommunity.com/sharedfiles/filedetails/?id=3843298887
+guide_zh = https://steamcommunity.com/sharedfiles/filedetails/?id=3843303006
 nfsmods = https://nfsmods.xyz/mod/8202
 nfsaddons = https://www.nfsaddons.com/downloads/heat/tools/11683/heat-soundtrack-add-your-own-music.html
 nexus = https://www.nexusmods.com/needforspeedheat/mods/821

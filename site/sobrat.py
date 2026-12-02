@@ -231,7 +231,8 @@ def main():
         # 18.11: плитки под кнопками (только те, у кого есть ссылка в sajt.txt), ролик или скрин справа, раздел скринов
         tiles = [("guide", T["guide"], "UA · EN"), ("nfsmods", "NFSMods", "nfsmods.xyz"),
                  ("nfsaddons", "NFSAddons", "nfsaddons.com"), ("nexus", "Nexus Mods", "nexusmods.com")]
-        tiles = [f'<a class="btn" href="{esc(cfg[k])}" target="_blank" rel="noopener"><span>{n}</span><small>{s}</small></a>'
+        tiles = [(k, n, (LABEL.get(L, L.upper()) if f"guide_{L}" in cfg else "EN") if k == "guide" else s) for k, n, s in tiles]   # 02.12: гайд на языке страницы, как у Unbound
+        tiles = [f'<a class="btn" href="{esc(cfg.get(f"{k}_{L}", cfg[k]))}" target="_blank" rel="noopener"><span>{n}</span><small>{s}</small></a>'
                  for k, n, s in tiles if cfg.get(k)]
         more = f'<div class="cta-more">{"".join(tiles)}</div>' if tiles else ""
         if cfg.get("youtube_video"):
