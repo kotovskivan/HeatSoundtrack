@@ -209,6 +209,17 @@ dialog#dl::backdrop{background:rgba(0,0,0,.78)}
 .dl-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:479px){.dl-pick{grid-template-columns:1fr}}
 .dl-pick .btn{min-height:78px;padding:14px 18px;font-size:18px;letter-spacing:.12em}
+/* 02.12: плитка Steam Deck и ссылки «как установить» в окне «Скачать»; раздел «Как установить» (Windows + Steam Deck) */
+.dl-pick .dl-os,.dl-pick .dl-how{grid-column:1/-1}
+.dl-how{justify-self:start;margin:-4px 0 2px;color:var(--day);font-size:14px;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px}
+.inst{display:grid;gap:40px 40px}
+@media (min-width:980px){.inst{grid-template-columns:1fr 1fr}}
+.inst-col{scroll-margin-top:90px}
+.inst-h{margin:0 0 16px;font:italic 800 22px/1.2 Bahnschrift,"Arial Narrow",sans-serif;text-transform:uppercase;color:var(--paper)}
+.inst-e{margin:22px 0 12px;font:italic 800 18px/1.2 Bahnschrift,"Arial Narrow",sans-serif;text-transform:uppercase;color:var(--night)}
+.inst-shot{margin-top:12px;max-width:460px}
+.inst-shot img{display:block;width:100%;height:auto;border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+.cjk .inst-h,.cjk .inst-e{font-style:normal}
 .cjk .dl-head h2{font-style:normal;letter-spacing:.03em}
 .two{display:grid;gap:0 40px}
 @media (min-width:980px){.two{grid-template-columns:5fr 7fr}}
@@ -422,6 +433,24 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
   </section>
 </div>
 
+<section class="sec" id="install"><div class="wrap">
+  <h2><span class="n">05</span>Heat Soundtrack 설치 방법 — Windows와 Steam Deck</h2>
+<div class="inst">
+  <div class="inst-col" id="install-windows">
+    <h3 class="inst-h" translate="no">Windows 10 / 11</h3>
+    <ol class="steps"><li><b>Frosty Mod Manager</b>(한 번만): <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">HarGabt 릴리스</a> 열기 → 맨 위(<b>Latest</b>) → <b>Assets</b> → <b>Frosty.Mod.Manager…zip</b>(Editor 아님). 일반 폴더에 압축을 푸세요. 예: D:\Mods\Frosty.<span class="sub">Frosty는 모드 로더입니다: 이 프로그램이 모드를 만들고, Frosty가 게임에서 켭니다. UNITE와 함께 하나요? 공식 Frosty <b>1.0.6.3</b>도 됩니다 — 프로그램이 알아서 UNITE 모드를 켭니다.</span></li><li><b>암호화 키</b>(한 번만): <a href="https://www.nexusmods.com/needforspeedheat/mods/74" target="_blank" rel="noopener">Nexus Mods</a>에서 <b>NFS Heat Frosty Key</b>를 다운로드하고(무료 계정이면 충분) <b>NFSHEAT.key</b>를 Frosty Mod Manager 폴더에 넣으세요.</li><li><b>FrostyModManager.exe</b>를 실행하고 <b>Need for Speed Heat</b>를 선택한 뒤 로딩이 끝날 때까지 기다리세요 — 처음엔 몇 분 걸립니다. 암호화 키를 물으면 — 키 파일을 지정하세요. 그다음 Frosty를 닫으세요.<span class="sub">Windows가 DLL이 없다고 하나요(VCRUNTIME, MSVCP)? <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noopener">Microsoft Visual C++ Redistributable x64</a>를 설치하세요 — 프로그램도 안내합니다.</span></li><li><b>Heat Soundtrack 다운로드</b>: 이 페이지 위쪽의 <b>다운로드</b> 버튼 → <b>GitHub</b>(바로 zip) 또는 <b>Google 드라이브</b>(zip이 있는 폴더).</li><li><b>zip 전체 압축 풀기</b>: 파일을 마우스 오른쪽 클릭 → <b>압축 풀기…</b> → 일반 폴더 선택(바탕 화면, 문서, D:\Mods…) → <b>압축 풀기</b>. Program Files에는 넣지 마세요.<span class="sub">zip 안에서 바로 프로그램을 실행하지 마세요 — 옆에 있는 파일이 필요합니다.</span></li><li>압축을 푼 폴더를 열고 <b>Heat Soundtrack.exe</b>를 더블 클릭하세요.<span class="sub">파란 창 “Windows의 PC 보호”이 뜨나요? <b>추가 정보</b> → <b>실행</b>을 누르세요. 유료 인증서로 서명하지 않았을 뿐입니다.</span></li><li>언어를 고르고 약관에 동의하세요. 프로그램이 게임과 Frosty Mod Manager를 스스로 찾아 <b>“맞나요?”</b> 하고 묻습니다 — 경로를 확인하고 확인을 누르세요. 첫 실행은 게임을 읽습니다 — 몇 분, 한 번만.<span class="sub">Frosty를 못 찾았나요? 그 창에서 <b>FrostyModManager.exe</b>가 있는 폴더를 열고 <b>이 폴더 사용</b>을 누르세요.</span><button class="shot-btn inst-shot" type="button" data-full="../img/lang-ko.jpg"><img src="../img/lang-ko-s.jpg" width="720" height="450" loading="lazy" alt="14개 언어 — 처음 실행할 때 고릅니다."></button></li><li><b>+ 노래 추가</b> → 파일 선택 → 재생 위치 체크. 레이스는 드롭, 차고는 출발 구간 확인 → <b>저장</b>.<span class="or">또는 <b>▶︎ YT Music에서</b> → 링크 붙여 넣기(노래, 재생목록, 앨범). 여러 링크나 .txt 목록도 가능 → <b>다운로드</b>.</span><button class="shot-btn inst-shot" type="button" data-full="../img/main-ko.jpg"><img src="../img/main-ko-s.jpg" width="720" height="450" loading="lazy" alt="내 노래가 게임 트랙 옆에."></button></li><li><b>모드 만들기</b>를 누르고 모드가 Frosty Mod Manager 목록에 들어갔다는 창이 뜰 때까지 기다리세요.<button class="shot-btn inst-shot" type="button" data-full="../img/built-ko.jpg"><img src="../img/built-ko-s.jpg" width="720" height="450" loading="lazy" alt="버튼 하나로 모드가 Frosty Mod Manager 목록에 들어갑니다."></button></li><li><b>Frosty Mod Manager</b>를 여세요(이미 열려 있으면 다시 시작), <b>Heat Soundtrack</b>에 체크, 다른 음악 모드는 끄고 <b>Launch</b>. UNITE와 함께라면: UNITE는 켜 두고 <b>Heat Soundtrack</b>를 그 아래에 두세요. 첫 Launch는 관리자 권한을 요청합니다(“New installation detected”) — 정상이니 허용하세요.</li><li>내 음악으로 게임이 시작됩니다. <b>게임은 항상 Frosty의 Launch로 실행하세요</b> — Steam이나 EA app에서 바로 실행하면 모드 없이 돌아갑니다. 노래를 바꿨나요? 다시 <b>모드 만들기</b>, 그다음 Launch.</li></ol>
+    <h4 class="inst-e">문제가 생기면</h4>
+    <ul class="plus"><li><b>“Frosty Mod Manager가 아직 NFS Heat용으로 설정되지 않았어요”</b> — Frosty를 한 번 실행해 게임을 고르고, 로딩이 끝나면 닫은 뒤 <b>다시 시도</b>를 누르세요.</li><li><b>“키가 맞지 않아요”</b> — <a href="https://www.nexusmods.com/needforspeedheat/mods/74" target="_blank" rel="noopener">Nexus Mods</a>에서 키를 다시 받아 예전 파일을 바꾸세요(같은 이름).</li><li><b>“Mod Manager 폴더에 접근할 수 없습니다”</b> — Frosty가 Program Files에 있습니다: 일반 폴더(문서, D:\Mods)로 옮기고 <b>폴더</b>에서 선택하세요.</li><li><b>“모드 파일을 쓸 수 없어요”</b> — Frosty Mod Manager를 닫고 다시 <b>모드 만들기</b>를 누르세요.</li><li><b>게임 원래 음악이 나옴</b> — Frosty 없이 실행했거나, 모드에 체크가 없거나, 다른 음악 모드가 켜져 있습니다.</li><li>게임 업데이트 후 <b>“게임이 바뀌었어요”</b> — 이 사이트에서 프로그램의 새 버전을 받으세요.</li><li><b>그 밖의 문제</b>: 로그는 <b>data\log.txt</b>(창의 <b>로그</b> 버튼). 무엇을 했는지 쓰고 로그 끝부분을 <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">버그 신고</a>에 붙여 넣으세요.</li></ul>
+  </div>
+  <div class="inst-col" id="install-steamos">
+    <h3 class="inst-h" translate="no">Steam Deck / SteamOS</h3>
+    <ol class="steps"><li>Deck을 <b>데스크톱 모드</b>로 전환: <b>Steam</b> 버튼 → <b>Power</b> → <b>Switch to Desktop</b> (Steam이 한국어면 같은 항목이 한국어로 보입니다).</li><li>브라우저를 여세요 — <b>Firefox</b> 또는 <b>Chrome</b>. 아직 없나요? <b>Discover</b>(아래 패널의 쇼핑백 아이콘) → Firefox 검색 → <b>Install</b>.<span class="sub">프로그램 창은 이 브라우저에서 열립니다 — SteamOS에서는 이렇게 동작하니 브라우저를 지우지 마세요.</span></li><li><b>SteamOS용 zip</b> 다운로드: 이 페이지에서 <b>다운로드</b> → <b>Steam Deck</b>. 파일은 <b>Downloads</b>에 저장됩니다.</li><li><a href="https://www.nexusmods.com/needforspeedheat/mods/74" target="_blank" rel="noopener">Nexus Mods</a>에서 게임의 <b>암호화 키</b>를 다운로드하세요(무료 계정이면 충분) — <b>NFSHEAT.key</b> 파일. Deck에서는 Frosty Mod Manager가 <b>필요 없습니다</b>: 프로그램이 직접 모드를 설치합니다.</li><li><b>Dolphin</b>(패널의 폴더 아이콘) 열기 → <b>Downloads</b> → zip을 마우스 오른쪽 클릭 → <b>Extract</b> → <b>Extract archive here</b>. <b>Heat Soundtrack</b> 폴더가 생깁니다.</li><li><b>Heat Soundtrack</b> 폴더를 열고 <b>First Launch</b>를 더블 클릭하세요. 실행할지 물으면 — 예.<span class="sub">SteamOS에서는 <b>Heat Soundtrack.exe</b>가 더블 클릭으로 열리지 않습니다 — 정상이니 First Launch를 쓰세요.</span></li><li>언어 선택 → <b>시작</b>. 첫 실행은 최대 1분: Steam에 있는 Proton을 쓰고(아무것도 다운로드하지 않음) 앱 메뉴에 자신을 추가합니다. 그다음 창이 열립니다.</li><li>프로그램 창에서 약관에 동의하고, 키(32자)를 붙여 넣거나 <b>NFSHEAT.key</b> 파일을 고르세요.</li><li>노래를 추가하고(<b>+ 노래 추가</b> 또는 <b>▶︎ YT Music에서</b>) <b>모드 만들기</b>를 누르세요. 모드는 바로 게임으로 들어가고(게임 옆 ModData 폴더) 게임 파일은 바뀌지 않습니다.</li><li>한 번만: 창이 <b>Steam 실행 옵션</b> — 모드를 켜는 한 줄 — 을 요청합니다. <b>Steam에 넣기</b>를 누르면 프로그램이 Steam을 1분 정도 닫고 줄을 넣은 뒤 Steam을 다시 엽니다. 또는 <b>직접</b> — 줄을 어디에 붙일지 단계별로 보여 줍니다(Steam → 라이브러리 → Need for Speed Heat → ⚙ → 속성 → 일반 → 실행 옵션).<span class="sub">먼저 게임을 닫으세요. 프로그램을 Steam에서 실행했나요? 그러면 “직접”만 됩니다.</span></li><li><b>게임 모드</b>로 돌아가서(바탕 화면의 <b>Return to Gaming Mode</b> 아이콘) 평소처럼 라이브러리에서 게임을 실행하세요.</li><li>다음부터: 앱 메뉴 → <b>게임</b> → <b>Heat Soundtrack</b>(또는 폴더의 <b>Launch</b>). 노래를 바꿨으면 — 다시 <b>모드 만들기</b>, 실행 옵션은 그대로입니다.</li></ol>
+    <h4 class="inst-e">문제가 생기면</h4>
+    <ul class="plus"><li><b>Heat Soundtrack.exe를 더블 클릭해도 아무 일도 없음</b> — SteamOS에서는 정상: <b>First Launch</b>, 다음부터는 앱 메뉴(<b>게임</b> → <b>Heat Soundtrack</b>)나 프로그램 폴더의 <b>Launch</b>를 쓰세요.</li><li><b>게임 원래 음악이 나옴</b> — Steam에 실행 옵션이 없습니다: 프로그램에서 <b>실행 옵션</b>을 누르거나 속성 → 일반 → 실행 옵션를 확인하세요.</li><li><b>“Steam에 넣기”가 안 됨</b> — 게임을 닫고 다시 누르세요. Steam이 안 닫히면 — 직접 닫거나 <b>직접</b>를 쓰세요.</li><li><b>“키가 아닌 것 같아요”</b> — 키는 32자(0-9, A-F) 또는 NFSHEAT.key 파일입니다: 다시 다운로드하세요.</li><li><b>모드 끄기</b> — Steam 실행 옵션에서 그 줄을 지우세요. <b>완전히 지우기</b> — 프로그램 폴더도 지우세요.</li><li><b>그 밖의 문제</b>: 로그는 <b>data/log.txt</b>와 <b>data/steamos-start.log</b>. 무엇을 했는지 쓰고 로그 끝부분을 <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">버그 신고</a>에 붙여 넣으세요.</li></ul>
+  </div>
+</div>
+</div></section>
+
 <section class="sec" id="warn"><div class="wrap">
   <div class="alerts">
     <div class="alert"><h3>오프라인 전용</h3><p>모드는 싱글 플레이용입니다. 온라인으로 하기 전에 게임을 <b>모드 없이</b> 실행하세요. 모드를 켠 채 온라인을 하면 EA 계정이 정지될 수 있습니다.</p></div>
@@ -430,14 +459,14 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
 </div></section>
 
 <section class="sec" id="help"><div class="wrap">
-  <h2><span class="n">05</span>잘 안 될 때</h2>
+  <h2><span class="n">06</span>잘 안 될 때</h2>
   <ul class="plus"><li>로그: <b>data\log.txt</b> (창의 “로그” 버튼).</li><li>처음부터 다시: 프로그램을 닫고 <b>data</b> 폴더를 삭제하세요.</li><li>게임이 업데이트되면 프로그램이 알아서 게임을 다시 읽습니다. 그래도 모드가 만들어지지 않으면 — 여기서 새 버전을 찾아보세요.</li><li>삭제: Frosty Mod Manager에서 모드를 끄고 프로그램 폴더를 삭제하세요.</li></ul>
   <div class="help-row">
     <a class="btn bug" href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">버그 신고</a>
     <span class="hint">무엇을 했는지 적고 data\log.txt 끝부분을 붙여 넣으세요</span>
   </div>
 </div></section>
-<section class="sec" id="log"><div class="wrap"><h2><span class="n">06</span>업데이트 내역</h2><dl class="log"><div><dt>1.0.1<small>2026-12-02</small></dt><dd>공식 Frosty 1.0.6.x와 UNITE 지원("UNITE 호환" 모드), 시작 인트로, ⚙ 설정, 필터, 선택 + 선택한 항목 작업, 애니메이션 켜기 / 끄기, 완전히 삭제, 더 알기 쉬운 오류, yt-dlp 2026.11.23. 게임에서 테스트 완료: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.<br><b>Steam Deck(SteamOS):</b> 별도 zip — <a href="https://github.com/kotovskivan/HeatSoundtrack/releases/download/v1.0.1/HeatSoundtrack-1.0.1-SteamOS.zip" target="_blank" rel="noopener">HeatSoundtrack-1.0.1-SteamOS.zip</a>. 데스크톱 모드에서 “First Launch”를 더블클릭하세요. Frosty Mod Manager는 필요 없어요.</dd></div><div><dt>1.0<small>2026-11-21</small></dt><dd>첫 릴리스: 내 노래를 새 트랙으로 다섯 곳에, GO에 드롭이 터지는 레이스 스타트, 차고 출발, 노래마다 볼륨, 내레이터 끄기, YouTube / YT Music과 Spotify, 프로필, 14개 언어.</dd></div></dl></div></section>
+<section class="sec" id="log"><div class="wrap"><h2><span class="n">07</span>업데이트 내역</h2><dl class="log"><div><dt>1.0.1<small>2026-12-02</small></dt><dd>공식 Frosty 1.0.6.x와 UNITE 지원("UNITE 호환" 모드), 시작 인트로, ⚙ 설정, 필터, 선택 + 선택한 항목 작업, 애니메이션 켜기 / 끄기, 완전히 삭제, 더 알기 쉬운 오류, yt-dlp 2026.11.23. 게임에서 테스트 완료: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.<br><b>Steam Deck(SteamOS):</b> 별도 zip — <a href="https://github.com/kotovskivan/HeatSoundtrack/releases/download/v1.0.1/HeatSoundtrack-1.0.1-SteamOS.zip" target="_blank" rel="noopener">HeatSoundtrack-1.0.1-SteamOS.zip</a>. 데스크톱 모드에서 “First Launch”를 더블클릭하세요. Frosty Mod Manager는 필요 없어요.</dd></div><div><dt>1.0<small>2026-11-21</small></dt><dd>첫 릴리스: 내 노래를 새 트랙으로 다섯 곳에, GO에 드롭이 터지는 레이스 스타트, 차고 출발, 노래마다 볼륨, 내레이터 끄기, YouTube / YT Music과 Spotify, 프로필, 14개 언어.</dd></div></dl></div></section>
 </main>
 
 <footer><div class="wrap foot-grid">
@@ -487,11 +516,14 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
 <div class="wrap"><p class="legal">팬 메이드이며 Electronic Arts나 Ghost Games와는 관련이 없어요. Need for Speed와 NFS Heat는 Electronic Arts Inc.의 상표예요.</p></div></footer>
 
 <dialog id="dl" aria-labelledby="dlT"><div class="dl-box">
-  <div class="dl-head"><h2 id="dlT">다운로드</h2><small>v1.0.1 · zip 39.1 MB · Steam Deck: <a href="https://github.com/kotovskivan/HeatSoundtrack/releases/download/v1.0.1/HeatSoundtrack-1.0.1-SteamOS.zip" target="_blank" rel="noopener">SteamOS용 zip</a></small></div>
+  <div class="dl-head"><h2 id="dlT">다운로드</h2><small>v1.0.1 · zip 39.1 MB</small></div>
   <button type="button" class="dl-x" aria-label="닫기">✕</button>
   <div class="dl-pick">
     <a class="btn" href="https://github.com/kotovskivan/HeatSoundtrack/releases/latest/download/HeatSoundtrack.zip" target="_blank" rel="noopener"><span translate="no">GitHub</span><small>zip 바로 받기</small></a>
     <a class="btn" href="https://drive.google.com/drive/folders/1sasgAa-bdl1MwqELdWtK0XwmWAlZoQRO?usp=sharing" target="_blank" rel="noopener"><span>Google 드라이브</span><small>zip이 있는 폴더</small></a>
+    <a class="dl-how" href="#install-windows">Windows에 설치하는 방법 →</a>
+    <a class="btn dl-os" href="https://github.com/kotovskivan/HeatSoundtrack/releases/download/v1.0.1/HeatSoundtrack-1.0.1-SteamOS.zip" target="_blank" rel="noopener"><span translate="no">Steam Deck</span><small>SteamOS용 zip</small></a>
+    <a class="dl-how" href="#install-steamos">Steam Deck에 설치하는 방법 →</a>
   </div>
 </div></dialog>
 <dialog id="lb"><button type="button" aria-label="닫기">✕</button><img alt=""></dialog>
