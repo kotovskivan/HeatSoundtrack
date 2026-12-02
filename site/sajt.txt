@@ -27,8 +27,8 @@ unbound = https://kotovskivan.github.io/UnboundSoundtrack/
 hp = https://kotovskivan.github.io/HotPursuitSoundtrack/
 # 18.11 (Ваня): плитки под кнопками, как у Unbound — пусто = плитки нет; вставил ссылку -> opublikovat.cmd, плитка появится
 guide =
-nfsmods =
-nfsaddons =
+nfsmods = https://nfsmods.xyz/mod/8202
+nfsaddons = https://www.nfsaddons.com/downloads/heat/tools/11683/heat-soundtrack-add-your-own-music.html
 nexus = https://www.nexusmods.com/needforspeedheat/mods/821
 # ролик YouTube на первом экране вместо скрина окна: ID ролика (после watch?v=) + обложка static\img\video.jpg (1280) и video-s.jpg (720)
 #   (i.ytimg.com/vi/<ID>/maxresdefault.jpg -> ffmpeg -q:v 4; пусто — справа скрин окна okno.jpg)
