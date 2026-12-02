@@ -217,7 +217,7 @@ def main():
         if released:
             cta = (f'<a class="btn main" href="{esc(cfg["download"])}" target="_blank" rel="noopener" data-dl>{T["download"]}'
                    f'<small>v{esc(cfg["version"])} · {esc(size)} MB</small></a>')
-            changelog = ('<section class="sec" id="log"><div class="wrap"><h2><span class="n">06</span>' + T["hLog"] + '</h2><dl class="log">'
+            changelog = ('<section class="sec" id="log"><div class="wrap"><h2><span class="n">07</span>' + T["hLog"] + '</h2><dl class="log">'
                          + "".join(f'<div><dt>{esc(v)}<small>{esc(d)}</small></dt><dd>{T["log " + v]}</dd></div>'
                                    for v, d in versions)
                          + "</dl></div></section>")

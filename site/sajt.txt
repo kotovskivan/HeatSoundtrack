@@ -18,6 +18,8 @@ download_drive = https://drive.google.com/drive/folders/1sasgAa-bdl1MwqELdWtK0Xw
 github = https://github.com/kotovskivan/HeatSoundtrack
 fmm = https://github.com/HarGabt/FrostyToolsuite/releases
 key = https://www.nexusmods.com/needforspeedheat/mods/74
+# 02.12: ссылка для раздела «Как установить»
+vcredist = https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
 hub = https://kotovskivan.github.io/NFSOwnMusic/
 kitivski = https://steamcommunity.com/id/kitivski/
 # 18.11: форма «Повідомити про баг» — общая с Unbound; «Вчилися на» — ссылки
