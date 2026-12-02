@@ -14,6 +14,7 @@ lang_nav = Langue
 lead = Personnalise entièrement la musique de **Need for Speed Heat** à ton goût : ajoute tes chansons, garde ou désactive les titres du jeu — à toi de choisir.
 soon = Bientôt
 download = Télécharger
+dlInfo = v{version} · zip {size_c} Mo · Steam Deck : [zip pour SteamOS](download_steamos)
 dlGh = zip direct
 dlDrive = Google Drive
 dlDriveSub = dossier avec le zip
@@ -59,7 +60,7 @@ ss = Le programme n'est pas signé avec un certificat payant, donc SmartScreen a
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Nouveautés
-log 1.0.1 = Marche avec le Frosty 1.0.6.x officiel et UNITE (mode Compatible UNITE), intro au démarrage, ⚙ Réglages, filtre, Sélectionner + Actions sur la sélection, Animations oui / non, Supprimer tout, erreurs plus claires, yt-dlp 2026.11.23. Testé en jeu : Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
+log 1.0.1 = Marche avec le Frosty 1.0.6.x officiel et UNITE (mode Compatible UNITE), intro au démarrage, ⚙ Réglages, filtre, Sélectionner + Actions sur la sélection, Animations oui / non, Supprimer tout, erreurs plus claires, yt-dlp 2026.11.23. Testé en jeu : Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.\n**Steam Deck (SteamOS) :** un zip à part — [HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos). Double-clic sur « First Launch » en mode Bureau ; pas besoin de Frosty Mod Manager.
 log 1.0 = Première version : tes chansons comme nouveaux titres à cinq endroits, départ avec le drop sur le GO, sortie du garage, volume de chaque chanson, Sans narrateur, YouTube / YT Music et Spotify, profils, 14 langues.
 
 # --- bottom ---

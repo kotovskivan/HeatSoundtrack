@@ -12,6 +12,8 @@ versions = 1.0.1 2026-12-02; 1.0 2026-11-21
 
 # --- ссылки ---
 download = https://github.com/kotovskivan/HeatSoundtrack/releases/latest/download/HeatSoundtrack.zip
+# 02.12 (1.0.1): SteamOS / Steam Deck — второй zip релиза; ссылка в окне «Скачать» (dlInfo) и в «Что нового» 1.0.1. Новая версия — поменять v1.0.1 в адресе дважды
+download_steamos = https://github.com/kotovskivan/HeatSoundtrack/releases/download/v1.0.1/HeatSoundtrack-1.0.1-SteamOS.zip
 download_drive = https://drive.google.com/drive/folders/1sasgAa-bdl1MwqELdWtK0XwmWAlZoQRO?usp=sharing
 github = https://github.com/kotovskivan/HeatSoundtrack
 fmm = https://github.com/HarGabt/FrostyToolsuite/releases

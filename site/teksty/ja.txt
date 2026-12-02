@@ -14,6 +14,7 @@ lang_nav = 言語
 lead = **Need for Speed Heat** の音楽を自分好みに完全カスタマイズ：自分の曲を追加し、ゲームの曲は残すもオフにするも自由。
 soon = 近日公開
 download = ダウンロード
+dlInfo = v{version} · zip {size} MB · Steam Deck：[SteamOS 版 zip](download_steamos)
 dlGh = zip を直接
 dlDrive = Google ドライブ
 dlDriveSub = zip のあるフォルダ
@@ -59,7 +60,7 @@ ss = 有料の証明書で署名していないため、SmartScreen が警告を
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = 更新履歴
-log 1.0.1 = 公式 Frosty 1.0.6.x と UNITE に対応（「UNITE 互換」モード）、起動時のイントロ、⚙ 設定、フィルター、選択 + 選択した曲の操作、アニメーションのオン / オフ、完全に削除、わかりやすいエラー、yt-dlp 2026.11.23。ゲーム内でテスト済み：Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5。
+log 1.0.1 = 公式 Frosty 1.0.6.x と UNITE に対応（「UNITE 互換」モード）、起動時のイントロ、⚙ 設定、フィルター、選択 + 選択した曲の操作、アニメーションのオン / オフ、完全に削除、わかりやすいエラー、yt-dlp 2026.11.23。ゲーム内でテスト済み：Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5。\n**Steam Deck（SteamOS）：**別の zip——[HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos)。デスクトップモードで「First Launch」をダブルクリック。Frosty Mod Manager は不要です。
 log 1.0 = 最初のリリース：自分の曲を新しいトラックとして 5 つの場所に、GO でドロップするレーススタート、ガレージから出発、曲ごとの音量、ナレーションなし、YouTube / YT Music と Spotify、プロファイル、14 言語。
 
 # --- bottom ---

@@ -13,6 +13,7 @@ lang_nav = Kieli
 lead = Täysi musiikin muokkaus **Need for Speed Heatissa** omalla tavallasi: lisää omat biisisi ja pidä pelin kappaleet tai kytke ne pois — valinnan vapaus.
 soon = Tulossa pian
 download = Lataa
+dlInfo = v{version} · zip {size_c} Mt · Steam Deck: [zip SteamOSille](download_steamos)
 dlGh = zip suoraan
 dlDrive = Google Drive
 dlDriveSub = kansio, jossa zip on
@@ -58,7 +59,7 @@ ss = Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella, siksi SmartScre
 
 # --- muutokset: yksi rivi jokaiselle versiolle sajt.txt:n «versions»-rivistä ---
 log_h = Muutokset
-log 1.0.1 = Toimii virallisen Frosty 1.0.6.x:n ja UNITEn kanssa (UNITE-yhteensopiva-tila), intro käynnistäessä, ⚙ Asetukset, suodatin, Valitse + Toiminnot valituille, animaatiot päälle / pois, Poista kokonaan, selkeämmät virheet, yt-dlp 2026.11.23. Testattu pelissä: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
+log 1.0.1 = Toimii virallisen Frosty 1.0.6.x:n ja UNITEn kanssa (UNITE-yhteensopiva-tila), intro käynnistäessä, ⚙ Asetukset, suodatin, Valitse + Toiminnot valituille, animaatiot päälle / pois, Poista kokonaan, selkeämmät virheet, yt-dlp 2026.11.23. Testattu pelissä: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.\n**Steam Deck (SteamOS):** erillinen zip — [HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos). Tuplaklikkaa ”First Launch” työpöytätilassa; Frosty Mod Manageria ei tarvita.
 log 1.0 = Ensimmäinen julkaisu: omat biisit uusina kappaleina viidessä paikassa, kisan lähtö dropilla GO:ssa, tallista lähtö, jokaisen biisin äänenvoimakkuus, Ei kertojaa, YouTube / YT Music ja Spotify, profiilit, 14 kieltä.
 
 # --- alaosa ---

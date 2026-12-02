@@ -14,6 +14,7 @@ lang_nav = Dil
 lead = **Need for Speed Heat**'te müziği tamamen kendine göre ayarla: kendi şarkılarını ekle, oyunun parçalarını bırak ya da kapat — seçim senin.
 soon = Yakında
 download = İndir
+dlInfo = v{version} · zip {size_c} MB · Steam Deck: [SteamOS için zip](download_steamos)
 dlGh = doğrudan zip
 dlDrive = Google Drive
 dlDriveSub = zip'in olduğu klasör
@@ -59,7 +60,7 @@ ss = Program ücretli bir sertifikayla imzalı değil, bu yüzden SmartScreen uy
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Yenilikler
-log 1.0.1 = Resmi Frosty 1.0.6.x ve UNITE ile çalışır (UNITE uyumlu modu), açılışta intro, ⚙ Ayarlar, filtre, Seç + Seçilenlerle işlemler, Animasyonlar açık / kapalı, Tamamen sil, daha anlaşılır hatalar, yt-dlp 2026.11.23. Oyunda test edildi: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.
+log 1.0.1 = Resmi Frosty 1.0.6.x ve UNITE ile çalışır (UNITE uyumlu modu), açılışta intro, ⚙ Ayarlar, filtre, Seç + Seçilenlerle işlemler, Animasyonlar açık / kapalı, Tamamen sil, daha anlaşılır hatalar, yt-dlp 2026.11.23. Oyunda test edildi: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.\n**Steam Deck (SteamOS):** ayrı bir zip — [HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos). Masaüstü modunda “First Launch”a çift tıkla; Frosty Mod Manager gerekmez.
 log 1.0 = İlk sürüm: beş yerde yeni parça olarak kendi şarkıların, GO'da drop ile yarış başlangıcı, garajdan çıkış, her şarkının sesi, Anlatıcısız, YouTube / YT Music ve Spotify, profiller, 14 dil.
 
 # --- bottom ---
