@@ -61,6 +61,14 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+# 02.12: общий подвал NFS Own Music (как у хаба) — redizajn/zhivoj/podval, адреса — sajt.txt хаба
+sys.path.insert(0, r"E:/mod-stanciya/outputs/nfs-own-music/redizajn/zhivoj/podval")
+from podval import podval as _podval
+_HUB = Path(r"E:/mod-stanciya/outputs/nfs-own-music/redizajn/zhivoj")
+# 02.12 (Ваня): только страницы, открытые гостем — эти адреса в подвал не ставим, пока не откроются (8254 — NFSMods HP на модерации)
+_DEAD = {"https://nfsmods.xyz/mod/8254"}
+_PODVAL_NOTE = '{{foot}}'
+
 def main():
     if not (ROOT / "sajt.txt").exists():
         fail("нет sajt.txt рядом со скриптом")
@@ -89,7 +97,7 @@ def main():
     need = sorted(set(re.findall(r"\{\{([\w .-]+?)(?:\|attr)?\}\}", template)) |
                   {f"log {v}" for v, _ in versions} |
                   {"seo_title", "seo_desc", "og_locale", "lang_name", "suggest",
-                   "soon", "download", "log_h", "hub", "hLog", "guide", "video", "shot_alt", "f3",
+                   "soon", "download", "source", "log_h", "hub", "hLog", "guide", "video", "shot_alt", "f3",
                    "cLang", "c1", "c2", "cYt", "cSp", "cHelp", "c4"})
 
     def path_of(L):
@@ -232,9 +240,22 @@ def main():
         tiles = [("guide", T["guide"], "UA · EN"), ("nfsmods", "NFSMods", "nfsmods.xyz"),
                  ("nfsaddons", "NFSAddons", "nfsaddons.com"), ("nexus", "Nexus Mods", "nexusmods.com")]
         tiles = [(k, n, (LABEL.get(L, L.upper()) if f"guide_{L}" in cfg else "EN") if k == "guide" else s) for k, n, s in tiles]   # 02.12: гайд на языке страницы, как у Unbound
+        tiles_src = tiles
         tiles = [f'<a class="btn" href="{esc(cfg.get(f"{k}_{L}", cfg[k]))}" target="_blank" rel="noopener"><span>{n}</span><small>{s}</small></a>'
                  for k, n, s in tiles if cfg.get(k)]
         more = f'<div class="cta-more">{"".join(tiles)}</div>' if tiles else ""
+        # 02.12 (Ваня: «поправить кнопки»): все кнопки шапки — одна сетка 2 колонки, порядок как на хабе:
+        # Скачать (главная), Steam Deck, Код, NFSMods, Nexus Mods, NFSAddons, Steam-гайд(ы); одинокая последняя — на всю ширину
+        if released:
+            grid = [cta.replace('data-dl>' + T["download"], 'data-dl><span>' + T["download"] + '</span>', 1)]
+            if cfg.get("download_steamos"):
+                grid.append(f'<a class="btn" href="{esc(cfg["download_steamos"])}" target="_blank" rel="noopener"><span translate="no">Steam Deck</span><small>{T["dlSteamos"]}</small></a>')
+            grid.append(f'<a class="btn" href="{esc(cfg["github"])}" target="_blank" rel="noopener"><span>{T["source"]}</span><small>GitHub · GPL v3</small></a>')
+            order = ["nfsmods", "nexus", "nfsaddons", "guide", "guide_2010"]
+            byk = dict(zip([k for k, n, s in tiles_src if cfg.get(k)], tiles))
+            grid += [byk[k] for k in order if k in byk]
+            more = f'<div class="cta-more cta-grid">{"".join(grid)}</div>'
+            cta = ""
         if cfg.get("youtube_video"):
             media = (f'<div class="yt" data-id="{esc(cfg["youtube_video"])}"><button class="yt-btn" type="button" aria-label="{esc(plain(T["video"]))} (YouTube)">'
                      f'<img src="{rel}img/video.jpg" srcset="{rel}img/video-s.jpg 720w, {rel}img/video.jpg 1280w" sizes="(min-width: 901px) 55vw, 100vw"'
@@ -253,7 +274,7 @@ def main():
         special = {
             "more": more, "media": media, "shots": shots, "cta_mini": cta_mini,
             "ticker": esc(TICKER * 12), "hubTicker": esc(f"NFS OWN MUSIC → {plain(T['hubStrip'])} / " * 12),
-            "lang": HTML_LANG.get(L, L), "code": L, "cls": "cjk" if L in CJK else "", "rel": rel, "home": href_to(L),
+            "lang": HTML_LANG.get(L, L), "code": L, "cls": "cjk" if L in CJK else "", "podval": _podval(L, {k: v for k, v in read_kv(_HUB / "sajt.txt").items() if v not in _DEAD}, series_href=read_kv(_HUB / "sajt.txt")["base_url"] + ("" if L == "uk" else L + "/") + "#games", series_label=re.sub(r"\*\*|\[|\]\([^)]*\)", "", read_kv(_HUB / "teksty" / f"{L}.txt").get("series_h", "")), note=html.escape(re.sub(r"\*\*", "", read_kv(Path(__file__).resolve().parent / "teksty" / f"{L}.txt").get("foot", _PODVAL_NOTE))), ai_note=re.sub(r"\*\*|\[|\]\([^)]*\)", "", read_kv(_HUB / "teksty" / f"{L}.txt").get("ai_note", ""))), "rel": rel, "home": href_to(L),
             "head": "\n".join(head), "langs": langs_nav, "cur_label": cur_label, "cta": cta, "changelog": changelog,
             "hub_href": esc(cfg["hub"].rstrip("/") + "/" + path_of(L)),
             "unbound_href": esc(cfg["unbound"].rstrip("/") + "/" + path_of(L)),
@@ -275,7 +296,7 @@ def main():
             return esc(plain(v)) if attr else v
         page = re.sub(r"\{\{([!@]?)([\w .-]+?)(\|attr)?\}\}", fill, template)
         if "{{" in page:
-            fail(f"{L}: в странице остались {{{{...}}}} — проверь shablon.html")
+            i = page.find("{{"); fail(f"{L}: в странице остались {{{{...}}}} — проверь shablon.html: " + page[max(0,i-80):i+60])
         dest = OUT / path_of(L) / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         page = page.replace("▶", "▶︎")   # 18.11: ▶ на iPhone рисовался смайликом — FE0E = «рисуй как текст»
