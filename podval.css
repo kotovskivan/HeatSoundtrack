@@ -1,0 +1,37 @@
+/* Общий подвал NFS Own Music. Все классы начинаются с nomf — не спорит со стилями сайта, куда ставится.
+   Шрифты и поля можно подменить переменными --nomf-* на странице; без них — свои значения. */
+.nomf{
+  --f-disp:var(--nomf-disp,"Sofia Sans Extra Condensed",Bahnschrift,"Arial Narrow",sans-serif);
+  --f-body:var(--nomf-body,"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif);
+  --pad:var(--nomf-pad,max(clamp(20px,3vw,40px),calc((100% - 1280px) / 2 + clamp(20px,3vw,40px))));
+  position:relative;overflow:hidden;padding:56px 0 0;border-top:1px solid rgba(243,243,239,.13);
+  background:#07070a;color:#f3f3ef;font:15px/1.5 var(--f-body);text-align:left}
+.nomf *{box-sizing:border-box}
+.nomf-in{padding:0 var(--pad)}
+.nomf-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:40px clamp(18px,2.4vw,44px)}
+.nomf-col h3{margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid rgba(243,243,239,.13);
+  font:italic 800 20px/1.1 var(--f-disp);letter-spacing:.03em;text-transform:uppercase;color:#f3f3ef}
+/* 03.12: «Soundtrack» второй строкой; заголовки в ряду — одна строка сетки (subgrid), линии под ними на одном уровне */
+.nomf-st{display:block}
+.nomf-col{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+.nomf-unbound h3{color:#b6ff1a}.nomf-hp h3{color:#ff2242}.nomf-heat h3{color:#ff0080}
+.nomf-col ul{list-style:none;margin:0;padding:0}
+.nomf-col li{margin:0}
+.nomf-col a{display:inline-block;padding:6px 0;color:#b4b7c1;text-decoration:none;overflow-wrap:anywhere;transition:color .2s}
+.nomf-col a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.nomf-base{display:flex;justify-content:space-between;gap:12px 48px;flex-wrap:wrap;margin:48px 0 0;padding:24px 0 0;
+  border-top:1px solid rgba(243,243,239,.13);font-size:13.5px;color:#9b9ea9}
+.nomf-base p{margin:0;max-width:760px}
+.nomf-base a{color:#f3f3ef}
+.nomf-mark{margin:36px 0 0;padding:0 0 18px;font:italic 900 clamp(40px,13.2vw,164px)/1 var(--f-disp);text-transform:uppercase;
+  white-space:nowrap;letter-spacing:-.01em;color:#15161d;user-select:none}
+.cjk .nomf-col h3{font-style:normal}
+@media (max-width:1100px){.nomf-cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){
+  .nomf-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 18px}
+  .nomf-col a{display:block;padding:9px 0;line-height:1.35}
+  .nomf-col h3{font-size:18px}
+  .nomf-base{display:block;margin-top:36px}
+  .nomf-base p+p{margin-top:12px}
+  .nomf-mark{margin-top:24px;font-size:14.6vw}
+}
