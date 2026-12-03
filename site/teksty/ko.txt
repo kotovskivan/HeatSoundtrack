@@ -160,3 +160,8 @@ se3 = **“Steam에 넣기”가 안 됨** — 게임을 닫고 다시 누르세
 se4 = **“키가 아닌 것 같아요”** — 키는 32자(0-9, A-F) 또는 NFSHEAT.key 파일입니다: 다시 다운로드하세요.
 se5 = **모드 끄기** — Steam 실행 옵션에서 그 줄을 지우세요. **완전히 지우기** — 프로그램 폴더도 지우세요.
 dlSteamos = SteamOS용 zip
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = 코드
+ghCodeT = GitHub의 프로젝트 코드
+ghMeT = GitHub의 제작자 — kotovskivan

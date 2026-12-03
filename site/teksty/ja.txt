@@ -160,3 +160,8 @@ se3 = **「Steam に書き込む」がうまくいかない** — ゲームを�
 se4 = **「キーではないようです」** — キーは 32 文字（0-9、A-F）か NFSHEAT.key ファイルです：もう一度ダウンロード。
 se5 = **MOD をオフにする** — Steam の起動オプションから行を消す。**削除する** — プログラムのフォルダーも消す。
 dlSteamos = SteamOS 版 zip
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = コード
+ghCodeT = GitHub のプロジェクトコード
+ghMeT = GitHub の作者 — kotovskivan

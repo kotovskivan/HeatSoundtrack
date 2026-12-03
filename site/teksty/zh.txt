@@ -160,3 +160,8 @@ se3 = **“写入 Steam”没成功** —— 关闭游戏再点一次。Steam �
 se4 = **“这看起来不是密钥”** —— 密钥是 32 个字符（0-9、A-F）或 NFSHEAT.key 文件：重新下载。
 se5 = **关闭模组** —— 删除 Steam 启动选项里的那一行。**彻底删除** —— 再删掉程序文件夹。
 dlSteamos = SteamOS 版 zip
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = 源码
+ghCodeT = GitHub 上的项目源码
+ghMeT = GitHub 上的作者 — kotovskivan

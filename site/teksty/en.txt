@@ -160,3 +160,8 @@ se3 = **Add to Steam didn't work** — close the game and press it again. Steam 
 se4 = **“That doesn't look like the key”** — the key is 32 characters (0-9, A-F) or the NFSHEAT.key file: download it again.
 se5 = **Turn the mod off** — delete the line from Launch Options in Steam. **Remove it** — also delete the program folder.
 dlSteamos = SteamOS zip
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = Code
+ghCodeT = Project code on GitHub
+ghMeT = Author on GitHub — kotovskivan

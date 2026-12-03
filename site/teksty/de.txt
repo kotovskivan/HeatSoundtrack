@@ -160,3 +160,8 @@ se3 = **„In Steam eintragen“ hat nicht geklappt** — schließ das Spiel und
 se4 = **„Das sieht nicht nach dem Schlüssel aus“** — der Schlüssel hat 32 Zeichen (0-9, A-F) oder ist die Datei NFSHEAT.key: lade ihn noch einmal.
 se5 = **Mod ausschalten** — die Zeile aus den Startoptionen in Steam löschen. **Entfernen** — zusätzlich den Programmordner löschen.
 dlSteamos = Zip für SteamOS
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = Code
+ghCodeT = Projektcode auf GitHub
+ghMeT = Autor auf GitHub — kotovskivan

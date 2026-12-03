@@ -159,3 +159,8 @@ se3 = **”Lisää Steamiin” ei toiminut** — sulje peli ja paina uudelleen. 
 se4 = **”Tämä ei näytä avaimelta”** — avain on 32 merkkiä (0-9, A-F) tai tiedosto NFSHEAT.key: lataa se uudelleen.
 se5 = **Modin pois päältä** — poista rivi Steamin käynnistysasetuksista. **Poisto kokonaan** — poista myös ohjelman kansio.
 dlSteamos = zip SteamOSille
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = Koodi
+ghCodeT = Projektin koodi GitHubissa
+ghMeT = Tekijä GitHubissa — kotovskivan

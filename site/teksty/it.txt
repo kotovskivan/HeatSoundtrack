@@ -160,3 +160,8 @@ se3 = **«Inserisci in Steam» non ha funzionato** — chiudi il gioco e riprova
 se4 = **«Non sembra la chiave»** — la chiave è di 32 caratteri (0-9, A-F) o il file NFSHEAT.key: riscaricala.
 se5 = **Spegnere la mod** — cancella la riga dalle opzioni di avvio in Steam. **Toglierla** — cancella anche la cartella del programma.
 dlSteamos = zip per SteamOS
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = Codice
+ghCodeT = Codice del progetto su GitHub
+ghMeT = Autore su GitHub — kotovskivan

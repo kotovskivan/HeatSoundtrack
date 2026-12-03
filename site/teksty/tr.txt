@@ -160,3 +160,8 @@ se3 = **“Steam'e yaz” çalışmadı** — oyunu kapat ve tekrar bas. Steam k
 se4 = **“Bu anahtara benzemiyor”** — anahtar 32 karakterdir (0-9, A-F) ya da NFSHEAT.key dosyasıdır: tekrar indir.
 se5 = **Modu kapatmak** — Steam'deki başlatma seçeneklerinden satırı sil. **Kaldırmak** — program klasörünü de sil.
 dlSteamos = SteamOS için zip
+
+# 03.12: ссылки GitHub в шапке (nfs-own-music/github-shapka, Claude)
+ghCode = Kod
+ghCodeT = Projenin GitHub'daki kodu
+ghMeT = GitHub'da yazar — kotovskivan
