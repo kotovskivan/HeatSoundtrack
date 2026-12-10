@@ -1,0 +1,169 @@
+/* Раздел 02 «Как пользоваться» — попап-комикс (вариант B, 04.12). Один файл на сайты Unbound / Heat / HP; тема — .kx-tema-* (класс ставит komiks.js по data-tema).
+   Все цвета и шрифт — через --kx-*, сайт свои переменные не меняет. */
+.kx, .kx-teaser { --kx-a: #b6ff1a; --kx-b: #ffe600; --kx-c: #ff3b5c; --kx-bg: #070707; --kx-ink: #0a0a0a; --kx-paper: #f4f4f0; --kx-soft: #d6d6cf; --kx-mute: #8a8a85;
+  --kx-line: rgba(255,255,255,.14); --kx-font: "Bahnschrift", "DIN Alternate", "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; --kx-sl: .17em; font-family: var(--kx-font); }
+/* Heat: неон дня и ночи (цвета сайта: --day #00ffff, --night #ff0080, --violet), фон сайта */
+.kx-tema-heat { --kx-a: #00ffff; --kx-b: #ff0080; --kx-c: #9f4cff; --kx-bg: #0d0d0d; --kx-ink: #0a0a12; --kx-paper: #f1f8fc; --kx-soft: #cfd6e4; --kx-mute: #a3abbd; --kx-line: #2b2b38; }
+/* Hot Pursuit: полиция — голубой (метки сайта --cyan), янтарь (--amber), красный (--red), наклон 16° как у плашек сайта (--sk) */
+.kx-tema-hp { --kx-a: #59c8ff; --kx-b: #ffb400; --kx-c: #e8102e; --kx-bg: #07080b; --kx-ink: #07080b; --kx-paper: #f2f4f8; --kx-soft: #cdd3df; --kx-mute: #9aa3b5; --kx-line: #262a35; --kx-sl: .34em; }
+.kx h2, .kx h3, .kx-teaser h3 { text-shadow: none; }
+.kx h2::before, .kx h2::after, .kx h3::before, .kx h3::after { content: none; }
+
+/* ---------- на странице: вместо ленты — обложки 3 шагов + кнопка ---------- */
+.kx-on .use { display: none; }   /* лента 02 скрыта только когда попап готов; без JS — как была */
+.kx-teaser { display: grid; gap: 30px; justify-items: start; }
+.kx-covers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; width: 100%; max-width: 1100px; }
+.kx-cover { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 0; border: 0; background: none; color: var(--kx-paper); text-align: left; cursor: pointer; font: inherit; }
+.kx-cover-img { display: block; padding: 3px; background: var(--kx-paper); clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); transition: background .15s, transform .2s; }
+.kx-cover-img img { display: block; width: 100%; height: auto; max-width: none; aspect-ratio: 1.6; object-fit: cover; clip-path: polygon(13px 0, 100% 0, calc(100% - 13px) 100%, 0 100%); filter: saturate(.8) brightness(.72); transition: filter .2s; }
+.kx-cover:hover .kx-cover-img, .kx-cover:focus-visible .kx-cover-img { background: var(--kx-a); transform: translateY(-4px); }
+.kx-cover:hover img, .kx-cover:focus-visible img { filter: none; }
+.kx-cover-t { font: italic 700 15px/1.25 var(--kx-font); letter-spacing: .06em; text-transform: uppercase; padding: 0 8px; }
+.kx-cover .kx-num { top: -12px; left: -6px; font-size: 26px; }
+.kx-open { display: inline-flex; flex-direction: column; gap: 4px; padding: 14px 26px; border: 0; background: var(--kx-a); color: var(--kx-ink); cursor: pointer;
+  font: italic 700 20px/1.1 var(--kx-font); letter-spacing: .14em; text-transform: uppercase; box-shadow: 6px 6px 0 var(--kx-b); transform: rotate(-1.5deg); transition: transform .15s, box-shadow .15s; }
+.kx-open small { font-size: 11px; font-style: normal; font-weight: 500; letter-spacing: .06em; text-transform: none; opacity: .8; }
+.kx-open:hover, .kx-open:focus-visible { transform: rotate(-1.5deg) translate(-2px, -2px); box-shadow: 9px 9px 0 var(--kx-b); }
+@media (max-width: 640px) {
+  .kx-covers { gap: 12px; }
+  .kx-cover-t { font-size: 11px; letter-spacing: .02em; padding: 0 2px; }
+  .kx-cover .kx-num { font-size: 16px; top: -9px; left: -4px; }
+  .kx-cover-img { clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  .kx-cover-img img { clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+}
+
+/* ---------- попап ---------- */
+html.kx-lock, html.kx-lock body { overflow: hidden; overscroll-behavior: none; }   /* свайп по попапу не листает историю браузера */
+dialog.kx { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--kx-bg); color: var(--kx-paper); overflow: hidden; }
+dialog.kx[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }   /* колонка = ширина экрана, полоска страниц ее не распирает */
+dialog.kx::backdrop { background: #000; }
+dialog.kx { overscroll-behavior: contain; }
+dialog.kx::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(900px 520px at 88% -10%, color-mix(in srgb, var(--kx-a) 9%, transparent), transparent 62%), repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 15px); }
+.kx-bar { position: relative; z-index: 7; display: flex; align-items: center; gap: 18px; padding: 10px 16px 10px 22px; border-bottom: 1px solid var(--kx-line); background: rgba(10,10,10,.9); }
+.kx-t { display: flex; align-items: center; gap: 12px; min-width: 0; margin: 0; font: italic 700 clamp(15px, 1.5vw, 22px)/1.1 var(--kx-font); text-transform: uppercase; }
+.kx-t .n { flex: none; padding: 3px 7px; background: var(--kx-a); color: var(--kx-ink); font-size: 12px; font-style: normal; letter-spacing: .08em; }
+.kx-t > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kx-cnt { margin-left: auto; color: var(--kx-mute); font: italic 800 18px/1 var(--kx-font); letter-spacing: .08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kx-cnt b { color: var(--kx-a); font-size: 30px; }
+.kx-cnt i { font-style: inherit; }
+.kx-x { flex: none; width: 44px; height: 44px; border: 1px solid var(--kx-line); background: var(--kx-ink); color: var(--kx-paper); font-size: 20px; line-height: 1; cursor: pointer; }
+.kx-x:hover { border-color: var(--kx-a); color: var(--kx-a); }
+
+.kx-stage { position: relative; z-index: 1; min-height: 0; margin: 0 96px; touch-action: pan-y; }
+.kx-fx { position: absolute; top: 0; left: -96px; z-index: 5; width: calc(100% + 192px); height: 100%; pointer-events: none; }   /* шире сцены — до краев экрана */
+/* 04.12 правка 2 (Ваня выбрал B): разворот = комикс слева + текст пунктов справа (как в A), на телефоне текст под панелью */
+.kx-page { position: absolute; inset: 22px 0 12px; display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr); gap: 0 48px; visibility: hidden; overscroll-behavior: contain; touch-action: pan-y; }
+.kx-grid { display: grid; gap: 24px 30px; min-width: 0; min-height: 0; }
+.kx-text { align-self: center; min-width: 0; max-height: 100%; overflow-y: auto; padding: 4px 6px 4px 0; }
+.kx-step { display: flex; align-items: flex-start; gap: 14px; margin: 0 0 24px; }
+.kx-step-n { flex: none; font-size: 24px; }
+.kx-step h3 { margin: 3px 0 0; color: var(--kx-soft); font: italic 700 17px/1.25 var(--kx-font); letter-spacing: .08em; text-transform: uppercase; }
+.kx-step.big { flex-direction: column; gap: 20px; margin: 0; }
+.kx-step.big .kx-step-n { font-size: 72px; }
+.kx-step.big h3 { color: var(--kx-paper); font-size: clamp(24px, 2.1vw, 34px); line-height: 1.15; }
+.kx-list { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.kx-list li { display: flex; align-items: flex-start; gap: 16px; color: var(--kx-soft); font-size: 18px; line-height: 1.5; }
+.kx-list li b { color: var(--kx-paper); }
+.kx-li-n { flex: none; width: 34px; height: 34px; margin-top: -2px; border-radius: 50%; background: var(--kx-a); color: var(--kx-ink); font: normal 800 17px/34px var(--kx-font); text-align: center; box-shadow: 0 0 0 3px var(--kx-ink); }
+.cjk .kx-step h3 { font-style: normal; letter-spacing: .03em; }
+.kx-page.on { visibility: visible; }
+
+.kx-nav { position: absolute; top: calc(50% - 40px); z-index: 7; width: 62px; height: 104px; padding: 0; border: 2px solid var(--kx-a); background: rgba(10,10,10,.75);
+  color: var(--kx-a); font: 700 54px/1 var(--kx-font); cursor: pointer; transform: skewX(-8deg); transition: background .15s, color .15s, opacity .15s; }
+.kx-nav:hover:not(:disabled) { background: var(--kx-a); color: var(--kx-ink); }
+.kx-nav:disabled { opacity: .18; cursor: default; }
+.kx-prev { left: 18px; }
+.kx-next { right: 18px; }
+.kx-prog { position: relative; z-index: 7; display: flex; gap: 6px; padding: 0 96px 12px; }
+.kx-prog button { flex: 1 1 0; min-width: 0; height: 22px; padding: 8px 0; border: 0; background: rgba(255,255,255,.14); background-clip: content-box; cursor: pointer; transform: skewX(-24deg); }
+.kx-prog button.done { background-color: color-mix(in srgb, var(--kx-a) 38%, transparent); }
+.kx-prog button.on { background-color: var(--kx-a); }
+
+/* панель: наклонная рамка (как плашки на сайте), внутри — кадр окна программы с теми же метками + подпись-плашка */
+.kx-pn { position: relative; min-width: 0; min-height: 0; --s: 22px; }
+.kx-in { position: absolute; inset: 0; padding: 3px; background: var(--kx-paper); clip-path: polygon(var(--s) 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
+.kx-body { display: flex; flex-direction: column; height: 100%; background: #0b0b0b; clip-path: polygon(var(--s) 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
+.kx-crop { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden;
+  background: #050505 repeating-linear-gradient(115deg, rgba(255,255,255,.03) 0 2px, transparent 2px 13px); }
+.kx-zoom { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.kx-zoom:focus-visible { outline: 3px solid var(--kx-b); outline-offset: -6px; }
+.kx .kx-img.use-fig { position: absolute; display: block; margin: 0; max-width: none; }
+.kx .kx-img.use-fig img { display: block; width: 100%; height: auto; max-width: none; border: 0; }   /* не зависим от глобального img сайта */
+.kx .kx-pn .use-fig .mk { width: 30px; height: 30px; font-size: 16px; line-height: 30px; box-shadow: 0 0 0 3px var(--kx-ink), 0 3px 12px rgba(0,0,0,.7); }
+.kx .kx-pn .use-fig .mk.kx-dim { opacity: .4; }
+.kx .kx-pn .use-fig .mk.kx-cur { box-shadow: 0 0 0 3px var(--kx-ink), 0 0 0 7px var(--kx-a), 0 4px 18px rgba(0,0,0,.85); }
+.kx-cap { flex: none; position: relative; padding: 12px calc(var(--s) + 18px) 14px; border-top: 3px solid var(--kx-a); background: #000; color: var(--kx-soft); font-size: 17px; line-height: 1.45; }
+.kx-cap b { color: var(--kx-paper); }
+.kx-cap h3 { margin: 0; color: var(--kx-paper); font: italic 700 clamp(18px, 1.8vw, 26px)/1.15 var(--kx-font); letter-spacing: .08em; text-transform: uppercase; }
+.cjk .kx-cap h3, .cjk .kx-cover-t { font-style: normal; letter-spacing: .03em; }
+.kx-num { position: absolute; z-index: 3; top: -14px; left: 2px; font-size: 46px; pointer-events: none; }
+/* 04.12 правка 3 (Ваня: «съехало», «и так везде»): ВСЕ таблички номеров — одно правило .kx-tag (угол панели, над заголовком шага, обложки, тег в переходе — тот же рисунок в komiks.js).
+   Наклон 8° — clip-path (ровная фигура, без skew у текста), тень — та же фигура со сдвигом .09em, цифра по центру плашки;
+   --dx / --dy — поправка на наклон курсива, считает komiks.js по шрифту (tagFix). Размер задает только font-size. */
+.kx-tag { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: max-content; min-width: 1.6em;
+  padding: calc(.1em - var(--dy, 0em)) calc(.42em + var(--dx, 0em)) calc(.1em + var(--dy, 0em)) calc(.42em - var(--dx, 0em));
+  color: var(--kx-ink); font-family: var(--kx-font); font-style: italic; font-weight: 800; line-height: 1; white-space: nowrap; --bg: var(--kx-a); }
+.kx-tag::before, .kx-tag::after { content: ""; position: absolute; inset: 0; clip-path: polygon(var(--kx-sl) 0, 100% 0, calc(100% - var(--kx-sl)) 100%, 0 100%); }
+.kx-tag::before { z-index: -2; background: #000; transform: translate(.09em, .09em); }
+.kx-tag::after { z-index: -1; background: var(--bg); }
+.kx-tag.sun { --bg: var(--kx-b); }
+
+/* развороты: панели разного размера */
+.L-splash1 { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+
+.L-top { grid-template-columns: 1fr 1fr; grid-template-rows: 1.15fr 1fr; }
+.L-top > :first-child { grid-column: 1 / -1; }
+.L-left { grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; }
+.L-left > :first-child { grid-row: 1 / -1; }
+.L-right { grid-template-columns: 1fr 1.3fr; grid-template-rows: 1fr 1fr; }
+.L-right > :nth-child(1) { grid-column: 2; grid-row: 1 / -1; }
+.L-right > :nth-child(2) { grid-column: 1; grid-row: 1; }
+.L-right > :nth-child(3) { grid-column: 1; grid-row: 2; }
+.L-two-a { grid-template-columns: 1.35fr 1fr; }
+.L-two-b { grid-template-columns: 1fr 1.35fr; }
+.L-splash3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1.3fr 1fr; }
+.L-splash3 > :first-child { grid-column: 1 / -1; }
+.kx-grid > .kx-splash { justify-self: center; align-self: center; width: 100%; }
+.L-splash2 { grid-template-columns: 1.5fr 1fr; }
+.L-solo, .L-one { grid-template-columns: minmax(0, 1fr); }
+
+/* телефон: одна панель на экран, стрелки внизу */
+@media (max-width: 760px) {
+  .kx-bar { gap: 10px; padding: 8px 10px 8px 14px; }
+  .kx-t { font-size: 13px; gap: 8px; }
+  .kx-t .n { font-size: 11px; padding: 2px 5px; }
+  .kx-cnt { font-size: 14px; }
+  .kx-cnt b { font-size: 22px; }
+  .kx-stage { margin: 0 14px; }
+  .kx-fx { left: -14px; width: calc(100% + 28px); }
+  .kx-page { inset: 22px 0 10px; display: flex; flex-direction: column; justify-content: safe center; gap: 18px; overflow-y: auto; }
+  .kx-grid { flex: none; }
+  .kx-text { align-self: stretch; max-height: none; overflow: visible; padding: 0 4px; }
+  .kx-step:not(.big) { display: none; }   /* на экране пункта шаг не повторяем — места мало */
+  .kx-step.big { flex-direction: row; align-items: center; gap: 14px; }
+  .kx-step.big .kx-step-n { font-size: 30px; }
+  .kx-step.big h3 { font-size: 19px; }
+  .kx-list li { gap: 12px; font-size: 16px; line-height: 1.45; }
+  .kx-li-n { width: 28px; height: 28px; font-size: 15px; line-height: 28px; }
+  .kx-pn { --s: 12px; }
+  .L-one { align-content: start; }
+  .L-one .kx-in { position: relative; inset: auto; }   /* одна панель: высота от содержимого, а не от сетки */
+  .L-one .kx-body { height: auto; }
+  .L-one .kx-crop { flex: none; height: clamp(180px, min(105vw, 100dvh - 340px), 520px); }
+  .L-one .kx-splash .kx-crop { height: clamp(150px, min(68vw, 100dvh - 300px), 400px); }
+  .kx-cap { padding: 10px calc(var(--s) + 12px) 12px; font-size: 16px; line-height: 1.42; }
+  .kx-num { font-size: 34px; top: -12px; }
+  .kx .kx-pn .use-fig .mk { width: 26px; height: 26px; font-size: 14px; line-height: 26px; }
+  .kx .kx-splash .use-fig .mk { width: 18px; height: 18px; font-size: 11px; line-height: 18px; box-shadow: 0 0 0 2px var(--kx-ink), 0 2px 6px rgba(0,0,0,.7); }
+  .kx-nav { top: auto; bottom: 10px; width: 58px; height: 46px; font-size: 34px; border-width: 2px; }
+  .kx-prev { left: 14px; }
+  .kx-next { right: 14px; }
+  .kx-prog { gap: 4px; padding: 0 92px 22px; min-height: 66px; align-items: center; }
+  .kx-prog button { height: 20px; padding: 7px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kx-cover-img, .kx-cover img, .kx-nav, .kx-open { transition: none; }
+  .kx-open:hover, .kx-open:focus-visible { transform: rotate(-1.5deg); }
+  .kx-cover:hover .kx-cover-img, .kx-cover:focus-visible .kx-cover-img { transform: none; }
+}
