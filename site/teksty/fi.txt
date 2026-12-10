@@ -27,20 +27,20 @@ f1t = Omat biisit
 f1 = mp3, flac, wav, ogg, m4a — **uusina** kappaleina omalla nimellä, pelin kappaleita korvaamatta. Jokaisen biisin äänenvoimakkuus 0–300 %, Auto ja ylikuormitussuoja mukana.
 f2t = Drop osuu GO:hon
 f2 = Kisan lähtö omalla biisillä: välivideon neljä kuvaa ja lähtölaskenta 3-2-1 soivat sen päällä, ja drop iskee heti GO!:n jälkeen. Ohjelma löytää dropin itse — voit siirtää sitä aallossa.
-f3t = Talli · Kaupunki · Kisat
+f3t = Pelipaikat
 f3 = Rastita, missä kukin biisi soi: talli, kaupunki päivällä, kaupunki yöllä, kisat päivällä, kisat yöllä. Pelin kappaleet samoin, erikseen joka paikkaan. **Tallista lähtö** — oma pätkäsi biisistä, kun ajat ulos. Profiilit eri musiikkivalikoimille.
 f4t = Yksi modi
 f4 = Rakentaa yhden modin Frosty Mod Manageriin. Pelin tiedostoja ei muuteta — kytke modi pois, ja peli on kuten ennenkin. **Ei kertojaa** — Ana ja ajon aikainen puhe vaikenevat.
 f5t = Puhdas zip
 f5 = Zipissä ei ole musiikkia eikä pelin tiedostoja: biisit ovat sinun, pelin kappaleet ja taustat luetaan omasta pelistäsi.
-f6t = YouTube · YT Music · Spotify
+f6t = Musiikkipalvelut
 f6 = Liitä linkki biisiin, soittolistaan tai albumiin — tai monta linkkiä, tai .txt-lista. Ohjelma lataa ne itse; musiikkivideon linkistä se ottaa saman biisin YT Musicista, ilman introa ja sketsejä. Myös Spotify-linkki käy: lista tulee Spotifysta, biisit YT Musicista.
 
 # --- tarvitset ---
 need_h = Tarvitset
-n1 = **Windows 10 tai 11** — Microsoft Edge on valmiina, ikkuna käyttää sitä.
+n1 = **Windows 10 tai 11** — Microsoft Edge on valmiina, ikkuna käyttää sitä. Steam Deckille on erillinen SteamOS-zip.
 n2 = **Need for Speed Heat** — Steam tai EA app.
-n3 = **Frosty Mod Manager**, HarGabtin versio — [julkaisut](fmm). Käynnistä se kerran ja valitse peli. Pelaatko UNITEn kanssa? Myös virallinen **1.0.6.3** käy: ohjelma kytkee UNITE-tilan itse päälle.
+n3 = **Frosty Mod Manager**, HarGabtin versio — [julkaisut](fmm). Käynnistä se kerran ja valitse peli. Pelaatko UNITEn kanssa? Myös virallinen **1.0.6.3** käy: ohjelma kytkee UNITE-tilan itse päälle. SteamOSissa Frostyä ei tarvita: ohjelma asentaa modin itse.
 n4 = Pelin salausavain — **NFS Heat Frosty Key** [Nexus Modsissa](key): laita **NFSHEAT.key** Frosty Mod Managerin kansioon.
 
 # --- näin se toimii ---
@@ -48,14 +48,14 @@ how_h = Näin se toimii
 s1 = Pura **koko** zip tavalliseen kansioon — Työpöytä, Tiedostot, D:\Mods… Ei Program Filesiin.
 s2 = Käynnistä **Heat Soundtrack.exe**, valitse kieli ja hyväksy ehdot. Ensimmäinen käynnistys lukee pelin — muutama minuutti, vain kerran.
 s3 = **+ LISÄÄ BIISI** → valitse tiedosto → rastita, missä se soi; kisoissa tarkista drop, tallissa lähtö → **Tallenna**.
-s3yt = Tai **▶ YT MUSICISTA** → liitä linkki (biisi, soittolista, albumi), monta linkkiä tai .txt-lista → **Lataa**.
-s3ytsub = Musiikkivideon linkki — ohjelma ottaa saman biisin YT Musicista, ilman introa ja sketsejä. Ennen soittolistaa se näyttää, montako biisiä siinä on, montako sinulla jo on, ajan ja koon; jo olemassa olevat biisit ohitetaan. .txt-lista: Nimi,Esittäjä,Linkki; (latinalaisin kirjaimin) — ohjelma näyttää esimerkkitiedoston.
+s3yt = Tai **▶ YT MUSICISTA** → liitä linkki (biisi, soittolista, albumi), monta linkkiä tai .txt-lista → **Lataa**. Spotifylla on oma painike: liitä kappaleen, albumin tai soittolistan linkki.
+s3ytsub = Musiikkivideon linkki — ohjelma ottaa saman biisin YT Musicista, ilman introa ja sketsejä. Ennen soittolistaa se näyttää, montako biisiä siinä on, montako sinulla jo on, ajan ja koon; jo olemassa olevat biisit ohitetaan. .txt-lista: Nimi,Esittäjä,Linkki; (latinalaisin kirjaimin) — ohjelma näyttää esimerkkitiedoston. Spotify toimittaa vain soittolistan; ohjelma lataa kappaleet YT Musicista.
 s3sub = Biisit ovat ohjelman vieressä olevassa **Music**-kansiossa, jokaisella biisillä oma numeroitu kansio: Music\1\, Music\2\… Käsinkin onnistuu: uusi numeroitu kansio, jossa on biisin tiedosto ja kuva. Kansikuva on vain ohjelmaa varten — se ei mene peliin.
 s4 = **RAKENNA MODI**. Modi ilmestyy Frosty Mod Managerin listaan.
-s5 = Frosty Mod Managerissa: rastita **Heat Soundtrack**, kytke muut musiikkimodit pois, paina **Launch**. UNITEn kanssa: pidä se päällä ja laita **Heat Soundtrack** sen alle.
+s5 = Frosty Mod Managerissa: rastita **Heat Soundtrack**, kytke muut musiikkimodit pois, paina **Launch**. UNITEn kanssa: pidä se päällä ja laita **Heat Soundtrack** sen alle. Steam Deckillä ohjelma asentaa modin itse; lisää Steamin käynnistysasetus ikkunasta kerran.
 off_h = Vain offline.
 off = Modit ovat yksinpeliin. Ennen kuin menet Online-tilaan, käynnistä peli **ilman modeja**. Online-pelaaminen modien kanssa voi johtaa EA-tilisi sulkemiseen.
-ss = Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella, siksi SmartScreen varoittaa siitä. Klikkaa **Lisätietoja** → **Suorita silti**. Koodi on avointa — [GitHubissa](github) ja zipin ”source”-kansiossa.
+ss = Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella, siksi SmartScreen varoittaa siitä. Klikkaa **Lisätietoja (More info)** → **Suorita silti (Run anyway)**. Koodi on avointa — [GitHubissa](github) ja zipin ”source”-kansiossa.
 
 # --- muutokset: yksi rivi jokaiselle versiolle sajt.txt:n «versions»-rivistä ---
 log_h = Muutokset
@@ -119,7 +119,7 @@ wDl = **Lataa Heat Soundtrack**: tämän sivun yläreunan **Lataa**-painike → 
 wUnzip = **Pura koko zip**: oikea klikkaus tiedostoon → **Pura kaikki…** → valitse tavallinen kansio (Työpöytä, Tiedostot, D:\Mods…) → **Pura**. Ei Program Filesiin.
 wUnzipS = Älä käynnistä ohjelmaa suoraan zipin sisältä — se tarvitsee tiedostonsa vierelleen.
 wRun = Avaa purettu kansio ja kaksoisklikkaa **Heat Soundtrack.exe**.
-wRunS = Sininen ikkuna ”Windows suojasi tietokonettasi”? Klikkaa **Lisätietoja** → **Suorita silti**. Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella — siinä koko syy.
+wRunS = Sininen ikkuna ”Windows suojasi tietokonettasi”? Klikkaa **Lisätietoja (More info)** → **Suorita silti (Run anyway)**. Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella — siinä koko syy.
 oDesk = Vaihda Deck **työpöytätilaan**: **Steam**-painike → **Power** → **Switch to Desktop** (suomenkielisessä Steamissa samat kohdat suomeksi).
 oBrowser = Avaa selain — **Firefox** tai **Chrome**. Ei vielä selainta? **Discover** (ostoskassi alapaneelissa) → hae Firefox → **Install**.
 oBrowserS = Ohjelman ikkuna avautuu tässä selaimessa — SteamOS:ssä se toimii näin, joten pidä selain asennettuna.
@@ -168,7 +168,7 @@ iwc4 = Käynnistä **FrostyModManager.exe**: **Scan** löytää pelin (tai **Add
 iwc4b = Frosty kysyy avainta: avaa Nexuksen avaintiedosto, kopioi rivi, liitä → **Done**. Odota latausta ja sulje Frosty.
 iwc5 = Täällä sivulla: **Lataa**.
 iwc6 = **GitHub** — zip suoraan, tai **Google Drive**.
-iwc7 = Pura **koko** zip tavalliseen kansioon (ei Program Files) ja käynnistä **Heat Soundtrack.exe**. Sininen ikkuna — ”Lisätietoja” → ”Suorita silti”.
+iwc7 = Pura **koko** zip tavalliseen kansioon (ei Program Files) ja käynnistä **Heat Soundtrack.exe**. Sininen ikkuna — ”Lisätietoja (More info)” → ”Suorita silti (Run anyway)”.
 iwc8 = Valitse kieli.
 iwc9 = Hyväksy ehdot.
 iwc10 = Ohjelma löysi pelin ja Frostyn itse — tarkista ja paina **Oikein**.

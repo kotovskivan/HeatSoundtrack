@@ -28,20 +28,20 @@ f1t = 你的歌曲
 f1 = mp3、flac、wav、ogg、m4a —— 以你自己的名称作为**新**曲目加入，不会替换游戏原有曲目。每首歌的音量 0–300%，带“自动”和过载保护。
 f2t = GO 时起 Drop
 f2 = 用你的歌开始比赛：过场的四个画面和 3-2-1 倒计时伴着它播放，GO! 之后马上进入 Drop。Drop 由程序自动找到，也可以在波形上拖动。
-f3t = 车库 · 城市 · 比赛
+f3t = 游戏场景
 f3 = 勾选每首歌在哪里播放：车库、白天城市、夜晚城市、白天比赛、夜晚比赛。游戏原有曲目也一样，每个场景分别设置。**驶出车库** —— 驶出车库时播放你选的那一段。可为不同的音乐组合建立配置。
 f4t = 一个模组
 f4 = 为 Frosty Mod Manager 生成一个模组。游戏文件不会被修改 —— 关闭模组，游戏就恢复原样。**关闭旁白** —— Ana 和驾驶中的对话都会安静下来。
 f5t = 干净的 zip
 f5 = zip 里没有音乐，也没有游戏文件：歌曲是你自己的，游戏曲目和背景从你自己的游戏中读取。
-f6t = YouTube · YT Music · Spotify
+f6t = 音乐服务
 f6 = 粘贴单曲、播放列表或专辑链接，也可以一次多个链接或 .txt 列表。程序会自动下载；MV 链接会从 YT Music 取同一首歌，没有片头和小剧情。 也可以用 Spotify 链接：列表来自 Spotify，歌曲来自 YT Music。
 
 # --- what you need ---
 need_h = 需要准备
-n1 = **Windows 10 或 11** —— 系统自带 Microsoft Edge，程序窗口要用到它。
+n1 = **Windows 10 或 11** —— 系统自带 Microsoft Edge，程序窗口要用到它。 Steam Deck 使用单独的 SteamOS zip。
 n2 = **Need for Speed Heat** —— Steam 或 EA app。
-n3 = **Frosty Mod Manager**，HarGabt 的版本 —— [发布页](fmm)。先运行一次并选择游戏。用 UNITE 玩？官方 **1.0.6.3** 也可以：程序会自动打开 UNITE 模式。
+n3 = **Frosty Mod Manager**，HarGabt 的版本 —— [发布页](fmm)。先运行一次并选择游戏。用 UNITE 玩？官方 **1.0.6.3** 也可以：程序会自动打开 UNITE 模式。 在 SteamOS 上不需要 Frosty：程序会直接安装模组。
 n4 = 游戏的加密密钥 —— [Nexus Mods](key) 上的 **NFS Heat Frosty Key**：把 **NFSHEAT.key** 放进 Frosty Mod Manager 文件夹。
 
 # --- how to use ---
@@ -49,14 +49,14 @@ how_h = 使用方法
 s1 = 把**整个** zip 解压到普通文件夹 —— 桌面、文档、D:\Mods… 不要放在 Program Files。
 s2 = 运行 **Heat Soundtrack.exe**，选择语言并接受条款。首次启动会读取游戏 —— 需要几分钟，只有这一次。
 s3 = **+ 添加歌曲** → 选择文件 → 勾选播放场景；比赛检查 Drop，车库检查驶出段 → **保存**。
-s3yt = 或者 **▶ 从 YT Music 导入** → 粘贴链接（单曲、播放列表、专辑），也可以多个链接或 .txt 列表 → **下载**。
-s3ytsub = MV 链接会从 YT Music 取同一首歌，没有片头和小剧情。导入播放列表前会显示歌曲数、已有数量、所需时间和空间；已有的歌曲会跳过。.txt 列表：标题,艺术家,链接;（用拉丁字母）—— 程序里有示例文件。
+s3yt = 或者 **▶ 从 YT Music 导入** → 粘贴链接（单曲、播放列表、专辑），也可以多个链接或 .txt 列表 → **下载**。 Spotify 有单独按钮：粘贴歌曲、专辑或播放列表链接。
+s3ytsub = MV 链接会从 YT Music 取同一首歌，没有片头和小剧情。导入播放列表前会显示歌曲数、已有数量、所需时间和空间；已有的歌曲会跳过。.txt 列表：标题,艺术家,链接;（用拉丁字母）—— 程序里有示例文件。 Spotify 只提供播放列表；歌曲由程序从 YT Music 下载。
 s3sub = 歌曲放在程序旁边的 **Music** 文件夹里，每首一个编号文件夹：Music\1\、Music\2\… 也可以手动：新建一个编号文件夹，放入歌曲文件和一张图片。封面只在本程序中显示，不会进入游戏。
 s4 = **生成模组**。模组会出现在 Frosty Mod Manager 的列表里。
-s5 = 在 Frosty Mod Manager 中勾选 **Heat Soundtrack**，关闭其他音乐模组，点击 **Launch**。有 UNITE 时：保持开启，把 **Heat Soundtrack** 放在它下面。
+s5 = 在 Frosty Mod Manager 中勾选 **Heat Soundtrack**，关闭其他音乐模组，点击 **Launch**。有 UNITE 时：保持开启，把 **Heat Soundtrack** 放在它下面。 在 Steam Deck 上程序会自行安装模组；只需在窗口中添加一次 Steam 启动项。
 off_h = 仅限离线。
 off = 模组只用于单人游戏。玩 Online 前，请**不带模组**启动游戏。带模组玩 Online 可能导致 EA 账号被封。
-ss = 程序没有付费证书签名，所以 SmartScreen 会发出警告。点击 **更多信息** → **仍要运行**。代码是开源的 —— 在 [GitHub](github) 和 zip 中的 “source” 文件夹里。
+ss = 程序没有付费证书签名，所以 SmartScreen 会发出警告。点击 **更多信息 (More info)** → **仍要运行 (Run anyway)**。代码是开源的 —— 在 [GitHub](github) 和 zip 中的 “source” 文件夹里。
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = 更新内容
@@ -120,7 +120,7 @@ wDl = **下载 Heat Soundtrack**：本页顶部的 **下载** 按钮 → **GitHu
 wUnzip = **解压整个 zip**：右键点击文件 → **全部解压缩…** → 选一个普通文件夹（桌面、文档、D:\Mods…）→ **解压缩**。不要放进 Program Files。
 wUnzipS = 不要直接在 zip 里打开程序 —— 它需要旁边的文件。
 wRun = 打开解压出来的文件夹，双击 **Heat Soundtrack.exe**。
-wRunS = 弹出蓝色窗口 “Windows 已保护你的电脑”？点击 **更多信息** → **仍要运行**。程序没有用付费证书签名 —— 原因仅此而已。
+wRunS = 弹出蓝色窗口 “Windows 已保护你的电脑”？点击 **更多信息 (More info)** → **仍要运行 (Run anyway)**。程序没有用付费证书签名 —— 原因仅此而已。
 oDesk = 把 Deck 切换到 **桌面模式**：**Steam** 键 → **Power** → **Switch to Desktop**（Steam 是中文时，就是对应的中文菜单项）。
 oBrowser = 打开浏览器 —— **Firefox** 或 **Chrome**。还没有？**Discover**（底部任务栏上的购物袋图标）→ 搜索 Firefox → **Install**。
 oBrowserS = 程序的窗口就是在这个浏览器里打开的 —— 在 SteamOS 上就是这样运行的，所以别卸载浏览器。
@@ -169,7 +169,7 @@ iwc4 = 运行 **FrostyModManager.exe**：**Scan** 找到游戏（或 **Add** →
 iwc4b = Frosty 会要密钥：打开从 Nexus 下载的密钥文件，复制那一行，粘贴 → **Done**。等加载完再关闭 Frosty。
 iwc5 = 就在本站：**下载**。
 iwc6 = **GitHub** —— 直接下载 zip，或 **Google 云端硬盘**。
-iwc7 = 把 zip **全部**解压到普通文件夹（不要 Program Files），运行 **Heat Soundtrack.exe**。蓝色窗口 —— “更多信息” → “仍要运行”。
+iwc7 = 把 zip **全部**解压到普通文件夹（不要 Program Files），运行 **Heat Soundtrack.exe**。蓝色窗口 —— “更多信息 (More info)” → “仍要运行 (Run anyway)”。
 iwc8 = 选择语言。
 iwc9 = 接受条款。
 iwc10 = 程序自己找到了游戏和 Frosty —— 检查后点 **正确**。

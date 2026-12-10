@@ -28,20 +28,20 @@ f1t = Senin şarkıların
 f1 = mp3, flac, wav, ogg, m4a — kendi adınla **yeni** parçalar olarak, oyunun parçalarının yerine değil. Her şarkının sesi %0–300 arası, Otomatik ve aşırı yük korumasıyla.
 f2t = GO'da drop
 f2 = Kendi şarkınla yarış başlangıcı: ara sahnenin dört karesi ve 3-2-1 geri sayımı onun üstünde akar, drop GO!'dan hemen sonra patlar. Drop'u program kendisi bulur — dalga üzerinde kaydırabilirsin.
-f3t = Garaj · Şehir · Yarış
+f3t = Oyun içi yerler
 f3 = Her şarkının nerede çalacağını işaretle: garaj, gündüz şehir, gece şehir, gündüz yarışları, gece yarışları. Oyunun parçaları da aynı şekilde, her yer için ayrı. **Garajdan çıkış** — garajdan çıkarken şarkının senin seçtiğin kısmı. Farklı müzik setleri için profiller.
 f4t = Tek mod
 f4 = Frosty Mod Manager için tek bir mod oluşturur. Oyun dosyaları değişmez — modu kapat, oyun eskisi gibi olur. **Anlatıcısız** — Ana ve sürüş sohbetleri susar.
 f5t = Temiz zip
 f5 = Zip'te müzik ve oyun dosyası yok: şarkılar senin, parçalar ve arka planlar kendi oyunundan okunur.
-f6t = YouTube · YT Music · Spotify
+f6t = Müzik servisleri
 f6 = Şarkı, çalma listesi ya da albüm bağlantısını yapıştır — ya da çok sayıda bağlantı veya .txt listesi. Program kendisi indirir; klip bağlantısı YT Music'teki aynı şarkıyı girişler ve sahneler olmadan alır. Spotify linki de olur: liste Spotify'dan, şarkılar YT Music'ten gelir.
 
 # --- what you need ---
 need_h = Gerekenler
-n1 = **Windows 10 ya da 11** — Microsoft Edge yerleşik gelir, pencere onu kullanır.
+n1 = **Windows 10 ya da 11** — Microsoft Edge yerleşik gelir, pencere onu kullanır. Steam Deck için ayrı bir SteamOS zip'i var.
 n2 = **Need for Speed Heat** — Steam ya da EA app.
-n3 = **Frosty Mod Manager**, HarGabt'ın versiyonu — [sürümler](fmm). Bir kez başlat ve oyunu seç. UNITE ile mi oynuyorsun? Resmi **1.0.6.3** de olur: program UNITE modunu kendisi açar.
+n3 = **Frosty Mod Manager**, HarGabt'ın versiyonu — [sürümler](fmm). Bir kez başlat ve oyunu seç. UNITE ile mi oynuyorsun? Resmi **1.0.6.3** de olur: program UNITE modunu kendisi açar. SteamOS'ta Frosty gerekmez; program modu kendisi kurar.
 n4 = Oyunun şifreleme anahtarı — [Nexus Mods](key) sitesindeki **NFS Heat Frosty Key**: **NFSHEAT.key** dosyasını Frosty Mod Manager klasörüne koy.
 
 # --- how to use ---
@@ -49,14 +49,14 @@ how_h = Nasıl kullanılır
 s1 = Zip'in **tamamını** normal bir klasöre çıkar — Masaüstü, Belgeler, D:\Mods… Program Files'a değil.
 s2 = **Heat Soundtrack.exe** dosyasını başlat, dili seç ve koşulları kabul et. İlk açılışta program oyunu okur — birkaç dakika, sadece bir kez.
 s3 = **+ ŞARKI EKLE** → bir dosya seç → nerede çalacağını işaretle; yarışlar için drop'u, garaj için çıkışı kontrol et → **Kaydet**.
-s3yt = Ya da **▶ YT MUSIC'TEN** → bir link yapıştır (şarkı, çalma listesi, albüm), çok sayıda link ya da .txt listesi → **İndir**.
-s3ytsub = Klip bağlantısı — program YT Music'teki aynı şarkıyı girişler ve sahneler olmadan alır. Çalma listesinden önce kaç şarkı olduğunu, kaçının zaten olduğunu, süreyi ve yeri gösterir; zaten olanları atlar. .txt listesi: Ad,Sanatçı,Bağlantı; (Latin harfleriyle) — örnek dosya programda var.
+s3yt = Ya da **▶ YT MUSIC'TEN** → bir link yapıştır (şarkı, çalma listesi, albüm), çok sayıda link ya da .txt listesi → **İndir**. Spotify için ayrı düğme var: şarkı, albüm veya çalma listesi bağlantısını yapıştır.
+s3ytsub = Klip bağlantısı — program YT Music'teki aynı şarkıyı girişler ve sahneler olmadan alır. Çalma listesinden önce kaç şarkı olduğunu, kaçının zaten olduğunu, süreyi ve yeri gösterir; zaten olanları atlar. .txt listesi: Ad,Sanatçı,Bağlantı; (Latin harfleriyle) — örnek dosya programda var. Yalnızca liste Spotify’dan gelir; program şarkıları YT Music’ten indirir.
 s3sub = Şarkılar programın yanındaki **Music** klasöründe, her biri numaralı bir klasörde: Music\1\, Music\2\… Elle de olur: numaralı yeni bir klasör, içinde şarkı dosyası ve bir resim. Kapak sadece program içindir — oyuna girmez.
 s4 = **MOD OLUŞTUR**. Mod, Frosty Mod Manager'ın listesinde görünür.
-s5 = Frosty Mod Manager'da **Heat Soundtrack**'i işaretle, diğer müzik modlarını kapat, **Launch**'a bas. UNITE ile: onu açık bırak, **Heat Soundtrack**'i altına koy.
+s5 = Frosty Mod Manager'da **Heat Soundtrack**'i işaretle, diğer müzik modlarını kapat, **Launch**'a bas. UNITE ile: onu açık bırak, **Heat Soundtrack**'i altına koy. Steam Deck'te program modu kendisi kurar; Steam başlatma seçeneğini pencereden bir kez ekle.
 off_h = Sadece çevrimdışı.
 off = Modlar tek oyunculu oyun içindir. Online oynamadan önce oyunu **modsuz** başlat. Modlarla Online oynamak EA hesabının yasaklanmasına yol açabilir.
-ss = Program ücretli bir sertifikayla imzalı değil, bu yüzden SmartScreen uyarır. **Ek bilgi** → **Yine de çalıştır**'a tıkla. Kod açık — [GitHub](github)'da ve zip içindeki “source” klasöründe.
+ss = Program ücretli bir sertifikayla imzalı değil, bu yüzden SmartScreen uyarır. **Ek bilgi (More info)** → **Yine de çalıştır (Run anyway)**'a tıkla. Kod açık — [GitHub](github)'da ve zip içindeki “source” klasöründe.
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = Yenilikler
@@ -120,7 +120,7 @@ wDl = **Heat Soundtrack'i indir**: bu sayfanın üstündeki **İndir** düğmesi
 wUnzip = **Zip'in tamamını çıkar**: dosyaya sağ tık → **Tümünü ayıkla…** → normal bir klasör seç (Masaüstü, Belgeler, D:\Mods…) → **Ayıkla**. Program Files'a değil.
 wUnzipS = Programı doğrudan zip'in içinden başlatma — yanında kendi dosyalarına ihtiyacı var.
 wRun = Çıkarılan klasörü aç ve **Heat Soundtrack.exe** dosyasına çift tıkla.
-wRunS = Mavi pencere “Windows bilgisayarınızı korudu”? **Ek bilgi** → **Yine de çalıştır** tıkla. Program ücretli bir sertifikayla imzalı değil — tek sebep bu.
+wRunS = Mavi pencere “Windows bilgisayarınızı korudu”? **Ek bilgi (More info)** → **Yine de çalıştır (Run anyway)** tıkla. Program ücretli bir sertifikayla imzalı değil — tek sebep bu.
 oDesk = Deck'i **masaüstü moduna** geçir: **Steam** düğmesi → **Power** → **Switch to Desktop** (Steam Türkçeyse aynı maddeler Türkçe).
 oBrowser = Bir tarayıcı aç — **Firefox** ya da **Chrome**. Yok mu? **Discover** (alttaki çubukta alışveriş çantası) → Firefox'u bul → **Install**.
 oBrowserS = Programın penceresi bu tarayıcıda açılır — SteamOS'ta böyle çalışır, o yüzden tarayıcıyı silme.
@@ -169,7 +169,7 @@ iwc4 = **FrostyModManager.exe**'yi başlat: **Scan** oyunu bulur (ya da **Add** 
 iwc4b = Frosty anahtar ister: Nexus'taki anahtar dosyasını aç, satırı kopyala, yapıştır → **Done**. Yüklenmesini bekle ve Frosty'yi kapat.
 iwc5 = Burada, sitede: **İndir**.
 iwc6 = **GitHub** — doğrudan zip, ya da **Google Drive**.
-iwc7 = Zip'in **tamamını** normal bir klasöre çıkar (Program Files değil) ve **Heat Soundtrack.exe**'yi başlat. Mavi pencere — “Ek bilgi” → “Yine de çalıştır”.
+iwc7 = Zip'in **tamamını** normal bir klasöre çıkar (Program Files değil) ve **Heat Soundtrack.exe**'yi başlat. Mavi pencere — “Ek bilgi (More info)” → “Yine de çalıştır (Run anyway)”.
 iwc8 = Dili seç.
 iwc9 = Koşulları kabul et.
 iwc10 = Program oyunu ve Frosty'yi kendisi buldu — kontrol et ve **Doğru**'a bas.
