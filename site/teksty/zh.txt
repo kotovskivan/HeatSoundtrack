@@ -60,7 +60,7 @@ ss = 程序没有付费证书签名，所以 SmartScreen 会发出警告。点�
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = 更新内容
-log 1.0.1 = 支持官方 Frosty 1.0.6.x 和 UNITE（“兼容 UNITE”模式）、启动片头、⚙ 设置、筛选、选择 + 对选中项操作、动画开 / 关、彻底删除、更清楚的错误提示、yt-dlp 2026.11.23。已在游戏中测试：Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5。\n**Steam Deck（SteamOS）：**单独的 zip——[HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos)。在桌面模式下双击“First Launch”即可，不需要 Frosty Mod Manager。
+log 1.0.1 = 支持官方 Frosty 1.0.6.x 和 UNITE（“兼容 UNITE”模式）、启动片头、⚙ 设置、筛选、选择 + 对选中项操作、动画开 / 关、彻底删除、更清楚的错误提示、yt-dlp 2026.11.23。已在游戏中测试：Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5。\n**Steam Deck（SteamOS）：**单独的 zip——[HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos)。在桌面模式下双击“First Launch”即可，不需要 Frosty Mod Manager。\nSteamOS：修复了模组安装错误“no mods.json”。
 log 1.0 = 首次发布：自己的歌作为新曲目用于五个场景、GO 时起 Drop 的比赛起步、驶出车库、每首歌的音量、关闭旁白、YouTube / YT Music 和 Spotify、配置、14 种语言。
 
 # --- bottom ---

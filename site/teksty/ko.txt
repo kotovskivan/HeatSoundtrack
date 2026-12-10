@@ -60,7 +60,7 @@ ss = 유료 인증서로 서명하지 않아서 SmartScreen이 경고합니다. 
 
 # --- what's new: one line per version from sajt.txt «versions» ---
 log_h = 새로운 소식
-log 1.0.1 = 공식 Frosty 1.0.6.x와 UNITE 지원("UNITE 호환" 모드), 시작 인트로, ⚙ 설정, 필터, 선택 + 선택한 항목 작업, 애니메이션 켜기 / 끄기, 완전히 삭제, 더 알기 쉬운 오류, yt-dlp 2026.11.23. 게임에서 테스트 완료: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.\n**Steam Deck(SteamOS):** 별도 zip — [HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos). 데스크톱 모드에서 “First Launch”를 더블클릭하세요. Frosty Mod Manager는 필요 없어요.
+log 1.0.1 = 공식 Frosty 1.0.6.x와 UNITE 지원("UNITE 호환" 모드), 시작 인트로, ⚙ 설정, 필터, 선택 + 선택한 항목 작업, 애니메이션 켜기 / 끄기, 완전히 삭제, 더 알기 쉬운 오류, yt-dlp 2026.11.23. 게임에서 테스트 완료: Frosty Mod Manager 1.0.6.3 + UNITE Heat 3.5.\n**Steam Deck(SteamOS):** 별도 zip — [HeatSoundtrack-1.0.1-SteamOS.zip](download_steamos). 데스크톱 모드에서 “First Launch”를 더블클릭하세요. Frosty Mod Manager는 필요 없어요.\nSteamOS: 모드 설치 오류 "no mods.json" 수정.
 log 1.0 = 첫 릴리스: 내 노래를 새 트랙으로 다섯 곳에, GO에 드롭이 터지는 레이스 스타트, 차고 출발, 노래마다 볼륨, 내레이터 끄기, YouTube / YT Music과 Spotify, 프로필, 14개 언어.
 
 # --- bottom ---
