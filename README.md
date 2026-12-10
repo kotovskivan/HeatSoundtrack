@@ -66,11 +66,14 @@ with the assembly name "Heat Soundtrack" several antivirus engines flag it by he
 
 - The first argument is the Frosty Mod Manager folder: `FrostySdk.dll`, `FrostyCore.dll` are compile references;
   `FrostyHash.dll`, `FrostyModSupport.dll`, `FrostyControls.dll`, `Profiles\NFSHEATSDK.dll` and `ThirdParty\` are copied next to the exe.
-- The second argument (optional) is a folder with the EA audio encoder: `Tool.exe`, `eaxmaenc.dll`, `libatrac9.dll`,
-  `libmp3lame.dll`, `msvcr120.dll`. They come from the Sound Editor plugin of Frosty Editor (HarGabt's fork) and are shipped
+- The second argument (optional) is a folder with the EA audio encoder: `Tool.exe`,
+  `libmp3lame.dll`. They come from the Sound Editor plugin of Frosty Editor (HarGabt's fork) and are shipped
   unmodified in the release zip (`app\encoder\`) — you can copy them from there.
+- `app\encoder\libatrac9.dll` is our own empty stub (`stub\`, GPL v3, no Sony code): `Tool.exe` does not start without a file of this name,
+  but does not use it for EALayer3. `build.cmd` builds it if `gcc` is on PATH (for example
+  [w64devkit](https://github.com/skeeto/w64devkit)), otherwise copy it from the release zip.
 - `vcruntime140.dll` and `vcruntime140_1.dll` (Microsoft Visual C++ runtime) are copied from `System32` into `app\frosty\`
-  (and `app\encoder\`) — so the program works on a clean Windows without the Visual C++ Redistributable.
+  — so the program works on a clean Windows without the Visual C++ Redistributable.
 - Not built by `build.cmd`: `app\yt-dlp.exe` ([yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases)) — copy it from the release zip if you need it.
 - The zip has no Visual C++ installer: if the runtime still fails to load, the program opens Microsoft's download
   ([vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe)).
@@ -84,6 +87,7 @@ You also need the game's encryption key for Frosty — **NFS Heat Frosty Key**
 |---|---|
 | `Heat Soundtrack.exe` | this repository (`build.cmd`), not signed — no paid certificate |
 | `app\encoder\Tool.exe` | EA audio encoder from Frosty Editor's Sound Editor plugin (HarGabt's fork), unmodified |
+| `app\encoder\libatrac9.dll` | our own empty stub (`stub\`), no Sony code |
 | `app\frosty\ThirdParty\fifaconfig.exe` | part of Frosty Mod Manager's `ThirdParty` folder, unmodified |
 | `app\yt-dlp.exe` | [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), official release, unmodified |
 

@@ -16,11 +16,14 @@ Frosty Toolsuite — app\frosty\ (FrostySdk, FrostyCore, FrostyHash, FrostyModSu
 Frosty third-party libraries — app\frosty\ThirdParty\ (as shipped with Frosty Mod Manager):
   Newtonsoft.Json, zstd, LZ4, zlib, LZMA, UnRAR and others — under their own licenses.
 
-EA audio encoder — app\encoder\Tool.exe + eaxmaenc.dll — from the Sound Editor plugin of Frosty Editor
-  (HarGabt fork, same link as above). Turns your song into the game's audio format.
-  With its libraries: LAME (libmp3lame.dll) — https://lame.sourceforge.io ;
-  LibAtrac9 (libatrac9.dll) — https://github.com/Thealexbarney/LibAtrac9 ;
-  Microsoft Visual C++ runtime (msvcr120.dll).
+EA audio encoder — app\encoder\Tool.exe — EA Sound eXchange (sx) 6.00 by EATech, taken unchanged from the Sound Editor plugin
+  of Frosty Editor (HarGabt fork, same link as above). Turns your song into the game's audio format (EALayer3).
+  It is a closed EA tool, not part of this program: the GPL does not cover it.
+  It uses LAME (app\encoder\libmp3lame.dll) — https://lame.sourceforge.io (GNU LGPL).
+  app\encoder\libatrac9.dll — our own empty stub, no Sony code: Tool.exe does not start without a file of this name,
+  but does not use it for EALayer3. Source: stub\ on GitHub (GNU GPL v3).
+
+Microsoft Visual C++ runtime — app\frosty\vcruntime140.dll, vcruntime140_1.dll — by Microsoft, unchanged.
 
 yt-dlp — app\yt-dlp.exe — downloads a song (sound, cover, artist and title) from a YouTube / YT Music link,
   album or playlist (the "From YT Music" button). Official release yt-dlp.exe 2026.11.23, unchanged.

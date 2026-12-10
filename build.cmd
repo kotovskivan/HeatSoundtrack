@@ -40,12 +40,23 @@ rem the window (HTML/JS/CSS) and docs (README.txt + README\ in 13 more languages
 xcopy /y /e /q "%HERE%web" "%OUT%\app\web\" >nul
 del /q "%OUT%\app\web\dialog-demo.html" 2>nul
 xcopy /y /e /q "%HERE%docs" "%OUT%\" >nul
-rem EA audio encoder (optional here): Tool.exe + eaxmaenc.dll + libatrac9.dll + libmp3lame.dll + msvcr120.dll
-if not "%ENC%"=="" for %%f in (Tool.exe eaxmaenc.dll libatrac9.dll libmp3lame.dll msvcr120.dll) do copy /y "%ENC%\%%f" "%OUT%\app\encoder\" >nul
-rem Microsoft Visual C++ runtime: a clean Windows has no VCRUNTIME140.dll - FrostyHash, libzstd, zlibwapi and eaxmaenc need it,
+rem EA audio encoder (optional here): Tool.exe + libmp3lame.dll
+if not "%ENC%"=="" for %%f in (Tool.exe libmp3lame.dll) do copy /y "%ENC%\%%f" "%OUT%\app\encoder\" >nul
+rem libatrac9.dll: our own empty stub (stub\, no Sony code). Do not take the file of this name from the Frosty plugin.
+where gcc >nul 2>nul
+if errorlevel 1 goto nogcc
+pushd "%HERE%stub"
+windres libatrac9.rc -O coff -o version.o
+gcc -shared -Os -s -nostdlib -e DllMain -Wl,--no-insert-timestamp -o "%OUT%\app\encoder\libatrac9.dll" libatrac9.c libatrac9.def version.o
+del version.o
+popd
+goto stubdone
+:nogcc
+echo libatrac9.dll: gcc is not on PATH - copy app\encoder\libatrac9.dll from the release zip
+:stubdone
+rem Microsoft Visual C++ runtime: a clean Windows has no VCRUNTIME140.dll - FrostyHash, libzstd, zlibwapi need it,
 rem the game's Oodle (oo2core_9_win64.dll) needs VCRUNTIME140_1.dll. The program loads app\frosty first (SetDllDirectory in App.cs).
 for %%f in (vcruntime140.dll vcruntime140_1.dll) do if exist "%WINDIR%\System32\%%f" copy /y "%WINDIR%\System32\%%f" "%OUT%\app\frosty\" >nul
-if exist "%WINDIR%\System32\vcruntime140.dll" copy /y "%WINDIR%\System32\vcruntime140.dll" "%OUT%\app\encoder\" >nul
 rem Not built here (copy from the release zip if you need it): app\yt-dlp.exe (songs from YouTube / YT Music).
 rem There is no VC_redist installer in the zip: if the runtime still fails to load, the program opens Microsoft's download.
 

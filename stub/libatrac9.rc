@@ -1,0 +1,28 @@
+#include <winver.h>
+
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Kitivski"
+            VALUE "FileDescription", "Empty libatrac9 stub, no Sony code"
+            VALUE "FileVersion", "1.0.0.0"
+            VALUE "InternalName", "libatrac9"
+            VALUE "OriginalFilename", "libatrac9.dll"
+            VALUE "ProductName", "Soundtrack programs for Need for Speed"
+            VALUE "ProductVersion", "1.0.0.0"
+            VALUE "LegalCopyright", "GPL-3.0-or-later, Kitivski + Claude"
+            VALUE "Comments", "stub, no Sony code: Tool.exe imports these names but does not call them for EALayer3"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

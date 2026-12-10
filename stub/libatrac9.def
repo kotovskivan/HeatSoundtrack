@@ -1,0 +1,9 @@
+LIBRARY libatrac9.dll
+EXPORTS
+    sceAt9EncEncode
+    sceAt9EncFlush
+    sceAt9EncInit
+    sceAt9EncSetEncParam
+    sceAt9GetCodecInfo
+    sceAt9GetHandle
+    sceAt9ReleaseHandle
