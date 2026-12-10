@@ -40,7 +40,7 @@ guide_pl = https://steamcommunity.com/sharedfiles/filedetails/?id=3843298887
 guide_zh = https://steamcommunity.com/sharedfiles/filedetails/?id=3843303006
 nfsmods = https://nfsmods.xyz/mod/8202
 nfsaddons = https://www.nfsaddons.com/downloads/heat/tools/11683/heat-soundtrack-add-your-own-music.html
-nexus = BUSTED
+nexus = https://www.nexusmods.com/needforspeedheat/mods/821
 # ролик YouTube на первом экране вместо скрина окна: ID ролика (после watch?v=) + обложка static\img\video.jpg (1280) и video-s.jpg (720)
 #   (i.ytimg.com/vi/<ID>/maxresdefault.jpg -> ffmpeg -q:v 4; пусто — справа скрин окна okno.jpg)
 youtube_video =
