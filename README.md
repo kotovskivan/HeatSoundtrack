@@ -98,7 +98,7 @@ they don't go into the mod. Credits and licenses — [docs/THIRD-PARTY.txt](docs
 ## Changelog
 
 - **1.0.1** — UNITE compatible mode (official Frosty Mod Manager 1.0.6.x), intro on start, ⚙ Settings, Filter, Select + Actions with selected,
-  Animations on / off, Delete completely, clearer errors, emoji fix, yt-dlp 2026.11.23.
+  Animations on / off, Delete completely, clearer errors, emoji fix, yt-dlp 2026.11.23. SteamOS: fixed mod install error "no mods.json".
 - **1.0** — first release: your songs as new tracks in five places, race start on GO, garage exit, song volume,
   Mute narrator, YouTube / YT Music and Spotify, profiles, 14 languages.
 
