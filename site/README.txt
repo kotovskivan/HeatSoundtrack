@@ -62,3 +62,4 @@ SEO — СДЕЛАТЬ ТЕБЕ (один раз)
 11.12 SEO: title / description на 14 языках под запросы (title <= 60, description 140-160; CJK-знак считается за 2); раздел 06 «Вопросы и ответы»
   (teksty: hFaq, q1-q4, a1-a4); плашка heroTag внутри h1; картинки первого экрана — webp (static/img/bg.webp, main-<яз>[-s].webp, jpg оставлены);
   телефону — static/video/hero-m.mp4 (середина кадра: ffmpeg -vf crop=480:544 -crf 37; новый hero.mp4 — переделать и его).
+11.12: разделу 06 добавлен FAQPage в JSON-LD (sobrat.py), тексты берутся те же q1-q4 / a1-a4.

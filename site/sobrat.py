@@ -213,6 +213,12 @@ def main():
                        "datePublished": min(d for _, d in versions), "dateModified": newest_date})
         ld_txt = json.dumps(ld, ensure_ascii=False, indent=1).replace("</", "<\\/")
         head.append(f'<script type="application/ld+json">\n{ld_txt}\n</script>')
+        # 11.12 SEO: те же вопросы и ответы, что в разделе на странице
+        faq = {"@context": "https://schema.org", "@type": "FAQPage", "url": me, "inLanguage": HTML_LANG.get(L, L),
+               "mainEntity": [{"@type": "Question", "name": plain(T[f"q{i}"]),
+                               "acceptedAnswer": {"@type": "Answer", "text": plain(T[f"a{i}"])}} for i in range(1, 5)]}
+        faq_txt = json.dumps(faq, ensure_ascii=False, indent=1).replace("</", "<\\/")
+        head.append(f'<script type="application/ld+json">\n{faq_txt}\n</script>')
 
         langs_nav = "".join(
             f'<a href="{href_to(X)}" hreflang="{X}" lang="{HTML_LANG.get(X, X)}"'
