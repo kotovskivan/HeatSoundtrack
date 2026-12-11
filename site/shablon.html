@@ -7,6 +7,7 @@
 <link rel="icon" href="{{!rel}}favicon.png" type="image/png">
 <meta name="theme-color" content="#0d0d0d">
 <link rel="preload" href="{{!rel}}fonts/MrDafoe-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="{{!rel}}img/bg.webp" as="image" type="image/webp" fetchpriority="high">
 <style>
 /* ЧЕРНОВОЙ ДИЗАЙН (13.11.2026) по окну программы: темные прямые плашки, белый курсив капсом,
    день — циан, ночь — маджента, подпись «Soundtrack» шрифтом Mr Dafoe (SIL OFL), фон — скрин Kitivski из фоторежима. */
@@ -52,7 +53,7 @@ a.dl-mini:hover{background:var(--day);box-shadow:4px 4px 0 var(--indigo)}
 
 /* первый экран: фон — скрин из фоторежима */
 .hero{position:relative;overflow:hidden} /* 18.11: без линии снизу — сразу полоска, как у Unbound */
-.hero .bg{position:absolute;inset:0;background:url("{{!rel}}img/bg.jpg") center/cover no-repeat;filter:brightness(.55) saturate(1.1)}
+.hero .bg{position:absolute;inset:0;background:url("{{!rel}}img/bg.webp") center/cover no-repeat;filter:brightness(.55) saturate(1.1)}
 .hero .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s;pointer-events:none}
 .hero .bg.vid video{opacity:1}
 /* 18.11 (Ваня): фон — кусок официального трейлера (машины ночью, без титров), грузится последним, после всей страницы; картинка — пока видео нет */
@@ -60,6 +61,7 @@ a.dl-mini:hover{background:var(--day);box-shadow:4px 4px 0 var(--indigo)}
   linear-gradient(0deg,var(--bg) 0%,transparent 14%)} /* 18.11: низ темнее только у самой полоски — видео видно до нее */
 .hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:44px;align-items:center;padding-top:72px;padding-bottom:72px}
 h1{margin:0;line-height:.9}
+h1 .tag{display:block;width:fit-content} /* 11.12 SEO: плашка с названием игры стала частью h1 */
 h1 b{display:block;font:italic 800 clamp(64px,10vw,124px)/.9 Bahnschrift,"Arial Narrow",sans-serif;letter-spacing:.01em}
 h1 .sig{display:block;font-size:clamp(54px,7.4vw,96px);margin:-.32em 0 0 .5em;transform:rotate(-6deg);transform-origin:left}
 .lead{margin:30px 0 26px;font-size:clamp(18px,2.1vw,22px);max-width:520px}
@@ -196,8 +198,18 @@ dialog#dl::backdrop{background:rgba(0,0,0,.78)}
 ul.plus{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 ul.plus li{position:relative;background:var(--plate);border:1px solid var(--line);padding:12px 18px 12px 44px}
 ul.plus li::before{content:"+";position:absolute;left:16px;top:10px;color:var(--day);font:italic 800 20px/1.2 Bahnschrift,sans-serif}
+/* 11.12 SEO: вопросы и ответы — плашки как «Только офлайн», две колонки */
+.faq{display:grid;gap:12px}
+@media (min-width:760px){.faq{grid-template-columns:1fr 1fr}}
+.faq article{display:flex;flex-direction:column;min-width:0;padding:18px 20px 20px;background:var(--plate);border:1px solid var(--line);border-top:3px solid var(--day)}
+.faq article:nth-child(2),.faq article:nth-child(3){border-top-color:var(--night)}
+.faq h3{margin:0 0 10px;font:italic 800 19px/1.25 Bahnschrift,"Arial Narrow",sans-serif;text-transform:uppercase;color:var(--day)}
+.faq article:nth-child(2) h3,.faq article:nth-child(3) h3{color:var(--night)}
+.faq p{margin:0;color:#d5dae4;overflow-wrap:break-word}
+.faq-go{align-self:flex-start;margin-top:12px;font-size:14px;letter-spacing:.04em;text-underline-offset:3px}
+.cjk .faq h3{font-style:normal}
 .help-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:18px}
-.btn.bug{background:var(--night);border-color:var(--night);color:#fff}
+.btn.bug{background:#e00070;border-color:#e00070;color:#fff}
 .btn.bug:hover{background:var(--paper);border-color:var(--paper);color:#111}
 .hint{color:var(--muted);font-size:14px}
 .legal{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:#7b8294}
@@ -300,7 +312,7 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
   /* 16.11: телефон / узкое окно — первый экран и блок хаба по центру */
   .hero-in>div:first-child,.hubx-txt{text-align:center}
   h1 .sig{margin-left:0;transform-origin:center}
-  .lead,.hubx-lead,.hubx-sub{margin-left:auto;margin-right:auto}
+  .lead,.hubx-lead,.hubx-sub,h1 .tag{margin-left:auto;margin-right:auto}
   .cta{justify-content:center}.btn{text-align:center}.cta-more{margin-left:auto;margin-right:auto}
   .hero .bg::after{background:linear-gradient(0deg,var(--bg) 0%,transparent 18%),rgba(13,13,13,.55)} /* 18.11 телефон: текст по центру — пленка ровная */
   .hubx-in{grid-template-columns:1fr;gap:30px}.hubx-tag{justify-content:center}
@@ -344,10 +356,10 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
 <div class="suggest" id="suggest" hidden><a id="suggest-a" href="./"></a><button type="button" id="suggest-x" aria-label="×">×</button></div>
 
 <header class="top"><div class="wrap">
-  <a class="logo" href="{{!home}}" aria-label="Heat Soundtrack"><b>HEAT</b><span class="sig">Soundtrack</span></a>
+  <a class="logo" href="{{!home}}"><b>HEAT</b><span class="sig">Soundtrack</span></a>
   <div class="ghl"><a href="{{@github}}" target="_blank" rel="noopener" title="{{ghCodeT|attr}}" aria-label="{{ghCodeT|attr}}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.13 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.11.16 1.93.08 2.13.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>{{ghCode}}</span></a><a href="https://github.com/kotovskivan" target="_blank" rel="noopener" title="{{ghMeT|attr}}" aria-label="{{ghMeT|attr}}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 15.2c.6-3.3 3.1-5.3 6.2-5.3s5.6 2 6.2 5.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span translate="no">kotovskivan</span></a></div>
   <details class="langs" id="langs">
-    <summary aria-label="{{lang_nav|attr}}"><span>{{!cur_label}}</span><span class="ar" aria-hidden="true">▼</span></summary>
+    <summary title="{{lang_nav|attr}}"><span>{{!cur_label}}</span><span class="ar" aria-hidden="true">▼</span></summary>
     <nav>{{!langs}}<p class="ai">{{ai_note}}</p></nav>
   </details>
   {{!cta_mini}}
@@ -355,11 +367,10 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
 
 <main>
 <section class="hero">
-  <div class="bg" aria-hidden="true"><video muted loop playsinline preload="none" tabindex="-1" data-src="{{!rel}}video/hero.mp4"></video></div>
+  <div class="bg" aria-hidden="true"><video muted loop playsinline preload="none" tabindex="-1" data-src="{{!rel}}video/hero.mp4" data-src-m="{{!rel}}video/hero-m.mp4"></video></div>
   <div class="wrap hero-in">
     <div>
-      <p class="tag">{{heroTag}}</p>
-      <h1><b>HEAT</b><span class="sig">Soundtrack</span></h1>
+      <h1><span class="tag">{{heroTag}}</span> <b>HEAT</b> <span class="sig">Soundtrack</span></h1>
       <p class="lead">{{lead}}</p>
       {{!cta}}{{!more}}
       <p class="facts">{{facts}}</p>
@@ -428,11 +439,11 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
 
 <section class="sec" id="install"><div class="wrap">
   <h2><span class="n">05</span>{{hInst}}</h2>
-  <div class="itabs" role="tablist"><button type="button" class="itab on" data-t="install-windows" translate="no">Windows 10 / 11</button><button type="button" class="itab" data-t="install-steamos" translate="no">Steam Deck / SteamOS</button></div>
+  <div class="itabs" role="tablist"><button type="button" class="itab on" role="tab" aria-selected="true" data-t="install-windows" translate="no">Windows 10 / 11</button><button type="button" class="itab" role="tab" aria-selected="false" data-t="install-steamos" translate="no">Steam Deck / SteamOS</button></div>
   <div class="ipane" id="install-windows"><ol class="icards"><li class="ic"><p class="ic-t">{{iwc1}}</p><figure class="use-fig" data-use="ust-gh-frosty" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-gh-frosty.webp"><img src="{{!rel}}img/ust-gh-frosty-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc2}}</p><figure class="use-fig" data-use="ust-nexus-key-h" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-nexus-key-h.webp"><img src="{{!rel}}img/ust-nexus-key-h-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc3}}</p><figure class="use-fig" data-use="ust-nexus-files-h" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-nexus-files-h.webp"><img src="{{!rel}}img/ust-nexus-files-h-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc4}}</p><figure class="use-fig" data-use="ust-frosty-select" data-only="1,2,3"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-frosty-select.webp"><img src="{{!rel}}img/ust-frosty-select-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc5}}</p><figure class="use-fig" data-use="ust-site-dl" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-site-dl-{{!code}}.webp"><img src="{{!rel}}img/ust-site-dl-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc6}}</p><figure class="use-fig" data-use="ust-site-dlg" data-only="1,2"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-site-dlg-{{!code}}.webp"><img src="{{!rel}}img/ust-site-dlg-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc7}}</p><figure class="use-fig" data-use="ust-ss" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-ss.webp"><img src="{{!rel}}img/ust-ss-m.webp" loading="lazy" alt=""></button></figure><figure class="use-fig" data-use="ust-ss-run" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-ss-run.webp"><img src="{{!rel}}img/ust-ss-run-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc8}}</p><figure class="use-fig" data-use="ust-i-lang" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-i-lang-{{!code}}.webp"><img src="{{!rel}}img/ust-i-lang-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc9}}</p><figure class="use-fig" data-use="ust-i-agree" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-i-agree-{{!code}}.webp"><img src="{{!rel}}img/ust-i-agree-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc10}}</p><figure class="use-fig" data-use="ust-i-where" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-i-where-{{!code}}.webp"><img src="{{!rel}}img/ust-i-where-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc11}}</p><figure class="use-fig" data-use="ust-i-add"><button class="shot-btn" type="button" data-full="{{!rel}}img/use-main-{{!code}}.webp"><img src="{{!rel}}img/use-main-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc12}}</p><figure class="use-fig" data-use="ust-i-open"><button class="shot-btn" type="button" data-full="{{!rel}}img/use-built-{{!code}}.webp"><img src="{{!rel}}img/use-built-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{iwc13}}</p><figure class="use-fig" data-use="ust-frosty-launch" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-frosty-launch.webp"><img src="{{!rel}}img/ust-frosty-launch-m.webp" loading="lazy" alt=""></button></figure></li></ol>
-    <h4 class="inst-e">{{iErr}}</h4><ul class="plus"><li>{{fe1}}</li><li>{{fe2}}</li><li>{{fe3}}</li><li>{{fe4}}</li><li>{{fe5}}</li><li>{{fe6}}</li><li>{{eLogW}}</li></ul></div>
+    <h3 class="inst-e">{{iErr}}</h3><ul class="plus"><li>{{fe1}}</li><li>{{fe2}}</li><li>{{fe3}}</li><li>{{fe4}}</li><li>{{fe5}}</li><li>{{fe6}}</li><li>{{eLogW}}</li></ul></div>
   <div class="ipane" id="install-steamos"><ol class="icards"><li class="ic"><p class="ic-t">{{ioc1}}</p><figure class="use-fig" data-use="ust-deck-desk" data-only="0"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-deck-desk.webp"><img src="{{!rel}}img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc2}}</p><figure class="use-fig" data-use="ust-deck-desk" data-only="1,2"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-deck-desk.webp"><img src="{{!rel}}img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc3}}</p><figure class="use-fig" data-use="ust-site-dlg" data-only="3"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-site-dlg-{{!code}}.webp"><img src="{{!rel}}img/ust-site-dlg-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc4}}</p><figure class="use-fig" data-use="ust-nexus-key-h" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-nexus-key-h.webp"><img src="{{!rel}}img/ust-nexus-key-h-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc5}}</p><figure class="use-fig" data-use="ust-deck-desk" data-only="3"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-deck-desk.webp"><img src="{{!rel}}img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc6}}</p><figure class="use-fig" data-use="ust-deck-lang" data-only="1,2"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-deck-lang.webp"><img src="{{!rel}}img/ust-deck-lang-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc7}}</p><figure class="use-fig" data-use="ust-deck-first" data-only="1"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-deck-first.webp"><img src="{{!rel}}img/ust-deck-first-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc8}}</p><figure class="use-fig" data-use="ust-i-key" data-only="1,2,3"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-i-key-{{!code}}.webp"><img src="{{!rel}}img/ust-i-key-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc9}}</p><figure class="use-fig" data-use="ust-i-add"><button class="shot-btn" type="button" data-full="{{!rel}}img/use-main-{{!code}}.webp"><img src="{{!rel}}img/use-main-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc10}}</p><figure class="use-fig" data-use="ust-i-launch" data-only="1,2"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-i-launch-{{!code}}.webp"><img src="{{!rel}}img/ust-i-launch-{{!code}}-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">{{ioc11}}</p><figure class="use-fig" data-use="ust-deck-desk" data-only="4"><button class="shot-btn" type="button" data-full="{{!rel}}img/ust-deck-desk.webp"><img src="{{!rel}}img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li></ol>
-    <h4 class="inst-e">{{iErr}}</h4><ul class="plus"><li>{{eExeOs}}</li><li>{{se2}}</li><li>{{se3}}</li><li>{{se4}}</li><li>{{se5}}</li><li>{{eLogO}}</li></ul></div>
+    <h3 class="inst-e">{{iErr}}</h3><ul class="plus"><li>{{eExeOs}}</li><li>{{se2}}</li><li>{{se3}}</li><li>{{se4}}</li><li>{{se5}}</li><li>{{eLogO}}</li></ul></div>
 </div></section>
 
 <section class="sec" id="warn"><div class="wrap">
@@ -442,8 +453,18 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
   </div>
 </div></section>
 
+<section class="sec" id="faq"><div class="wrap">
+  <h2><span class="n">06</span>{{hFaq}}</h2>
+  <div class="faq">
+    <article><h3>{{q1}}</h3><p>{{a1}}</p></article>
+    <article><h3>{{q2}}</h3><p>{{a2}}</p><a class="faq-go" href="#install-windows">{{dlHowWin}}</a></article>
+    <article><h3>{{q3}}</h3><p>{{a3}}</p></article>
+    <article><h3>{{q4}}</h3><p>{{a4}}</p></article>
+  </div>
+</div></section>
+
 <section class="sec" id="help"><div class="wrap">
-  <h2><span class="n">06</span>{{hHelp}}</h2>
+  <h2><span class="n">07</span>{{hHelp}}</h2>
   <ul class="plus"><li>{{h1}}</li><li>{{h2}}</li><li>{{h3}}</li><li>{{h5}}</li></ul>
   <div class="help-row">
     <a class="btn bug" href="{{@bug}}" target="_blank" rel="noopener">{{bug}}</a>
@@ -511,7 +532,7 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
   (function () {
     var tabs = document.querySelectorAll(".itab"); if (!tabs.length) return;
     document.documentElement.classList.add("js");
-    function show(id) { tabs.forEach(function (t) { t.classList.toggle("on", t.getAttribute("data-t") === id); });
+    function show(id) { tabs.forEach(function (t) { var on = t.getAttribute("data-t") === id; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); });
       document.querySelectorAll(".ipane").forEach(function (p) { p.classList.toggle("on", p.id === id); }); }
     tabs.forEach(function (t) { t.addEventListener("click", function () { show(t.getAttribute("data-t")); }); });
     function fromHash() { var h = location.hash.slice(1); if (h === "install-windows" || h === "install-steamos") show(h); }
@@ -543,7 +564,8 @@ footer .hub{display:inline-block;margin-bottom:10px;font:italic 700 16px Bahnsch
     var go = function () {
       bv.muted = true;
       bv.addEventListener("playing", function () { bv.parentNode.classList.add("vid"); }, { once: true });
-      bv.src = bv.dataset.src; play();
+      var box = bv.parentNode, narrow = innerWidth <= 760 && box.clientWidth < box.clientHeight * 0.85;
+      bv.src = narrow ? bv.dataset.srcM : bv.dataset.src; play();
       if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { if (e[0].isIntersecting) play(); else bv.pause(); }).observe(bv);
     };
     if (document.readyState === "complete") go(); else window.addEventListener("load", go);

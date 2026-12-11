@@ -225,7 +225,7 @@ def main():
         if released:
             cta = (f'<a class="btn main" href="{esc(cfg["download"])}" target="_blank" rel="noopener" data-dl>{T["download"]}'
                    f'<small>v{esc(cfg["version"])} · {esc(size)} MB</small></a>')
-            changelog = ('<section class="sec" id="log"><div class="wrap"><h2><span class="n">07</span>' + T["hLog"] + '</h2><dl class="log">'
+            changelog = ('<section class="sec" id="log"><div class="wrap"><h2><span class="n">08</span>' + T["hLog"] + '</h2><dl class="log">'
                          + "".join(f'<div><dt>{esc(v)}<small>{esc(d)}</small></dt><dd>{T["log " + v]}</dd></div>'
                                    for v, d in versions)
                          + "</dl></div></section>")
@@ -261,8 +261,8 @@ def main():
                      f'<img src="{rel}img/video.jpg" srcset="{rel}img/video-s.jpg 720w, {rel}img/video.jpg 1280w" sizes="(min-width: 901px) 55vw, 100vw"'
                      f' width="1280" height="720" alt="{esc(plain(T["video"]))}" fetchpriority="high"><span class="yt-play"><span>▶</span>{T["video"]}</span></button></div>')
         else:
-            media = (f'<figure class="shot"><img src="{rel}img/main-{L}.jpg" srcset="{rel}img/main-{L}-s.jpg 720w, {rel}img/main-{L}.jpg 1440w"'
-                     f' sizes="(min-width: 901px) 55vw, 100vw" width="1440" height="900" alt="{esc(plain(T["shot_alt"]))}" fetchpriority="high"></figure>')
+            media = (f'<figure class="shot"><img src="{rel}img/main-{L}.webp" srcset="{rel}img/main-{L}-s.webp 720w, {rel}img/main-{L}.webp 1440w"'
+                     f' sizes="(min-width: 901px) 55vw, calc(100vw - 44px)" width="1440" height="900" alt="{esc(plain(T["shot_alt"]))}" fetchpriority="high"></figure>')
         il = L   # скрины окна — на каждом языке свои
         shots = "".join(
             f'<figure><button class="shot-btn" type="button" data-full="{rel}img/{k}-{il}.jpg"><img src="{rel}img/{k}-{il}-s.jpg"'
@@ -299,6 +299,11 @@ def main():
             i = page.find("{{"); fail(f"{L}: в странице остались {{{{...}}}} — проверь shablon.html: " + page[max(0,i-80):i+60])
         dest = OUT / path_of(L) / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
+        # 11.12: кадрам в «Как установить» — alt из подписи шага (у кнопки появляется имя)
+        def step_alt(m):
+            t = esc(plain(re.sub(r"<[^>]+>", "", m.group(2))).strip())
+            return m.group(1) + m.group(2) + m.group(3).replace('alt=""', f'alt="{t}"')
+        page = re.sub(r'(<p class="ic-t">)(.*?)(</p>.*?</li>)', step_alt, page, flags=re.S)
         page = page.replace("▶", "▶︎")   # 18.11: ▶ на iPhone рисовался смайликом — FE0E = «рисуй как текст»
         dest.write_text(page, encoding="utf-8")
         print(f"  {L:3} -> gotovo/{path_of(L)}index.html   «{title}»")

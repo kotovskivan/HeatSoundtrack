@@ -2,8 +2,8 @@
 # Button names in the program (+ ŞARKI EKLE, MOD OLUŞTUR…) — as in the program window / README-TR.
 
 # --- SEO: browser tab, Google, link preview ---
-seo_title = Heat Soundtrack — NFS Heat'e kendi müziğini ekle (PC modu)
-seo_desc = Kendi şarkılarını Need for Speed Heat'e yeni parçalar olarak ekle: garaj, şehir ve yarışlar, gündüz ve gece. YouTube / YT Music'ten de. Ücretsiz ve açık kaynak.
+seo_title = NFS Heat müzik modu — kendi soundtrack'ini ekle (PC)
+seo_desc = Need for Speed Heat'e kendi şarkıların: garaj, şehir ve yarışlarda yeni parçalar. Oyun müziği kalsın ya da kapansın. YouTube ve Spotify. Ücretsiz, açık kaynak.
 og_locale = tr_TR
 lang_name = Türkçe
 suggest = Bu sayfa Türkçe olarak da var
@@ -215,3 +215,14 @@ uB2 = **Mod Manager'ı aç** — Frosty'yi açar: **Heat Soundtrack**'i işaretl
 ghCode = Kod
 ghCodeT = Projenin GitHub'daki kodu
 ghMeT = GitHub'da yazar — kotovskivan
+
+# 11.12: блок вопросов и ответов (FAQ) — SEO
+hFaq = Sorular ve cevaplar
+q1 = Frosty Mod Manager için NFS Heat şifreleme anahtarı nereden alınır?
+a1 = [Nexus Mods](key) sitesinden: **NFS Heat Frosty Key** (ücretsiz hesap yeter) → **Manual download** → **NFSHEAT.key** dosyasını Frosty Mod Manager klasörüne koy. Frosty anahtarı ilk açılışta ister: anahtar olmadan oyunu okuyamaz. Steam Deck'te Frosty gerekmez — program aynı anahtarı kullanır. Anahtarı biz dağıtmıyoruz.
+q2 = NFS Heat'te müzik nasıl değiştirilir?
+a2 = Heat Soundtrack ile: zip'i aç, **+ ŞARKI EKLE** ile şarkı ekle ya da **▶ YT MUSIC'TEN** ile link yapıştır, **MOD OLUŞTUR**'a bas, sonra Frosty Mod Manager'da **Heat Soundtrack**'i işaretle ve **Launch**'a bas.
+q3 = NFS Heat soundtrack'ini kendi şarkılarımla değiştirebilir miyim?
+a3 = Evet. Şarkıların yeni parçalar olarak eklenir; oyunun parçaları garaj, şehir ve yarışlar için gündüz ve gece ayrı ayrı kapatılabilir — o zaman orada yalnızca senin müziğin çalar. Oyun dosyaları değişmez: modu kapat, oyun eskisi gibi.
+q4 = NFS Heat'te Spotify çalışıyor mu?
+a4 = Bir şarkının, albümün ya da çalma listesinin Spotify bağlantısını yapıştır: liste Spotify'dan alınır, şarkılar YouTube Music'ten indirilir ve modla oyuna girer. Oyun sırasında Spotify'ın açık olması gerekmez.

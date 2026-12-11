@@ -2,8 +2,8 @@
 # Button names in the program (+ AJOUTER UNE CHANSON, CRÉER LE MOD…) — as in the program window / README-FR.
 
 # --- SEO: browser tab, Google, link preview ---
-seo_title = Heat Soundtrack — musique personnalisée dans NFS Heat (mod PC)
-seo_desc = Ajoute ta propre musique à Need for Speed Heat : tes chansons en nouveaux titres, au garage, en ville et en course, jour et nuit. Depuis YouTube aussi. Gratuit.
+seo_title = Mod musique NFS Heat — ajoute ta propre bande-son (PC)
+seo_desc = Ta musique dans Need for Speed Heat : de nouveaux titres au garage, en ville et en course. Garde ou coupe ceux du jeu. YouTube et Spotify. Gratuit, libre.
 og_locale = fr_FR
 lang_name = Français
 suggest = Cette page existe aussi en français
@@ -215,3 +215,14 @@ uB2 = **Ouvrir Mod Manager** — ouvre Frosty : coche **Heat Soundtrack** → **
 ghCode = Code
 ghCodeT = Code du projet sur GitHub
 ghMeT = Auteur sur GitHub — kotovskivan
+
+# 11.12: блок вопросов и ответов (FAQ) — SEO
+hFaq = Questions et réponses
+q1 = Où trouver la clé de chiffrement de NFS Heat pour Frosty ?
+a1 = Sur [Nexus Mods](key) : **NFS Heat Frosty Key** (un compte gratuit suffit) → **Manual download** → mets **NFSHEAT.key** dans le dossier de Frosty Mod Manager. Frosty la demande au premier démarrage : sans la clé, il ne peut pas lire le jeu. Sur Steam Deck, pas besoin de Frosty — le programme prend la même clé. Nous ne distribuons pas la clé.
+q2 = Comment changer la musique dans NFS Heat ?
+a2 = Avec Heat Soundtrack : décompresse le zip, ajoute des chansons avec **+ AJOUTER UNE CHANSON** ou colle un lien avec **▶ DEPUIS YT MUSIC**, clique sur **CRÉER LE MOD**, coche **Heat Soundtrack** dans Frosty Mod Manager et clique sur **Launch**.
+q3 = Peut-on remplacer la bande-son de NFS Heat par ses propres chansons ?
+a3 = Oui. Tes chansons s'ajoutent comme nouveaux titres, et ceux du jeu se coupent séparément au garage, en ville et en course, de jour comme de nuit : là, seule ta musique passe. Les fichiers du jeu ne changent pas : désactive le mod et le jeu est comme avant.
+q4 = Spotify marche-t-il avec NFS Heat ?
+a4 = Colle un lien Spotify vers un morceau, un album ou une playlist : la liste vient de Spotify, les chansons sont téléchargées depuis YouTube Music et entrent dans le jeu avec le mod. Pas besoin de lancer Spotify en jouant.

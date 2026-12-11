@@ -2,8 +2,8 @@
 # Button names in the program (+ DODAJ PIOSENKĘ, ZBUDUJ MODA…) — as in the program window / README-PL.
 
 # --- SEO: browser tab, Google, link preview ---
-seo_title = Heat Soundtrack — własna muzyka w NFS Heat (mod na PC)
-seo_desc = Własna muzyka w Need for Speed Heat: twoje piosenki jako nowe utwory w garażu, mieście i wyścigach, w dzień i w nocy. Także z YouTube. Za darmo, open source.
+seo_title = NFS Heat mod na muzykę — dodaj własny soundtrack (PC)
+seo_desc = Własna muzyka w Need for Speed Heat: nowe utwory w garażu, mieście i wyścigach. Muzykę gry zostaw lub wyłącz. YouTube i Spotify. Za darmo, open source.
 og_locale = pl_PL
 lang_name = Polski
 suggest = Ta strona jest też po polsku
@@ -215,3 +215,14 @@ uB2 = **Otwórz Mod Manager** — otworzy Frosty: zaznacz **Heat Soundtrack** �
 ghCode = Kod
 ghCodeT = Kod projektu na GitHubie
 ghMeT = Autor na GitHubie — kotovskivan
+
+# 11.12: блок вопросов и ответов (FAQ) — SEO
+hFaq = Pytania i odpowiedzi
+q1 = Skąd wziąć klucz szyfrowania NFS Heat do Frosty Mod Manager?
+a1 = Z [Nexus Mods](key): **NFS Heat Frosty Key** (wystarczy darmowe konto) → **Manual download** → wrzuć **NFSHEAT.key** do folderu Frosty Mod Manager. Frosty prosi o niego przy pierwszym uruchomieniu: bez klucza nie odczyta gry. Na Steam Deck Frosty nie jest potrzebny — program bierze ten sam klucz. Sami klucza nie rozdajemy.
+q2 = Jak zmienić muzykę w NFS Heat?
+a2 = Z Heat Soundtrack: rozpakuj zip, dodaj piosenki przyciskiem **+ DODAJ PIOSENKĘ** albo wklej link przez **▶ Z YT MUSIC**, naciśnij **ZBUDUJ MODA**, potem zaznacz **Heat Soundtrack** we Frosty Mod Manager i naciśnij **Launch**.
+q3 = Czy można zastąpić soundtrack NFS Heat własnymi piosenkami?
+a3 = Tak. Twoje piosenki dochodzą jako nowe utwory, a utwory gry wyłączysz osobno dla garażu, miasta i wyścigów, w dzień i w nocy — wtedy gra tam tylko twoja muzyka. Pliki gry się nie zmieniają: wyłączasz moda i gra jest jak przedtem.
+q4 = Czy Spotify działa z NFS Heat?
+a4 = Wklej link Spotify do utworu, albumu lub playlisty: lista pochodzi ze Spotify, piosenki pobierają się z YouTube Music i trafiają do gry razem z modem. Podczas gry Spotify nie musi być włączone.

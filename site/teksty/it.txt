@@ -2,8 +2,8 @@
 # Button names in the program (+ AGGIUNGI CANZONE, CREA MOD…) — as in the program window / README-IT.
 
 # --- SEO: browser tab, Google, link preview ---
-seo_title = Heat Soundtrack — musica personalizzata in NFS Heat (mod PC)
-seo_desc = Aggiungi la tua musica a Need for Speed Heat: le tue canzoni come brani nuovi in garage, città e gare, di giorno e di notte. Anche da YouTube. Gratuito.
+seo_title = NFS Heat mod musica — la tua colonna sonora (PC)
+seo_desc = La tua musica in Need for Speed Heat: brani nuovi in garage, città e gare. Tieni o spegni quelli del gioco. Link YouTube e Spotify. Gratis e open source.
 og_locale = it_IT
 lang_name = Italiano
 suggest = Questa pagina è disponibile anche in italiano
@@ -215,3 +215,14 @@ uB2 = **Apri Mod Manager** — apre Frosty: spunta **Heat Soundtrack** → **Lau
 ghCode = Codice
 ghCodeT = Codice del progetto su GitHub
 ghMeT = Autore su GitHub — kotovskivan
+
+# 11.12: блок вопросов и ответов (FAQ) — SEO
+hFaq = Domande e risposte
+q1 = Dove trovo la chiave di NFS Heat per Frosty Mod Manager?
+a1 = Su [Nexus Mods](key): **NFS Heat Frosty Key** (basta un account gratuito) → **Manual download** → metti **NFSHEAT.key** nella cartella di Frosty Mod Manager. Frosty la chiede al primo avvio: senza chiave non può leggere il gioco. Su Steam Deck Frosty non serve — il programma usa la stessa chiave. Noi non distribuiamo la chiave.
+q2 = Come si cambia la musica in NFS Heat?
+a2 = Con Heat Soundtrack: estrai lo zip, aggiungi canzoni con **+ AGGIUNGI CANZONE** o incolla un link con **▶ DA YT MUSIC**, premi **CREA MOD**, poi spunta **Heat Soundtrack** in Frosty Mod Manager e premi **Launch**.
+q3 = Posso sostituire la colonna sonora di NFS Heat con le mie canzoni?
+a3 = Sì. Le tue canzoni si aggiungono come brani nuovi e quelli del gioco si possono spegnere separatamente per garage, città e gare, di giorno e di notte: lì suona solo la tua musica. I file del gioco non cambiano: togli il mod e il gioco torna com'era.
+q4 = Spotify funziona con NFS Heat?
+a4 = Incolla un link Spotify a un brano, un album o una playlist: l'elenco arriva da Spotify, le canzoni si scaricano da YouTube Music ed entrano nel gioco con il mod. Mentre giochi Spotify non serve.

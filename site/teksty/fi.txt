@@ -1,8 +1,8 @@
 # Suomi. Muoto: avain = teksti. **lihavointi**, [teksti](linkin avain sajt.txt:stä tai täysi osoite), {version} {size}, \n = rivinvaihto.
 
 # --- SEO: selaimen välilehti, Google, linkin esikatselu ---
-seo_title = Heat Soundtrack — oma musiikki NFS Heatiin (PC-modi)
-seo_desc = Lisää omat biisisi Need for Speed Heatiin uusina kappaleina pelin soundtrackin rinnalle — talli, kaupunki ja kisat, päivällä ja yöllä. Biisit myös YouTubesta / YT Musicista. Ilmainen ja avoin lähdekoodi.
+seo_title = NFS Heat -musiikkimodi — oma musiikki ja soundtrack (PC)
+seo_desc = Omat biisit Need for Speed Heatiin uusina kappaleina: talli, kaupunki ja kisat. Pelin musiikin voi pitää tai sammuttaa. YouTube ja Spotify. Ilmainen, avoin.
 og_locale = fi_FI
 lang_name = Suomi
 suggest = Tämä sivu on myös suomeksi
@@ -214,3 +214,14 @@ uB2 = **Avaa Mod Manager** — avaa Frostyn: ruksaa **Heat Soundtrack** → **La
 ghCode = Koodi
 ghCodeT = Projektin koodi GitHubissa
 ghMeT = Tekijä GitHubissa — kotovskivan
+
+# 11.12: блок вопросов и ответов (FAQ) — SEO
+hFaq = Kysymyksiä ja vastauksia
+q1 = Mistä saan NFS Heatin salausavaimen Frosty Mod Manageriin?
+a1 = [Nexus Modsista](key): **NFS Heat Frosty Key** (ilmainen tili riittää) → **Manual download** → laita **NFSHEAT.key** Frosty Mod Managerin kansioon. Frosty pyytää sitä ensimmäisellä käynnistyksellä: ilman avainta se ei pysty lukemaan peliä. Steam Deckillä Frostya ei tarvita — ohjelma käyttää samaa avainta. Emme itse jaa avainta.
+q2 = Miten vaihdan NFS Heatin musiikin?
+a2 = Heat Soundtrackilla: pura zip, lisää biisit painikkeella **+ LISÄÄ BIISI** tai liitä linkki kohdassa **▶ YT MUSICISTA**, paina **RAKENNA MODI**, rastita sitten **Heat Soundtrack** Frosty Mod Managerissa ja paina **Launch**.
+q3 = Voiko NFS Heatin soundtrackin korvata omilla biiseillä?
+a3 = Kyllä. Omat biisisi lisätään uusina kappaleina, ja pelin kappaleet voi sammuttaa erikseen tallissa, kaupungissa ja kisoissa, päivällä ja yöllä — silloin siellä soi vain oma musiikkisi. Pelin tiedostoja ei muuteta: modi pois, ja peli on kuten ennen.
+q4 = Toimiiko Spotify NFS Heatin kanssa?
+a4 = Liitä Spotify-linkki biisiin, albumiin tai soittolistaan: lista tulee Spotifysta, biisit ladataan YouTube Musicista ja menevät peliin modin mukana. Spotifyn ei tarvitse olla päällä pelatessa.

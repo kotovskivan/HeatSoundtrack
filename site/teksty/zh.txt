@@ -2,8 +2,8 @@
 # Button names in the program (+ 添加歌曲, 生成模组…) — as in the program window / README-ZH.
 
 # --- SEO: browser tab, Google, link preview ---
-seo_title = Heat Soundtrack — NFS Heat 自定义音乐（PC 模组）
-seo_desc = 给 Need for Speed Heat 添加自定义音乐：把你自己的歌曲作为新曲目，和游戏原声放在一起 —— 车库、城市、比赛，白天黑夜都能播。支持 YouTube / YT Music，免费开源。
+seo_title = NFS Heat 音乐模组 — 极品飞车热度自定义音乐（PC）
+seo_desc = 极品飞车：热度（NFS Heat）自定义音乐：把自己的歌加进游戏原声当新曲目，车库、城市、比赛都能播，原曲可保留或关闭。支持 YouTube 和 Spotify 链接，免费开源。
 og_locale = zh_CN
 lang_name = 简体中文
 suggest = 本页面也有简体中文版
@@ -215,3 +215,14 @@ uB2 = **打开 Mod Manager** —— 打开 Frosty：勾选 **Heat Soundtrack** �
 ghCode = 源码
 ghCodeT = GitHub 上的项目源码
 ghMeT = GitHub 上的作者 — kotovskivan
+
+# 11.12: блок вопросов и ответов (FAQ) — SEO
+hFaq = 常见问题
+q1 = Frosty Mod Manager 需要的 NFS Heat 加密密钥在哪里下载？
+a1 = 在 [Nexus Mods](key) 下载 **NFS Heat Frosty Key**（免费账号就够了）→ **Manual download** → 把 **NFSHEAT.key** 放进 Frosty Mod Manager 文件夹。Frosty 第一次启动时会要这个密钥：没有它就读不了游戏。Steam Deck 上不需要 Frosty，程序直接使用同一个密钥。我们不分发密钥。
+q2 = 怎么替换极品飞车：热度的音乐？
+a2 = 用 Heat Soundtrack：解压 zip，点 **+ 添加歌曲**，或用 **▶ 从 YT Music 导入** 粘贴链接，点 **生成模组**，然后在 Frosty Mod Manager 中勾选 **Heat Soundtrack** 并点击 **Launch**。
+q3 = 能用自己的歌完全替换游戏原声吗？
+a3 = 可以。你的歌作为新曲目加入，游戏原有曲目可以按车库、城市、比赛以及白天和黑夜分别关闭，那里就只播放你的音乐。游戏文件不会被修改：关掉模组，游戏恢复原样。
+q4 = NFS Heat 能用 Spotify 的歌单吗？
+a4 = 粘贴 Spotify 的歌曲、专辑或播放列表链接：曲目列表来自 Spotify，歌曲从 YouTube Music 下载，随模组进入游戏。玩游戏时不需要打开 Spotify。

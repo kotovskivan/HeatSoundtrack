@@ -2,8 +2,8 @@
 # Button names in the program (+ 曲を追加, MOD を作成…) — as in the program window / README-JA.
 
 # --- SEO: browser tab, Google, link preview ---
-seo_title = Heat Soundtrack — NFS Heat に自分の曲を BGM として追加（PC MOD）
-seo_desc = Need for Speed Heat に自分の曲を新しい BGM として追加。ゲームの曲はそのまま、ガレージ・街・レースで昼も夜も流せます。YouTube / YT Music からも。無料・オープンソース。
+seo_title = NFS Heat 音楽 MOD — 自分の曲をサウンドトラックに（PC）
+seo_desc = NFS Heat（ニード・フォー・スピード ヒート）に自分の曲を追加。ガレージ・街・レースの新しい BGM に。ゲームの曲は残すもオフも自由。YouTube・Spotify 対応。無料。
 og_locale = ja_JP
 lang_name = 日本語
 suggest = このページは日本語でもご覧いただけます
@@ -215,3 +215,14 @@ uB2 = **Mod Manager を開く** — Frosty が開きます：**Heat Soundtrack**
 ghCode = コード
 ghCodeT = GitHub のプロジェクトコード
 ghMeT = GitHub の作者 — kotovskivan
+
+# 11.12: блок вопросов и ответов (FAQ) — SEO
+hFaq = よくある質問
+q1 = Frosty Mod Manager 用の NFS Heat 暗号化キーはどこで手に入りますか？
+a1 = [Nexus Mods](key) の **NFS Heat Frosty Key**（無料アカウントで十分）→ **Manual download** → **NFSHEAT.key** を Frosty Mod Manager のフォルダーに入れます。Frosty は初回起動でこのキーを求めます。キーがないとゲームを読み込めません。Steam Deck では Frosty は不要で、同じキーをプログラムが使います。キーの配布はしていません。
+q2 = NFS Heat の音楽を変えるには？
+a2 = Heat Soundtrack を使います。zip を展開し、**+ 曲を追加** か **▶ YT Music から** でリンクを貼って曲を入れ、**MOD を作成** を押し、Frosty Mod Manager で **Heat Soundtrack** にチェックして **Launch**。
+q3 = サウンドトラックを自分の曲に丸ごと差し替えられますか？
+a3 = はい。自分の曲は新しい曲として追加され、ゲームの曲はガレージ・街・レース、昼と夜ごとにオフにできます。オフにした場所では自分の曲だけが流れます。ゲームのファイルは変更されないので、MOD を切れば元どおりです。
+q4 = Spotify の曲は使えますか？
+a4 = Spotify の曲・アルバム・プレイリストのリンクを貼ります。曲目リストは Spotify から、音は YouTube Music からダウンロードされ、MOD と一緒にゲームに入ります。プレイ中に Spotify を起動する必要はありません。
