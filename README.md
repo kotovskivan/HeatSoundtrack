@@ -19,9 +19,12 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
 - **Offline only** — mods are for single player.
 
 **Download:** [**HeatSoundtrack.zip** (latest)](https://github.com/kotovskivan/HeatSoundtrack/releases/latest/download/HeatSoundtrack.zip) ·
+**Also on:** [Nexus Mods](https://www.nexusmods.com/needforspeedheat/mods/821) · [NFSMods](https://nfsmods.xyz/mod/8202) · [NFSAddons](https://www.nfsaddons.com/downloads/heat/tools/11683/heat-soundtrack-add-your-own-music.html)
+**Guide with screenshots:** [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3843273992)
+
 **Website:** [UA](https://kotovskivan.github.io/HeatSoundtrack/) · [EN](https://kotovskivan.github.io/HeatSoundtrack/en/) · [DE](https://kotovskivan.github.io/HeatSoundtrack/de/) · [ES](https://kotovskivan.github.io/HeatSoundtrack/es/) · [FR](https://kotovskivan.github.io/HeatSoundtrack/fr/) · [IT](https://kotovskivan.github.io/HeatSoundtrack/it/) · [PL](https://kotovskivan.github.io/HeatSoundtrack/pl/) · [PT](https://kotovskivan.github.io/HeatSoundtrack/pt/) · [TR](https://kotovskivan.github.io/HeatSoundtrack/tr/) · [RU](https://kotovskivan.github.io/HeatSoundtrack/ru/) · [ZH](https://kotovskivan.github.io/HeatSoundtrack/zh/) · [JA](https://kotovskivan.github.io/HeatSoundtrack/ja/) · [KO](https://kotovskivan.github.io/HeatSoundtrack/ko/) · [FI](https://kotovskivan.github.io/HeatSoundtrack/fi/) ·
 **All Need for Speed games:** [NFS Own Music](https://kotovskivan.github.io/NFSOwnMusic/) ·
-**NFS Unbound:** [Unbound Soundtrack](https://github.com/kotovskivan/UnboundSoundtrack)
+**NFS Unbound:** [Unbound Soundtrack](https://github.com/kotovskivan/UnboundSoundtrack) · **NFS Hot Pursuit (2010 / Remastered):** [Hot Pursuit Soundtrack](https://github.com/kotovskivan/HotPursuitSoundtrack)
 
 ## How it works
 
