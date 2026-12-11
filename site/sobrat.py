@@ -65,8 +65,8 @@ def esc(s):
 sys.path.insert(0, r"E:/mod-stanciya/outputs/nfs-own-music/redizajn/zhivoj/podval")
 from podval import podval as _podval
 _HUB = Path(r"E:/mod-stanciya/outputs/nfs-own-music/redizajn/zhivoj")
-# 02.12 (Ваня): только страницы, открытые гостем — эти адреса в подвал не ставим, пока не откроются (8254 — NFSMods HP на модерации)
-_DEAD = {"https://nfsmods.xyz/mod/8254"}
+# 02.12 (Ваня): только страницы, открытые гостем — эти адреса в подвал не ставим, пока не откроются
+_DEAD = set()
 _PODVAL_NOTE = '{{foot}}'
 
 def main():
